@@ -1,0 +1,12 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml

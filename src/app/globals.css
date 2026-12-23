@@ -1,0 +1,48 @@
+@layer theme, base, mui, components, utilities;
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--mui-palette-background-default);
+  --color-surface: var(--mui-palette-background-paper);
+  --color-ink: var(--mui-palette-text-primary);
+  --color-muted: var(--mui-palette-text-secondary);
+  --color-line: var(--mui-palette-divider);
+  --color-brand: var(--mui-palette-primary-main);
+  --color-brand-deep: var(--mui-palette-primary-dark);
+  --color-accent: var(--mui-palette-secondary-main);
+  --color-success: var(--mui-palette-success-main);
+  --font-sans: var(--workora-font);
+}
+
+:root {
+  --workora-font: var(--font-kanit), "Noto Sans Thai", Tahoma, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply fixed top-3 left-3 z-50 -translate-y-24 rounded-lg bg-surface px-4 py-2 text-ink focus:translate-y-0;
+  }
+
+  .field-label {
+    @apply grid min-w-0 gap-2 text-sm font-semibold text-ink;
+  }
+
+  .field-control {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-ink;
+  }
+
+  .surface-panel {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+}
