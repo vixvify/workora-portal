@@ -10,10 +10,9 @@ import { formatHour } from "@/shared/lib/format";
 type BranchDetailsProps = {
   branch: Branch;
   spaces: readonly Space[];
-  demo: boolean;
 };
 
-export function BranchDetails({ branch, spaces, demo }: BranchDetailsProps) {
+export function BranchDetails({ branch, spaces }: BranchDetailsProps) {
   return (
     <div className="grid gap-8">
       <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
@@ -44,7 +43,7 @@ export function BranchDetails({ branch, spaces, demo }: BranchDetailsProps) {
             </p>
           </section>
         </div>
-        <BranchMap branches={[branch]} demo={demo} />
+        <BranchMap branches={[branch]} />
       </div>
       <section>
         <SectionHeading title="พื้นที่ในสาขานี้" />

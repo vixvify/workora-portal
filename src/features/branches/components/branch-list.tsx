@@ -4,10 +4,9 @@ import type { Branch } from "../branch";
 
 type BranchListProps = {
   branches: readonly Branch[];
-  demo: boolean;
 };
 
-export function BranchList({ branches, demo }: BranchListProps) {
+export function BranchList({ branches }: BranchListProps) {
   if (branches.length === 0) {
     return (
       <p className="surface-panel px-5 py-8 text-center text-muted">
@@ -28,7 +27,7 @@ export function BranchList({ branches, demo }: BranchListProps) {
           ))}
         </div>
       </section>
-      <BranchMap branches={branches} demo={demo} />
+      <BranchMap branches={branches} />
     </div>
   );
 }

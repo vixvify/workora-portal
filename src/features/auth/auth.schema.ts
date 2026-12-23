@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PublicIdSchema } from "@/shared/lib/validation";
 import {
   AUTH_NOTICES,
   PASSWORD_MAX_LENGTH,
@@ -51,7 +52,7 @@ export const AuthSessionSchema = z.object({
 });
 
 export const AuthUserSchema = z.object({
-  id: z.string().min(1).max(128),
+  id: PublicIdSchema,
   name: z.string().min(1).max(100),
   email: z.email().max(254),
 });

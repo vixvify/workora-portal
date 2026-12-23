@@ -8,9 +8,10 @@ export class WorkoraHttpError extends Error {
 }
 
 export class WorkoraHttp {
-  private readonly baseUrl: URL;
+  private readonly baseUrl?: URL;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl?: string) {
+    if (!baseUrl) return;
     this.baseUrl = new URL(baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
     if (
       !["http:", "https:"].includes(this.baseUrl.protocol) ||
@@ -74,6 +75,8 @@ export class WorkoraHttp {
     options: RequestInit,
     query?: URLSearchParams,
   ) {
+    if (!this.baseUrl)
+      throw new Error("WORKORA_API_URL is required to load Workora data");
     const url = new URL(path, this.baseUrl);
     if (query) url.search = query.toString();
 

@@ -8,13 +8,11 @@ export function AvailabilityTable({
   slots,
   today,
   action,
-  demo,
 }: Readonly<{
   date: string;
   slots: readonly AvailabilitySlot[];
   today: string;
   action: string;
-  demo: boolean;
 }>) {
   return (
     <section
@@ -25,9 +23,7 @@ export function AvailabilityTable({
         ตารางเวลาว่าง
       </h2>
       <p className="mt-2 text-sm text-muted">
-        {demo
-          ? "ตารางตัวอย่าง แสดงช่วงละ 1 ชั่วโมง"
-          : "ช่วงละ 1 ชั่วโมง ตามเวลาประเทศไทย"}
+        ช่วงละ 1 ชั่วโมง ตามเวลาประเทศไทย
       </p>
       <form action={action} className="mt-5 flex flex-wrap items-end gap-3">
         <div className="min-w-36 flex-1">

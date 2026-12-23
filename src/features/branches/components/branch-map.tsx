@@ -3,10 +3,9 @@ import { Icon } from "@/shared/components/ui/icon";
 
 type BranchMapProps = {
   branches: readonly Branch[];
-  demo: boolean;
 };
 
-export function BranchMap({ branches, demo }: BranchMapProps) {
+export function BranchMap({ branches }: BranchMapProps) {
   if (branches.length === 0) return null;
 
   const latitudes = branches.map(({ coordinates }) => coordinates[0]);
@@ -30,11 +29,6 @@ export function BranchMap({ branches, demo }: BranchMapProps) {
       <h2 className="text-xl font-bold">
         แผนที่{branches.length === 1 ? "สาขา" : "และการเดินทาง"}
       </h2>
-      {demo && (
-        <p className="mt-2 text-sm text-muted">
-          พิกัดตัวอย่างแสดงย่านของแต่ละสาขา
-        </p>
-      )}
       <iframe
         title={
           branches.length === 1

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { contactService, isDemoMode } from "@/container";
+import { contactService } from "@/container";
 import { ContactDetails } from "@/features/contact/components/contact-details";
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import { PageHeading } from "@/shared/components/ui/page-heading";
@@ -18,7 +18,7 @@ export default async function ContactPage() {
         description="สอบถามเกี่ยวกับพื้นที่ สาขา แพ็กเกจสมาชิก หรือโปรโมชั่น"
       />
       <ContentContainer contentWidth="narrow" className="py-8 sm:py-10">
-        <ContactDetails contact={contact} demo={isDemoMode} />
+        <ContactDetails contact={contact} />
       </ContentContainer>
     </>
   );

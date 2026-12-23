@@ -1,7 +1,7 @@
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { branchService, isDemoMode, spaceService } from "@/container";
+import { branchService, spaceService } from "@/container";
 import { BranchDetails } from "@/features/branches/components/branch-details";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { bangkokToday } from "@/shared/lib/format";
@@ -29,7 +29,7 @@ export default async function BranchDetailsPage({
         parent={{ href: AppRoutes.branches, label: "สาขา" }}
       />
       <ContentContainer className="py-8 sm:py-10">
-        <BranchDetails branch={branch} spaces={spaces} demo={isDemoMode} />
+        <BranchDetails branch={branch} spaces={spaces} />
       </ContentContainer>
     </>
   );

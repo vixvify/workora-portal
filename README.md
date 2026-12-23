@@ -8,14 +8,14 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The app starts with the included
-demo catalog. Demo availability, offers, and contact details are illustrative.
-See [AGENTS.md](./AGENTS.md) for the project structure and coding conventions.
+Copy `.env.example` to `.env.local`, start Workora Service, and open
+[localhost:3000](http://localhost:3000). See [AGENTS.md](./AGENTS.md) for the
+project structure and coding conventions.
 
 ## Connect Workora Service
 
-Set `WORKORA_API_URL` in `.env.local` once the API implements the public portal
-contract below. The repositories expect plain JSON in camelCase. The feature
+Set `WORKORA_API_URL` in `.env.local` to the running Workora Service.
+The repositories expect plain JSON in camelCase. The feature
 `*.schema.ts` files define the exact response fields.
 
 | Method and path                                     | Contract                                                                                                                                        |
@@ -30,8 +30,9 @@ contract below. The repositories expect plain JSON in camelCase. The feature
 | `GET /api/faq`                                      | FAQ array.                                                                                                                                      |
 | `GET /api/contact`                                  | Contact information with `name`, `email`, and `address`. Optional `phone` uses E.164 format.                                                    |
 
-The public catalog routes above define the portal's integration contract and
-are exercised against a test HTTP service.
+The catalog reflects the Service database and configuration. Configure public
+membership plans, promotions, FAQ, and contact data on Workora Service. The
+branch IDs and space IDs are GUIDs.
 
 ### Accounts and Google OAuth
 
@@ -59,8 +60,8 @@ provider identity, and links users by a verified provider subject. Google
 tokens stay on the service. The portal stores only the Workora session in
 an HttpOnly cookie.
 
-The current Workora Service schema includes users and has yet to expose these
-authentication endpoints. Browser verification uses a local HTTP test service.
+Google sign-in requires the OAuth client ID, client secret, and allowed callback
+URI configured on Workora Service.
 
 ## Verify
 

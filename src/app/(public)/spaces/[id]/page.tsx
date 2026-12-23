@@ -1,7 +1,7 @@
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { branchService, isDemoMode, spaceService } from "@/container";
+import { branchService, spaceService } from "@/container";
 import { AvailabilityTable } from "@/features/spaces/components/availability-table";
 import { SpaceDetails } from "@/features/spaces/components/space-details";
 import { spaceTypes } from "@/features/spaces/space";
@@ -47,7 +47,6 @@ export default async function SpaceDetailsPage({
           slots={slots}
           today={today}
           action={AppRoutes.space(space.id)}
-          demo={isDemoMode}
         />
       </ContentContainer>
     </>

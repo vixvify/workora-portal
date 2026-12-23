@@ -26,11 +26,9 @@ src/
 │       ├── server/
 │       │   ├── space.repository.port.ts
 │       │   ├── space.repository.ts
-│       │   ├── space.demo-repository.ts
 │       │   └── space.service.ts
 │       ├── space.schema.ts
-│       ├── space.ts
-│       └── spaces.mock.ts
+│       └── space.ts
 ├── shared/
 │   ├── components/
 │   │   ├── layout/              # MainLayout, Navbar, Footer, ContentContainer
@@ -51,7 +49,7 @@ public/images/workora/           # Local catalog and landing-page media
   Use descriptive method names such as `getSpaceById` in services and data access
   names such as `findById` in repositories. Name the HTTP implementation
   `<Feature>RepositoryImpl`.
-- Keep each feature's types, schemas, constants, routes, mocks, and single store
+- Keep each feature's types, schemas, constants, routes, and single store
   at its root. Put UI in `components/`, services, ports, repositories, errors,
   adapters, and factories in `server/`, and multiple feature hooks in `hooks/`.
   Create directories and factories when they have logic to own. Introduce a
@@ -68,9 +66,9 @@ public/images/workora/           # Local catalog and landing-page media
 
 - Pages and Server Actions obtain dependencies from `src/container.ts`.
   The call order is route or action → service → repository port → HTTP
-  repository → Workora Service. The container selects demo repositories when
-  `WORKORA_API_URL` is unset. A configured service failure reaches the error
-  boundary or the form error state.
+  repository → Workora Service. All runtime data comes from the HTTP repositories
+  configured through `WORKORA_API_URL`. Service failures reach the error
+  boundary or form error state.
 - Repositories own HTTP paths, query serialization, and response parsing.
   Use the shared `WorkoraHttp` transport. Services own use-case rules and
   depend on ports. Keep server modules server-only. Read environment values
@@ -118,6 +116,6 @@ public/images/workora/           # Local catalog and landing-page media
   changes. Exercise affected routes and interactions at the relevant breakpoint.
 - Add coverage when a change introduces business rules or crosses the HTTP
   boundary. Organize durable tests under `tests/unit`, `tests/components`,
-  `tests/integration`, or `e2e` as appropriate. Use demo data or a controlled
-  HTTP service in automated checks.
+  `tests/integration`, or `e2e` as appropriate. Use an isolated Workora Service
+  database or a controlled HTTP service in automated checks.
 - Report what changed, commands that actually ran, and any verification limits.
