@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { kanit } from "@/shared/theme/fonts";
 import { WorkoraThemeProvider } from "@/shared/theme/theme-provider";
-import { MainLayout } from "@/shared/components/layout/main-layout";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,9 +17,7 @@ export default function RootLayout({
     <html lang="th" className={`${kanit.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <WorkoraThemeProvider>
-            <MainLayout>{children}</MainLayout>
-          </WorkoraThemeProvider>
+          <WorkoraThemeProvider>{children}</WorkoraThemeProvider>
         </AppRouterCacheProvider>
       </body>
     </html>

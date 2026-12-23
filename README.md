@@ -30,8 +30,37 @@ contract below. The repositories expect plain JSON in camelCase. The feature
 | `GET /api/faq`                                      | FAQ array.                                                                                                                                      |
 | `GET /api/contact`                                  | Contact information with `name`, `email`, and `address`. Optional `phone` uses E.164 format.                                                    |
 
-The current Workora Service exposes work items. The routes above define the
-portal's integration contract and are exercised against a test HTTP service.
+The public catalog routes above define the portal's integration contract and
+are exercised against a test HTTP service.
+
+### Accounts and Google OAuth
+
+`/register` and `/login` call the authentication API through the portal server.
+Set `WORKORA_API_URL` to enable credential authentication. For Google, set
+`WORKORA_PORTAL_URL` to the portal's origin and allow the exact
+`<WORKORA_PORTAL_URL>/api/auth/google/callback` URI in Workora Service and
+Google Cloud. Use HTTPS outside loopback development.
+
+| Method and path                  | Contract                                                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/auth/register`        | Accepts `{ name, email, password }` and returns 2xx when the account is created. Registration passwords have 15–128 Unicode characters.                                  |
+| `POST /api/auth/login`           | Accepts `{ email, password }` and returns `{ token, expiresAt }` or HTTP 401.                                                                                            |
+| `GET /api/auth/session`          | Accepts the bearer token and returns `{ id, name, email }` or HTTP 401 for an invalid session.                                                                           |
+| `POST /api/auth/logout`          | Accepts the bearer token, revokes the session, and returns 2xx.                                                                                                          |
+| `POST /api/auth/google/start`    | Accepts `{ redirectUri }` and returns `{ authorizationUrl, transaction }`. The Google authorization URL uses the code flow, S256 PKCE, and an unpredictable state value. |
+| `POST /api/auth/google/callback` | Accepts `{ code, state, transaction, redirectUri }` and returns the same Workora session shape as credential login.                                                      |
+
+Session expiry is ISO 8601 with a time zone. Workora session tokens, OAuth state,
+and OAuth transaction identifiers use 32–2,048 URL-safe characters. Workora
+Service must own rate limits, password hashing, and session expiry and
+revocation. For Google, the service owns client credentials, allows only
+configured callback URIs, verifies the one-time transaction, state, and
+provider identity, and links users by a verified provider subject. Google
+tokens stay on the service. The portal stores only the Workora session in
+an HttpOnly cookie.
+
+The current Workora Service schema includes users and has yet to expose these
+authentication endpoints. Browser verification uses a local HTTP test service.
 
 ## Verify
 

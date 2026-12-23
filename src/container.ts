@@ -1,4 +1,5 @@
 import "server-only";
+import { authConfig } from "@/features/auth/server/auth.config";
 import { AuthRepositoryImpl } from "@/features/auth/server/auth.repository";
 import { AuthService } from "@/features/auth/server/auth.service";
 import { demoBranchRepository } from "@/features/branches/server/branch.demo-repository";
@@ -27,7 +28,10 @@ const http = runtimeConfig.workoraApiUrl
   : undefined;
 
 export const isDemoMode = !http;
-export const authService = http ? new AuthService(new AuthRepositoryImpl(http)) : undefined;
+export const authService =
+  http && authConfig.apiEnabled
+    ? new AuthService(new AuthRepositoryImpl(http))
+    : undefined;
 export const branchService = new BranchService(
   http ? new BranchRepositoryImpl(http) : demoBranchRepository,
 );

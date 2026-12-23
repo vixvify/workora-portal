@@ -1,0 +1,119 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { authService } from "@/container";
+import { WorkoraHttpError } from "@/shared/lib/workora-http";
+import { AppRoutes } from "@/shared/routes/routes";
+import type { AuthFormState } from "../auth";
+import { AuthRoutes } from "../auth.routes";
+import { AuthModeSchema, LoginSchema, RegisterSchema } from "../auth.schema";
+import {
+  clearAuthSession,
+  readAuthToken,
+  setAuthSession,
+} from "./auth-session";
+import { authConfig } from "./auth.config";
+import { startGoogleFlow } from "./google-flow";
+
+const unavailable = "ระบบบัญชียังไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง";
+const tryAgain = "ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง";
+
+function getErrorMessage(error: unknown, mode: "login" | "register") {
+  if (!(error instanceof WorkoraHttpError)) return tryAgain;
+  if (error.status === 429)
+    return "มีคำขอมากเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง";
+  if (mode === "login" && [401, 403].includes(error.status))
+    return "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชียังไม่พร้อมใช้งาน";
+  return tryAgain;
+}
+
+function getFormText(form: FormData, name: string, maxLength: number) {
+  const value = form.get(name);
+  return typeof value === "string" ? value.slice(0, maxLength) : "";
+}
+
+export async function loginAction(
+  _previous: AuthFormState,
+  form: FormData,
+): Promise<AuthFormState> {
+  const values = { email: getFormText(form, "email", 254) };
+  if (!authService) return { ...values, message: unavailable };
+
+  const result = LoginSchema.safeParse({
+    email: form.get("email"),
+    password: form.get("password"),
+  });
+  if (!result.success)
+    return { ...values, message: result.error.issues[0].message };
+
+  try {
+    await setAuthSession(await authService.login(result.data));
+  } catch (error) {
+    return { ...values, message: getErrorMessage(error, "login") };
+  }
+
+  redirect(AppRoutes.home);
+}
+
+export async function registerAction(
+  _previous: AuthFormState,
+  form: FormData,
+): Promise<AuthFormState> {
+  const values = {
+    email: getFormText(form, "email", 254),
+    name: getFormText(form, "name", 100),
+  };
+  if (!authService) return { ...values, message: unavailable };
+
+  const result = RegisterSchema.safeParse({
+    name: form.get("name"),
+    email: form.get("email"),
+    password: form.get("password"),
+    confirmPassword: form.get("confirmPassword"),
+  });
+  if (!result.success)
+    return { ...values, message: result.error.issues[0].message };
+
+  const { name, email, password } = result.data;
+  try {
+    await authService.register({ name, email, password });
+  } catch (error) {
+    return { ...values, message: getErrorMessage(error, "register") };
+  }
+
+  redirect(AuthRoutes.notice("login", "registered"));
+}
+
+export async function startGoogleAction(requestedMode: string) {
+  const mode = AuthModeSchema.safeParse(requestedMode).data ?? "login";
+  const failed = AuthRoutes.notice(mode, "google-failed");
+  if (!authService || !authConfig.googleRedirectUri) redirect(failed);
+
+  let authorizationUrl: string;
+  try {
+    const start = await authService.startGoogle(authConfig.googleRedirectUri);
+    await startGoogleFlow({
+      mode,
+      transaction: start.transaction,
+      state: start.state,
+    });
+    authorizationUrl = start.authorizationUrl;
+  } catch {
+    redirect(failed);
+  }
+
+  redirect(authorizationUrl);
+}
+
+export async function logoutAction() {
+  const token = await readAuthToken();
+  if (authService && token) {
+    try {
+      await authService.logout(token);
+    } catch {
+      redirect(AuthRoutes.notice("login", "logout-failed"));
+    }
+  }
+  await clearAuthSession();
+  redirect(AppRoutes.login);
+}

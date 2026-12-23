@@ -2,7 +2,11 @@ import "server-only";
 import { WorkoraHttpError, type WorkoraHttp } from "@/shared/lib/workora-http";
 import type { GoogleCallback, LoginInput, RegisterInput } from "../auth";
 import { AuthRoutes } from "../auth.routes";
-import { AuthSessionSchema, AuthUserSchema, GoogleStartSchema } from "../auth.schema";
+import {
+  AuthSessionSchema,
+  AuthUserSchema,
+  GoogleStartSchema,
+} from "../auth.schema";
 import type { AuthRepository } from "./auth.repository.port";
 
 export class AuthRepositoryImpl implements AuthRepository {
@@ -18,9 +22,15 @@ export class AuthRepositoryImpl implements AuthRepository {
 
   async findSessionUser(token: string) {
     try {
-      return await this.http.read(AuthRoutes.api.session, AuthUserSchema, undefined, token);
+      return await this.http.read(
+        AuthRoutes.api.session,
+        AuthUserSchema,
+        undefined,
+        token,
+      );
     } catch (error) {
-      if (error instanceof WorkoraHttpError && error.status === 401) return undefined;
+      if (error instanceof WorkoraHttpError && error.status === 401)
+        return undefined;
       throw error;
     }
   }
@@ -35,10 +45,20 @@ export class AuthRepositoryImpl implements AuthRepository {
   }
 
   startGoogle(redirectUri: string) {
-    return this.http.send(AuthRoutes.api.googleStart, { redirectUri }, GoogleStartSchema);
+    return this.http.send(
+      AuthRoutes.api.googleStart,
+      { redirectUri },
+      GoogleStartSchema,
+    );
   }
 
-  completeGoogle(input: GoogleCallback & { transaction: string; redirectUri: string }) {
-    return this.http.send(AuthRoutes.api.googleCallback, input, AuthSessionSchema);
+  completeGoogle(
+    input: GoogleCallback & { transaction: string; redirectUri: string },
+  ) {
+    return this.http.send(
+      AuthRoutes.api.googleCallback,
+      input,
+      AuthSessionSchema,
+    );
   }
 }

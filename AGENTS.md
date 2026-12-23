@@ -2,7 +2,7 @@
 
 Workora is a Thai-language portal for coworking spaces across multiple branches. The
 public site covers discovering desks, meeting rooms and private offices, viewing
-availability, comparing membership plans, and finding contact details. Workora
+availability, managing accounts, comparing membership plans, and finding contact details. Workora
 Service owns persistence and will own booking, membership enrollment, and branch
 administration.
 
@@ -11,7 +11,10 @@ administration.
 ```text
 src/
 ├── app/                         # Next.js routes, layouts, boundaries, and actions
+│   ├── (auth)/                   # Sign-in and registration with their own shell
+│   └── (public)/                 # Public pages with MainLayout
 ├── features/
+│   ├── auth/
 │   ├── branches/
 │   ├── contact/
 │   ├── faq/
@@ -82,6 +85,11 @@ public/images/workora/           # Local catalog and landing-page media
 - Keep secrets server-side and avoid logging form bodies or personal data.
   Validate input on the server even when HTML inputs have constraints.
   Handle missing, empty, pending, and failed states at the relevant boundary.
+- Workora Service verifies credentials and Google identity, owns account linking,
+  issues and revokes sessions, and enforces abuse limits. The portal stores the
+  opaque Workora session in an HttpOnly cookie and uses the service to resolve
+  the user. Keep OAuth transactions short-lived and bound to the initiating
+  browser. Never pass passwords or provider tokens to client components.
 
 ## UI conventions
 

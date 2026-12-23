@@ -62,10 +62,18 @@ export class WorkoraHttp {
     const headers = new Headers();
     if (body !== undefined) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    return this.request(path, { method: "POST", headers, body: JSON.stringify(body) });
+    return this.request(path, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
   }
 
-  private async request(path: string, options: RequestInit, query?: URLSearchParams) {
+  private async request(
+    path: string,
+    options: RequestInit,
+    query?: URLSearchParams,
+  ) {
     const url = new URL(path, this.baseUrl);
     if (query) url.search = query.toString();
 

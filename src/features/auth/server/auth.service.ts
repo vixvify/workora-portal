@@ -29,21 +29,37 @@ export class AuthService {
 
     if (
       url.origin !== "https://accounts.google.com" ||
-      url.username || url.password || url.hash ||
+      url.username ||
+      url.password ||
+      url.hash ||
       url.pathname !== "/o/oauth2/v2/auth" ||
       url.searchParams.get("response_type") !== "code" ||
       url.searchParams.get("redirect_uri") !== redirectUri ||
       url.searchParams.get("code_challenge_method") !== "S256" ||
       !url.searchParams.get("code_challenge")
     ) {
-      throw new Error("Workora API returned an invalid Google authorization URL");
+      throw new Error(
+        "Workora API returned an invalid Google authorization URL",
+      );
     }
 
-    return { authorizationUrl: url.href, transaction: start.transaction, state };
+    return {
+      authorizationUrl: url.href,
+      transaction: start.transaction,
+      state,
+    };
   }
 
-  completeGoogle(input: GoogleCallback, flow: { transaction: string; state: string }, redirectUri: string) {
+  completeGoogle(
+    input: GoogleCallback,
+    flow: { transaction: string; state: string },
+    redirectUri: string,
+  ) {
     if (input.state !== flow.state) throw new Error("Invalid OAuth state");
-    return this.authRepository.completeGoogle({ ...input, transaction: flow.transaction, redirectUri });
+    return this.authRepository.completeGoogle({
+      ...input,
+      transaction: flow.transaction,
+      redirectUri,
+    });
   }
 }

@@ -1,11 +1,20 @@
 import { z } from "zod";
-import { AUTH_NOTICES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./auth.constants";
+import {
+  AUTH_NOTICES,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "./auth.constants";
 
-const EmailSchema = z.string().trim().toLowerCase().pipe(
-  z.email("กรุณากรอกอีเมลให้ถูกต้อง").max(254),
-);
+const EmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("กรุณากรอกอีเมลให้ถูกต้อง").max(254));
 
-const PasswordSchema = z.string().min(1, "กรุณากรอกรหัสผ่าน").max(PASSWORD_MAX_LENGTH * 2);
+const PasswordSchema = z
+  .string()
+  .min(1, "กรุณากรอกรหัสผ่าน")
+  .max(PASSWORD_MAX_LENGTH * 2);
 
 export const LoginSchema = z.object({
   email: EmailSchema,
@@ -14,13 +23,10 @@ export const LoginSchema = z.object({
 
 export const RegisterSchema = LoginSchema.extend({
   name: z.string().trim().min(2, "กรุณากรอกชื่ออย่างน้อย 2 ตัวอักษร").max(100),
-  password: PasswordSchema.refine(
-    (password) => {
-      const length = Array.from(password).length;
-      return length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH;
-    },
-    `รหัสผ่านต้องมี ${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} ตัวอักษร`,
-  ),
+  password: PasswordSchema.refine((password) => {
+    const length = Array.from(password).length;
+    return length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH;
+  }, `รหัสผ่านต้องมี ${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} ตัวอักษร`),
   confirmPassword: PasswordSchema,
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
   message: "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน",
@@ -28,12 +34,20 @@ export const RegisterSchema = LoginSchema.extend({
 });
 
 export const AuthModeSchema = z.enum(["login", "register"]);
-export const AuthNoticeSchema = z.enum(Object.keys(AUTH_NOTICES) as [keyof typeof AUTH_NOTICES, ...Array<keyof typeof AUTH_NOTICES>]);
-export const AuthTokenSchema = z.string().min(32).max(2048).regex(/^[A-Za-z0-9_.~-]+$/);
+export const AuthNoticeSchema = z.custom<keyof typeof AUTH_NOTICES>(
+  (value) => typeof value === "string" && Object.hasOwn(AUTH_NOTICES, value),
+);
+export const AuthTokenSchema = z
+  .string()
+  .min(32)
+  .max(2048)
+  .regex(/^[A-Za-z0-9_.~-]+$/);
 
 export const AuthSessionSchema = z.object({
   token: AuthTokenSchema,
-  expiresAt: z.iso.datetime({ offset: true }).refine((value) => Date.parse(value) > Date.now()),
+  expiresAt: z.iso
+    .datetime({ offset: true })
+    .refine((value) => Date.parse(value) > Date.now()),
 });
 
 export const AuthUserSchema = z.object({

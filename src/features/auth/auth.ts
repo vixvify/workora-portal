@@ -14,7 +14,10 @@ export type AuthNotice = keyof typeof AUTH_NOTICES;
 export type AuthSession = z.infer<typeof AuthSessionSchema>;
 export type AuthUser = z.infer<typeof AuthUserSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
-export type RegisterInput = Omit<z.infer<typeof RegisterSchema>, "confirmPassword">;
+export type RegisterInput = Omit<
+  z.infer<typeof RegisterSchema>,
+  "confirmPassword"
+>;
 export type GoogleStart = z.infer<typeof GoogleStartSchema>;
 export type GoogleCallback = z.infer<typeof GoogleCallbackSchema>;
 

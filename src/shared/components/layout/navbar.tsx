@@ -3,12 +3,41 @@
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logoutAction } from "@/features/auth/server/auth.actions";
 import { Brand } from "./brand";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { primaryLinks, AppRoutes, supportLinks } from "@/shared/routes/routes";
 
-export function Navbar() {
+type NavbarProps = {
+  userName?: string;
+};
+
+function AccountNavigation({ userName }: NavbarProps) {
+  if (!userName) {
+    return (
+      <Button href={AppRoutes.login} variant="outline">
+        เข้าสู่ระบบ
+      </Button>
+    );
+  }
+
+  return (
+    <form action={logoutAction} className="flex flex-wrap items-center gap-2">
+      <span
+        className="max-w-28 truncate text-sm font-semibold text-brand"
+        title={userName}
+      >
+        {userName}
+      </span>
+      <Button type="submit" variant="ghost">
+        ออกจากระบบ
+      </Button>
+    </form>
+  );
+}
+
+export function Navbar({ userName }: NavbarProps) {
   const pathname = usePathname();
   const primaryNav = primaryLinks.map(({ href, label }) => {
     const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -49,6 +78,7 @@ export function Navbar() {
           <Button href={AppRoutes.spaces}>
             ค้นหาพื้นที่ <Icon name="arrow" className="ml-2" />
           </Button>
+          <AccountNavigation userName={userName} />
         </div>
         <details key={pathname} className="relative lg:hidden">
           <summary
@@ -68,6 +98,7 @@ export function Navbar() {
                 {label}
               </Link>
             ))}
+            <AccountNavigation userName={userName} />
           </nav>
         </details>
       </ContentContainer>
