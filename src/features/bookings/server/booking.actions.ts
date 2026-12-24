@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { bookingService } from "@/container";
 import { readAuthToken } from "@/features/auth/server/auth-session";
-import { WorkoraHttpError } from "@/shared/lib/workora-http";
+import { BookingError, missingBookingSession } from "./booking.errors";
 import { AppRoutes } from "@/shared/routes/routes";
 import {
   BookingIdSchema,
@@ -30,18 +30,10 @@ export async function createBookingAction(
   try {
     await bookingService.createBooking(token, result.data);
   } catch (error) {
-    if (error instanceof WorkoraHttpError) {
-      if (error.status === 401) redirect(AppRoutes.loginFor(spacePath));
-      if (error.status === 409) {
-        revalidatePath(AppRoutes.space(result.data.spaceId));
-        return { message: "ช่วงเวลาที่เลือกไม่ว่างแล้ว กรุณาเลือกเวลาใหม่" };
-      }
-      if (error.status === 400 || error.status === 404)
-        return {
-          message: "พื้นที่หรือช่วงเวลานี้จองไม่ได้ กรุณาดูตารางอีกครั้ง",
-        };
-    }
-    return { message: "จองไม่สำเร็จ กรุณาลองอีกครั้ง" };
+    if (missingBookingSession(error)) redirect(AppRoutes.loginFor(spacePath));
+    if (!(error instanceof BookingError)) throw error;
+    revalidatePath(AppRoutes.space(result.data.spaceId));
+    return { message: error.message };
   }
 
   revalidatePath(AppRoutes.space(result.data.spaceId));
@@ -63,14 +55,9 @@ export async function cancelBookingAction(
     const booking = await bookingService.cancelBooking(token, id.data);
     spaceId = booking.spaceId;
   } catch (error) {
-    if (error instanceof WorkoraHttpError) {
-      if (error.status === 401)
-        redirect(AppRoutes.loginFor(AppRoutes.bookings));
-      if (error.status === 409)
-        return { message: "ไม่สามารถยกเลิกได้หลังเวลาเริ่มจอง" };
-      if (error.status === 404) return { message: "ไม่พบรายการจอง" };
-    }
-    return { message: "ยกเลิกไม่สำเร็จ กรุณาลองอีกครั้ง" };
+    if (missingBookingSession(error)) redirect(AppRoutes.loginFor(AppRoutes.bookings));
+    if (!(error instanceof BookingError)) throw error;
+    return { message: error.message };
   }
 
   revalidatePath(AppRoutes.space(spaceId));

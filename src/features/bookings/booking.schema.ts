@@ -44,11 +44,7 @@ export const BookingSchema = z.object({
 
 export const BookingHistoryPageSchema = PaginatedResponseSchema(BookingSchema);
 
-export const BookingPageSchema = z
-  .string()
-  .regex(/^\d+$/)
-  .transform(Number)
-  .pipe(z.number().int().min(1).max(100000));
+
 
 export type Booking = z.infer<typeof BookingSchema>;
 export type CreateBooking = z.infer<typeof CreateBookingSchema>;

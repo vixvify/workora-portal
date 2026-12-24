@@ -60,7 +60,9 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
 
   const endpoint = `/api/bookings/${winning.id}`;
   assert.equal((await request(endpoint, { token: owner })).status, 200);
-  assert.equal((await request(endpoint, { token: other })).status, 404);
+  const privateBooking = await request(endpoint, { token: other });
+  assert.equal(privateBooking.status, 404);
+  assert.equal(privateBooking.payload.statusCode, "BOOKING_NOT_FOUND");
   assert.equal((await request(`${endpoint}/cancel`, { method: "POST", token: other })).status, 404);
 
   const ownerList = await request("/api/bookings?page=1&pageSize=20", { token: owner });
@@ -68,10 +70,29 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   assert.equal(ownerList.value.pagination.page, 1);
   assert.equal(ownerList.value.pagination.totalItems, 1);
   assert.equal(ownerList.value.pagination.totalPages, 1);
+  const lastPage = await request("/api/bookings?page=100000&pageSize=20", { token: owner });
+  assert.equal(lastPage.value.pagination.page, 1);
+  assert.deepEqual(lastPage.value.items.map(({ id }) => id), [winning.id]);
+
+  const portal = process.env.WORKORA_TEST_PORTAL_URL;
+  if (portal) {
+    const historyPage = await fetch(new URL("/bookings?page=100000", portal), {
+      headers: { Cookie: `workora_session=${owner}` },
+      redirect: "manual",
+      signal: AbortSignal.timeout(30000),
+    });
+    assert.equal(historyPage.status, 200, "Signed-in booking history must render.");
+    const html = await historyPage.text();
+    assert.ok(html.includes(winning.bookingNumber), "History must display the booking.");
+    assert.doesNotMatch(html, /Functions cannot be passed directly to Client Components/);
+  }
 
   const otherList = await request("/api/bookings?page=1&pageSize=20", { token: other });
   assert.deepEqual(otherList.value.items, []);
   assert.equal(otherList.value.pagination.totalItems, 0);
+  const emptyPage = await request("/api/bookings?page=50", { token: other });
+  assert.equal(emptyPage.value.pagination.page, 1);
+  assert.equal(emptyPage.value.pagination.hasPreviousPage, false);
 
   const cancelled = await request(`${endpoint}/cancel`, { method: "POST", token: owner });
   assert.equal(cancelled.status, 200);

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { bookingService } from "@/container";
 import { readAuthToken } from "@/features/auth/server/auth-session";
-import { BookingPageSchema } from "@/features/bookings/booking.schema";
+import { PageNumberSchema } from "@/shared/lib/pagination";
 import { BookingHistory } from "@/features/bookings/components/booking-history";
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import { Icon } from "@/shared/components/ui/icon";
 import { ListPagination } from "@/shared/components/ui/list-pagination";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { firstSearchParam } from "@/shared/lib/validation";
-import { WorkoraHttpError } from "@/shared/lib/workora-http";
+import { missingBookingSession } from "@/features/bookings/server/booking.errors";
 import { AppRoutes } from "@/shared/routes/routes";
 
 export const metadata: Metadata = { title: "การจองของฉัน" };
@@ -27,11 +27,11 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
 
   const query = await searchParams;
   const page =
-    BookingPageSchema.safeParse(firstSearchParam(query.page)).data ?? 1;
+    PageNumberSchema.safeParse(firstSearchParam(query.page)).data ?? 1;
   const { bookings, pagination } = await bookingService
     .getHistory(token, page)
     .catch((error: unknown) => {
-      if (error instanceof WorkoraHttpError && error.status === 401)
+      if (missingBookingSession(error))
         redirect(AppRoutes.loginFor(AppRoutes.bookings));
       throw error;
     });
@@ -59,7 +59,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
         <ListPagination
           pagination={pagination}
           itemLabel="รายการจอง"
-          getPageHref={(nextPage) => `${AppRoutes.bookings}?page=${nextPage}`}
+          basePath={AppRoutes.bookings}
         />
       </ContentContainer>
     </>

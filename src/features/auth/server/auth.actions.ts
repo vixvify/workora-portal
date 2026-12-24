@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { authService } from "@/container";
-import { WorkoraHttpError } from "@/shared/lib/workora-http";
+import { authFormError } from "./auth.errors";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { AuthField, AuthFieldErrors, AuthFormState } from "../auth";
 import { AUTH_MESSAGES } from "../auth.constants";
@@ -39,30 +39,7 @@ function toFieldErrors(issues: readonly z.core.$ZodIssue[]): AuthFieldErrors {
   return fieldErrors;
 }
 
-function getErrorState(
-  error: unknown,
-  mode: "login" | "register",
-): Pick<AuthFormState, "message" | "fieldErrors"> {
-  const fallback =
-    mode === "login"
-      ? AUTH_MESSAGES.submit.loginFailed
-      : AUTH_MESSAGES.submit.registerFailed;
 
-  if (!(error instanceof WorkoraHttpError)) return { message: fallback };
-  if (error.status === 429)
-    return { message: AUTH_MESSAGES.submit.rateLimited };
-  if (mode === "login" && [401, 403].includes(error.status))
-    return { message: AUTH_MESSAGES.submit.loginFailed };
-  if (
-    mode === "register" &&
-    (error.status === 409 || error.statusCode === "EMAIL_ALREADY_EXISTS")
-  ) {
-    return {
-      fieldErrors: { email: AUTH_MESSAGES.submit.emailAlreadyExists },
-    };
-  }
-  return { message: fallback };
-}
 
 function getFormText(form: FormData, name: string, maxLength: number) {
   const value = form.get(name);
@@ -88,7 +65,7 @@ export async function loginAction(
   try {
     await setAuthSession(await authService.login(result.data));
   } catch (error) {
-    return { ...values, ...getErrorState(error, "login") };
+    return { ...values, ...authFormError(error, "login") };
   }
 
   redirect(getAuthDestination(form.get("next")) ?? AppRoutes.home);
@@ -119,7 +96,7 @@ export async function registerAction(
   try {
     await authService.register({ name, email, password });
   } catch (error) {
-    return { ...values, ...getErrorState(error, "register") };
+    return { ...values, ...authFormError(error, "register") };
   }
 
   redirect(

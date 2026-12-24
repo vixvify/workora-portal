@@ -1,5 +1,6 @@
 import "server-only";
-import { WorkoraHttpError, type WorkoraHttp } from "@/shared/lib/workora-http";
+import type { WorkoraHttp } from "@/shared/lib/workora-http";
+import { hasNoAuthSession } from "./auth.errors";
 import type { GoogleCallback, LoginInput, RegisterInput } from "../auth";
 import { AuthRoutes } from "../auth.routes";
 import {
@@ -29,7 +30,7 @@ export class AuthRepositoryImpl implements AuthRepository {
         token,
       );
     } catch (error) {
-      if (error instanceof WorkoraHttpError && error.status === 401)
+      if (hasNoAuthSession(error))
         return undefined;
       throw error;
     }
@@ -39,7 +40,7 @@ export class AuthRepositoryImpl implements AuthRepository {
     try {
       await this.http.submit(AuthRoutes.api.logout, undefined, token);
     } catch (error) {
-      if (error instanceof WorkoraHttpError && error.status === 401) return;
+      if (hasNoAuthSession(error)) return;
       throw error;
     }
   }

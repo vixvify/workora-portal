@@ -1,0 +1,7 @@
+import "server-only";
+import { WorkoraHttpError } from "@/shared/lib/workora-http";
+
+export function isContactUnavailable(error: unknown) {
+  return error instanceof WorkoraHttpError
+    && (error.statusCode === "CONTACT_UNAVAILABLE" || error.status === 503);
+}

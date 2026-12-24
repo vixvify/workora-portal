@@ -5,6 +5,7 @@ import {
   BookingSchema,
   type CreateBooking,
 } from "../booking.schema";
+import { readBookingResult } from "./booking.errors";
 import type { BookingRepository } from "./booking.repository.port";
 
 export class BookingRepositoryImpl implements BookingRepository {
@@ -15,24 +16,23 @@ export class BookingRepositoryImpl implements BookingRepository {
       page: String(page),
       pageSize: String(pageSize),
     });
-    return this.http.read(
-      "api/bookings",
-      BookingHistoryPageSchema,
-      query,
-      token,
+    return readBookingResult(
+      () => this.http.read("api/bookings", BookingHistoryPageSchema, query, token),
+      "โหลดประวัติการจองไม่สำเร็จ กรุณาลองอีกครั้ง",
     );
   }
 
   create(token: string, request: CreateBooking) {
-    return this.http.send("api/bookings", request, BookingSchema, token);
+    return readBookingResult(
+      () => this.http.send("api/bookings", request, BookingSchema, token),
+      "จองไม่สำเร็จ กรุณาลองอีกครั้ง",
+    );
   }
 
   cancel(token: string, id: string) {
-    return this.http.send(
-      `api/bookings/${encodeURIComponent(id)}/cancel`,
-      undefined,
-      BookingSchema,
-      token,
+    return readBookingResult(
+      () => this.http.send(`api/bookings/${encodeURIComponent(id)}/cancel`, undefined, BookingSchema, token),
+      "ยกเลิกไม่สำเร็จ กรุณาลองอีกครั้ง",
     );
   }
 }

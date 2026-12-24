@@ -4,26 +4,29 @@ import Pagination from "@mui/material/Pagination";
 import PaginationItem from "@mui/material/PaginationItem";
 import Link from "next/link";
 import { formatNumber } from "@/shared/lib/format";
+import { getPaginationDisplay, pageHref } from "@/shared/lib/pagination";
 import type { PaginationMeta } from "@/shared/types/response";
 
 type ListPaginationProps = {
   pagination: PaginationMeta;
   itemLabel: string;
-  getPageHref: (page: number) => string;
+  basePath: string;
+  query?: Record<string, string>;
 };
 
 export function ListPagination({
   pagination,
   itemLabel,
-  getPageHref,
+  basePath,
+  query,
 }: ListPaginationProps) {
-  const { page, totalItems, totalPages } = pagination;
-  if (totalItems === 0 && page <= 1) return null;
+  const { page, totalItems, totalPages, showPagination } = getPaginationDisplay(pagination);
+  if (!showPagination) return null;
 
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
       <p>
-        หน้า {formatNumber(page)} จาก {formatNumber(Math.max(1, totalPages))} ·
+        หน้า {formatNumber(page)} จาก {formatNumber(totalPages)} ·
         ทั้งหมด {formatNumber(totalItems)} {itemLabel}
       </p>
       {totalPages > 1 && (
@@ -36,7 +39,7 @@ export function ListPagination({
             item.page !== null ? (
               <PaginationItem
                 component={Link}
-                href={getPageHref(item.page)}
+                href={pageHref(basePath, item.page, query)}
                 {...item}
               />
             ) : (
