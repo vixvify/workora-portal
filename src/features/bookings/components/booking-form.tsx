@@ -107,7 +107,7 @@ export function BookingForm({
             }
           >
             <option value="" disabled>
-              เลือกชั่วโมง
+              เลือกจำนวนชั่วโมง
             </option>
             {Array.from({ length: maxDuration }, (_, index) => index + 1).map(
               (hour) => (

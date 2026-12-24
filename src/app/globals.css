@@ -6,7 +6,7 @@
   --color-surface: var(--mui-palette-background-paper);
   --color-ink: var(--mui-palette-text-primary);
   --color-muted: var(--mui-palette-text-secondary);
-  --color-placeholder: #8e9a93;
+  --color-placeholder: #94a099;
   --color-line: var(--mui-palette-divider);
   --color-brand: var(--mui-palette-primary-main);
   --color-brand-deep: var(--mui-palette-primary-dark);
@@ -57,7 +57,7 @@
   }
 
   .field-control::placeholder,
-  select.field-control:has(option[value=""]:checked) {
+  select.field-control:has(option[value=""][disabled]:checked) {
     color: var(--color-placeholder);
     opacity: 1;
   }

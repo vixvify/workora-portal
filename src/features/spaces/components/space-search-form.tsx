@@ -89,17 +89,17 @@ export function SpaceSearchForm({
           name="people"
           min="1"
           max="1000"
-          placeholder="ไม่จำกัด"
+          placeholder="ระบุจำนวนคน"
           defaultValue={filters.people}
         />
         {!compact && (
           <Input
-            label="งบประมาณสูงสุด (บาท/ชม.)"
+            label="ราคาสูงสุด (บาท/ชม.)"
             type="number"
             name="maxPrice"
             min="0"
             max="1000000"
-            placeholder="ไม่จำกัด"
+            placeholder="ระบุราคาสูงสุด"
             defaultValue={filters.maxPrice}
           />
         )}

@@ -28,7 +28,7 @@ export const RegisterSchema = LoginSchema.extend({
   password: PasswordSchema.refine((password) => {
     const length = Array.from(password).length;
     return length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH;
-  }, `รหัสผ่านต้องมี ${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} ตัวอักษร`),
+  }, `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN_LENGTH} ตัวอักษร`),
   confirmPassword: PasswordSchema,
 }).refine(({ password, confirmPassword }) => password === confirmPassword, {
   message: "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน",
