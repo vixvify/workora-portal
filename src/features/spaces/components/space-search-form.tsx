@@ -1,5 +1,4 @@
 import { Button } from "@/shared/components/ui/button";
-import Link from "next/link";
 import type { Branch } from "@/features/branches/branch";
 import { AppRoutes } from "@/shared/routes/routes";
 import { formatHour } from "@/shared/lib/format";
@@ -41,7 +40,7 @@ export function SpaceSearchForm({
       className="surface-panel p-4 sm:p-5"
     >
       <div
-        className={`grid gap-4 sm:grid-cols-2 ${compact ? "lg:grid-cols-[1fr_1fr_1fr_1fr_auto]" : "lg:grid-cols-3"}`}
+        className={`grid items-end gap-x-4 gap-y-3 sm:grid-cols-2 ${compact ? "xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]" : "lg:grid-cols-3"}`}
       >
         <Select label="สาขา" name="branch" defaultValue={filters.branch ?? ""}>
           <option value="">ทุกสาขา</option>
@@ -90,7 +89,7 @@ export function SpaceSearchForm({
           name="people"
           min="1"
           max="1000"
-          placeholder="ไม่ระบุ"
+          placeholder="เช่น 4"
           defaultValue={filters.people}
         />
         {!compact && (
@@ -100,30 +99,24 @@ export function SpaceSearchForm({
             name="maxPrice"
             min="0"
             max="1000000"
-            placeholder="ไม่จำกัด"
+            placeholder="เช่น 500"
             defaultValue={filters.maxPrice}
           />
         )}
         {compact && (
-          <Button
-            type="submit"
-            className="self-end gap-2 sm:col-span-2 lg:col-span-1"
-          >
+          <Button type="submit" className="gap-2 sm:col-span-2 xl:col-span-1">
             <Icon name="search" /> ค้นหาพื้นที่
           </Button>
         )}
       </div>
       {!compact && (
-        <div className="mt-4 flex flex-wrap items-center gap-4">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
           <Button type="submit" className="gap-2">
             <Icon name="search" /> ค้นหาพื้นที่
           </Button>
-          <Link
-            href={AppRoutes.spaces}
-            className="px-2 py-2 text-sm font-semibold text-muted underline underline-offset-4"
-          >
+          <Button href={AppRoutes.spaces} variant="ghost">
             ล้างตัวกรอง
-          </Link>
+          </Button>
         </div>
       )}
     </form>

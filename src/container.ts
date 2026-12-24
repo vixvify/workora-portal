@@ -2,6 +2,8 @@ import "server-only";
 import { authConfig } from "@/features/auth/server/auth.config";
 import { AuthRepositoryImpl } from "@/features/auth/server/auth.repository";
 import { AuthService } from "@/features/auth/server/auth.service";
+import { BookingRepositoryImpl } from "@/features/bookings/server/booking.repository";
+import { BookingService } from "@/features/bookings/server/booking.service";
 import { BranchRepositoryImpl } from "@/features/branches/server/branch.repository";
 import { BranchService } from "@/features/branches/server/branch.service";
 import { ContactRepositoryImpl } from "@/features/contact/server/contact.repository";
@@ -22,6 +24,7 @@ const http = new WorkoraHttp(runtimeConfig.workoraApiUrl);
 export const authService = authConfig.apiEnabled
   ? new AuthService(new AuthRepositoryImpl(http))
   : undefined;
+export const bookingService = new BookingService(new BookingRepositoryImpl(http));
 export const branchService = new BranchService(new BranchRepositoryImpl(http));
 export const spaceService = new SpaceService(new SpaceRepositoryImpl(http));
 export const membershipService = new MembershipService(

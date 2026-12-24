@@ -9,6 +9,7 @@ import { startGoogleAction } from "../server/auth.actions";
 type GoogleButtonProps = {
   mode: AuthMode;
   enabled: boolean;
+  next?: string;
 };
 
 function GoogleSubmit({ enabled }: Pick<GoogleButtonProps, "enabled">) {
@@ -27,9 +28,10 @@ function GoogleSubmit({ enabled }: Pick<GoogleButtonProps, "enabled">) {
   );
 }
 
-export function GoogleButton({ mode, enabled }: GoogleButtonProps) {
+export function GoogleButton({ mode, enabled, next }: GoogleButtonProps) {
   return (
     <form action={startGoogleAction.bind(null, mode)}>
+      {next && <input type="hidden" name="next" value={next} />}
       <GoogleSubmit enabled={enabled} />
     </form>
   );

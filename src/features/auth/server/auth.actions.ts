@@ -6,7 +6,12 @@ import { WorkoraHttpError } from "@/shared/lib/workora-http";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { AuthFormState } from "../auth";
 import { AuthRoutes } from "../auth.routes";
-import { AuthModeSchema, LoginSchema, RegisterSchema } from "../auth.schema";
+import {
+  AuthModeSchema,
+  getAuthDestination,
+  LoginSchema,
+  RegisterSchema,
+} from "../auth.schema";
 import {
   clearAuthSession,
   readAuthToken,
@@ -52,7 +57,7 @@ export async function loginAction(
     return { ...values, message: getErrorMessage(error, "login") };
   }
 
-  redirect(AppRoutes.home);
+  redirect(getAuthDestination(form.get("next")) ?? AppRoutes.home);
 }
 
 export async function registerAction(
@@ -81,12 +86,19 @@ export async function registerAction(
     return { ...values, message: getErrorMessage(error, "register") };
   }
 
-  redirect(AuthRoutes.notice("login", "registered"));
+  redirect(
+    AuthRoutes.notice(
+      "login",
+      "registered",
+      getAuthDestination(form.get("next")),
+    ),
+  );
 }
 
-export async function startGoogleAction(requestedMode: string) {
+export async function startGoogleAction(requestedMode: string, form: FormData) {
   const mode = AuthModeSchema.safeParse(requestedMode).data ?? "login";
-  const failed = AuthRoutes.notice(mode, "google-failed");
+  const next = getAuthDestination(form.get("next"));
+  const failed = AuthRoutes.notice(mode, "google-failed", next);
   if (!authService || !authConfig.googleRedirectUri) redirect(failed);
 
   let authorizationUrl: string;
@@ -96,6 +108,7 @@ export async function startGoogleAction(requestedMode: string) {
       mode,
       transaction: start.transaction,
       state: start.state,
+      next,
     });
     authorizationUrl = start.authorizationUrl;
   } catch {

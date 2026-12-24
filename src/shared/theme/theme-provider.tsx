@@ -22,7 +22,17 @@ const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { borderRadius: 10, minHeight: 44, paddingInline: 18 },
+        root: {
+          borderRadius: 8,
+          minHeight: 44,
+          paddingInline: 16,
+          lineHeight: 1.4,
+          "&.Mui-focusVisible, &:focus-visible": {
+            outline: "2px solid var(--mui-palette-primary-main)",
+            outlineOffset: 2,
+            boxShadow: "0 0 0 2px var(--mui-palette-background-paper)",
+          },
+        },
       },
     },
   },

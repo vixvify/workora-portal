@@ -24,6 +24,9 @@ function AccountNavigation({ userName }: NavbarProps) {
 
   return (
     <form action={logoutAction} className="flex flex-wrap items-center gap-2">
+      <Link href={AppRoutes.bookings} className="text-sm font-semibold text-brand">
+        การจองของฉัน
+      </Link>
       <span
         className="max-w-28 truncate text-sm font-semibold text-brand"
         title={userName}

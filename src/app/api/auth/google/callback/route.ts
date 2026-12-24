@@ -1,7 +1,10 @@
 import type { NextRequest } from "next/server";
 import { authService } from "@/container";
 import { AuthRoutes } from "@/features/auth/auth.routes";
-import { GoogleCallbackSchema } from "@/features/auth/auth.schema";
+import {
+  getAuthDestination,
+  GoogleCallbackSchema,
+} from "@/features/auth/auth.schema";
 import { setAuthSession } from "@/features/auth/server/auth-session";
 import { authConfig } from "@/features/auth/server/auth.config";
 import { takeGoogleFlow } from "@/features/auth/server/google-flow";
@@ -20,7 +23,12 @@ function redirectTo(location: string) {
 
 export async function GET(request: NextRequest) {
   const flow = await takeGoogleFlow();
-  const failed = AuthRoutes.notice(flow?.mode ?? "login", "google-failed");
+  const next = getAuthDestination(flow?.next);
+  const failed = AuthRoutes.notice(
+    flow?.mode ?? "login",
+    "google-failed",
+    next,
+  );
   if (!authService || !flow || !authConfig.googleRedirectUri)
     return redirectTo(failed);
 
@@ -38,7 +46,7 @@ export async function GET(request: NextRequest) {
       authConfig.googleRedirectUri,
     );
     await setAuthSession(session);
-    return redirectTo(AppRoutes.home);
+    return redirectTo(next ?? AppRoutes.home);
   } catch {
     return redirectTo(failed);
   }

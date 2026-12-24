@@ -2,6 +2,8 @@ import { ContentContainer } from "@/shared/components/layout/content-container";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { branchService, spaceService } from "@/container";
+import { readAuthToken } from "@/features/auth/server/auth-session";
+import { BookingPanel } from "@/features/bookings/components/booking-panel";
 import { AvailabilityTable } from "@/features/spaces/components/availability-table";
 import { SpaceDetails } from "@/features/spaces/components/space-details";
 import { spaceTypes } from "@/features/spaces/space";
@@ -27,10 +29,14 @@ export default async function SpaceDetailsPage({
 
   const today = bangkokToday();
   const requestedDate = firstSearchParam(query.date);
-  const [branch, { date, slots }] = await Promise.all([
+  const [branch, { date, slots }, token] = await Promise.all([
     branchService.getBranchById(space.branchId),
     spaceService.getAvailability(space.id, requestedDate, today),
+    readAuthToken(),
   ]);
+  const availableHours = slots
+    .filter((slot) => slot.available)
+    .map((slot) => slot.hour);
 
   return (
     <>
@@ -41,13 +47,18 @@ export default async function SpaceDetailsPage({
       />
       <ContentContainer className="grid items-start gap-6 py-8 lg:grid-cols-[1.5fr_1fr]">
         <SpaceDetails space={space} branch={branch} />
-        <AvailabilityTable
-          key={date}
-          date={date}
-          slots={slots}
-          today={today}
-          action={AppRoutes.space(space.id)}
-        />
+        <div className="grid gap-4">
+          <BookingPanel
+            key={date}
+            spaceId={space.id}
+            hourlyPrice={space.hourlyPrice}
+            date={date}
+            today={today}
+            hours={availableHours}
+            signedIn={Boolean(token)}
+          />
+          <AvailabilityTable date={date} slots={slots} today={today} />
+        </div>
       </ContentContainer>
     </>
   );

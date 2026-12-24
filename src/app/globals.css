@@ -35,11 +35,53 @@
   }
 
   .field-label {
-    @apply grid min-w-0 gap-2 text-sm font-semibold text-ink;
+    @apply grid min-w-0 gap-1.5 text-sm leading-5 font-semibold text-ink;
   }
 
   .field-control {
-    @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-ink;
+    @apply h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base leading-6 font-normal text-ink transition-colors;
+  }
+
+  .field-control:hover:not(:disabled) {
+    border-color: var(--color-muted);
+  }
+
+  .field-control:focus {
+    border-color: var(--color-brand);
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .field-control::placeholder,
+  select.field-control:has(option[value=""]:checked) {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .field-control:disabled {
+    @apply bg-canvas text-muted opacity-75;
+  }
+
+  .select-control {
+    @apply relative min-w-0;
+  }
+
+  .select-control::after {
+    content: "";
+    @apply pointer-events-none absolute top-1/2 right-4 size-2 -translate-y-3/4 rotate-45 border-r border-b border-current text-muted;
+  }
+
+  .select-control select {
+    @apply appearance-none pr-10;
+  }
+
+  @media (forced-colors: active) {
+    .select-control::after {
+      display: none;
+    }
+    .select-control select {
+      appearance: auto;
+    }
   }
 
   .surface-panel {

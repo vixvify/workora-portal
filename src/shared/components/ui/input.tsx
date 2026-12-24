@@ -20,7 +20,9 @@ export function Select({ label, className, ...props }: SelectProps) {
   return (
     <label className="field-label">
       {label}
-      <select className={`field-control ${className ?? ""}`} {...props} />
+      <span className="select-control">
+        <select className={`field-control ${className ?? ""}`} {...props} />
+      </span>
     </label>
   );
 }

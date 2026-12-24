@@ -10,9 +10,10 @@ import { loginAction, registerAction } from "../server/auth.actions";
 type CredentialsFormProps = {
   mode: AuthMode;
   enabled: boolean;
+  next?: string;
 };
 
-export function CredentialsForm({ mode, enabled }: CredentialsFormProps) {
+export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
   const register = mode === "register";
   const [state, action, pending] = useActionState(
     register ? registerAction : loginAction,
@@ -22,11 +23,13 @@ export function CredentialsForm({ mode, enabled }: CredentialsFormProps) {
 
   return (
     <form action={action} className="grid gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <fieldset disabled={!enabled || pending} className="grid min-w-0 gap-4">
         {register && (
           <Input
             label="ชื่อ"
             name="name"
+            placeholder="กรอกชื่อของคุณ"
             autoComplete="name"
             minLength={2}
             maxLength={100}
@@ -38,6 +41,7 @@ export function CredentialsForm({ mode, enabled }: CredentialsFormProps) {
           label="อีเมล"
           name="email"
           type="email"
+          placeholder="name@example.com"
           autoComplete={register ? "email" : "username"}
           maxLength={254}
           defaultValue={state.email}
@@ -48,6 +52,7 @@ export function CredentialsForm({ mode, enabled }: CredentialsFormProps) {
             label="รหัสผ่าน"
             name="password"
             type="password"
+            placeholder={register ? "ตั้งรหัสผ่าน" : "กรอกรหัสผ่าน"}
             autoComplete={register ? "new-password" : "current-password"}
             minLength={register ? PASSWORD_MIN_LENGTH : undefined}
             maxLength={PASSWORD_MAX_LENGTH * 2}
@@ -64,6 +69,7 @@ export function CredentialsForm({ mode, enabled }: CredentialsFormProps) {
           <Input
             label="ยืนยันรหัสผ่าน"
             name="confirmPassword"
+            placeholder="กรอกรหัสผ่านอีกครั้ง"
             type="password"
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH * 2}

@@ -24,6 +24,7 @@ export const SpaceAvailabilitySchema = z
   .object({
     hour: z.number().int().min(0).max(23),
     available: z.boolean(),
+    status: z.enum(["available", "booked", "elapsed"]).optional(),
   })
   .array()
   .refine(

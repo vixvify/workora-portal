@@ -26,4 +26,5 @@ export interface Space {
 export interface AvailabilitySlot {
   hour: number;
   available: boolean;
+  status?: "available" | "booked" | "elapsed";
 }

@@ -1,14 +1,17 @@
 export const AppRoutes = {
   home: "/",
   spaces: "/spaces",
-  space: (id: string) => `/spaces/${encodeURIComponent(id)}`,
+  space: (id: string, date?: string) =>
+    `/spaces/${encodeURIComponent(id)}${date ? `?${new URLSearchParams({ date })}` : ""}`,
   branches: "/branches",
   branch: (id: string) => `/branches/${encodeURIComponent(id)}`,
   membership: "/membership",
+  bookings: "/bookings",
   promotions: "/promotions",
   faq: "/faq",
   contact: "/contact",
   login: "/login",
+  loginFor: (path: string) => `/login?${new URLSearchParams({ next: path })}`,
   register: "/register",
   googleCallback: "/api/auth/google/callback",
 } as const;

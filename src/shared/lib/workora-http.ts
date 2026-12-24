@@ -50,8 +50,8 @@ export class WorkoraHttp {
     }
   }
 
-  async send<T>(path: string, body: unknown, schema: ZodType<T>): Promise<T> {
-    const response = await this.write(path, body);
+  async send<T>(path: string, body: unknown, schema: ZodType<T>, token?: string): Promise<T> {
+    const response = await this.write(path, body, token);
     return schema.parse(await response.json());
   }
 

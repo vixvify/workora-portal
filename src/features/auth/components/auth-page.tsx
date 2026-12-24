@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { AuthMode, AuthNotice } from "../auth";
 import { AUTH_NOTICES } from "../auth.constants";
+import { AuthRoutes } from "../auth.routes";
 import { CredentialsForm } from "./credentials-form";
 import { GoogleButton } from "./google-button";
 
@@ -10,6 +11,7 @@ type AuthPageProps = {
   notice?: AuthNotice;
   credentialsEnabled: boolean;
   googleEnabled: boolean;
+  next?: string;
 };
 
 export function AuthPage({
@@ -17,6 +19,7 @@ export function AuthPage({
   notice,
   credentialsEnabled,
   googleEnabled,
+  next,
 }: AuthPageProps) {
   const register = mode === "register";
 
@@ -46,7 +49,7 @@ export function AuthPage({
       )}
 
       <div className="mt-5">
-        <GoogleButton mode={mode} enabled={googleEnabled} />
+        <GoogleButton mode={mode} enabled={googleEnabled} next={next} />
         {credentialsEnabled && !googleEnabled && (
           <p className="mt-2 text-xs text-muted">
             ยังไม่เปิดใช้งานการเข้าสู่ระบบด้วย Google
@@ -58,12 +61,18 @@ export function AuthPage({
         หรือใช้อีเมล
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
       </div>
-      <CredentialsForm mode={mode} enabled={credentialsEnabled} />
+      <CredentialsForm mode={mode} enabled={credentialsEnabled} next={next} />
 
       <p className="mt-5 border-t border-line pt-4 text-center text-sm text-muted">
         {register ? "มีบัญชีแล้ว?" : "ยังไม่มีบัญชี?"}{" "}
         <Link
-          href={register ? AppRoutes.login : AppRoutes.register}
+          href={
+            register
+              ? next
+                ? AppRoutes.loginFor(next)
+                : AppRoutes.login
+              : AuthRoutes.registerFor(next)
+          }
           className="font-semibold text-brand underline underline-offset-4"
         >
           {register ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}

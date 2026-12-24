@@ -63,6 +63,16 @@ an HttpOnly cookie.
 Google sign-in requires the OAuth client ID, client secret, and allowed callback
 URI configured on Workora Service.
 
+## Booking
+
+On a space detail page, choose a date, an available start time, and a duration in
+consecutive hours. Sign in to confirm. Workora Service calculates the total and
+records a mock payment. Use `/bookings` to see your history and cancel a booking
+before it starts.
+
+Run `node --test tests/integration/booking-api.test.mjs` against an isolated API with
+`WORKORA_TEST_API_URL`, `WORKORA_TEST_SPACE_ID`, and `WORKORA_TEST_DATE` set.
+
 ## Verify
 
 GitHub Actions runs these checks with Node.js 24 on pushes to `main` and on

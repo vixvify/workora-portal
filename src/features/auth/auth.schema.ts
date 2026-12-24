@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PublicIdSchema } from "@/shared/lib/validation";
+import { AppRoutes } from "@/shared/routes/routes";
 import {
   AUTH_NOTICES,
   PASSWORD_MAX_LENGTH,
@@ -74,4 +75,22 @@ export const GoogleFlowCookieSchema = z.object({
   transaction: AuthTokenSchema,
   state: AuthTokenSchema,
   mode: AuthModeSchema,
+  next: z.string().max(128).optional(),
 });
+
+export function getAuthDestination(value: unknown) {
+  if (value === AppRoutes.bookings) return value;
+  if (
+    typeof value !== "string" ||
+    value.length > 128 ||
+    !value.startsWith("/spaces/")
+  )
+    return undefined;
+  const [pathname, search] = value.split("?", 2);
+  const id = PublicIdSchema.safeParse(pathname.slice("/spaces/".length)).data;
+  if (!id) return undefined;
+  const date = z.iso
+    .date()
+    .safeParse(new URLSearchParams(search).get("date")).data;
+  return AppRoutes.space(id, date);
+}

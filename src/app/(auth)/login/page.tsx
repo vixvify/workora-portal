@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { authService } from "@/container";
-import { AuthNoticeSchema } from "@/features/auth/auth.schema";
+import {
+  AuthNoticeSchema,
+  getAuthDestination,
+} from "@/features/auth/auth.schema";
 import { AuthPage } from "@/features/auth/components/auth-page";
 import { authConfig } from "@/features/auth/server/auth.config";
 import { firstSearchParam } from "@/shared/lib/validation";
@@ -17,6 +20,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <AuthPage
       mode="login"
+      next={getAuthDestination(firstSearchParam(params.next))}
       notice={AuthNoticeSchema.safeParse(firstSearchParam(params.auth)).data}
       credentialsEnabled={Boolean(authService)}
       googleEnabled={Boolean(authService && authConfig.googleRedirectUri)}

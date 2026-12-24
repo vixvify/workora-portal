@@ -1,5 +1,5 @@
 import "server-only";
-import { bangkokToday } from "@/shared/lib/format";
+import { addCalendarDays, bangkokToday } from "@/shared/lib/format";
 import type { SearchParams } from "@/shared/types/search-params";
 import {
   SearchSpaceQuerySchema,
@@ -37,9 +37,13 @@ export class SpaceService {
     requestedDate?: string,
     today = bangkokToday(),
   ) {
-    const date = SpaceDateSchema.safeParse(requestedDate).data ?? today;
-    const slots =
-      date < today ? [] : await this.repository.findAvailability(id, date);
+    const selectedDate = SpaceDateSchema.safeParse(requestedDate).data;
+    let date = selectedDate ?? today;
+    let slots = date < today ? [] : await this.repository.findAvailability(id, date);
+    if (!selectedDate && slots.length > 0 && slots.every((slot) => slot.status === "elapsed")) {
+      date = addCalendarDays(today, 1);
+      slots = await this.repository.findAvailability(id, date);
+    }
     return {
       date,
       slots: slots.toSorted((left, right) => left.hour - right.hour),
