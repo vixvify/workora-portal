@@ -20,7 +20,7 @@ function GoogleSubmit({ enabled }: Pick<GoogleButtonProps, "enabled">) {
       type="submit"
       variant="outline"
       disabled={!enabled || pending}
-      className="w-full gap-2 border-line bg-white text-ink"
+      className="w-full gap-2.5 border-line bg-surface text-ink hover:border-brand/40 hover:bg-canvas"
     >
       <Image src="/images/google.webp" alt="" width={18} height={18} />
       {pending ? "กำลังเชื่อมต่อกับ Google…" : "ดำเนินการต่อด้วย Google"}

@@ -1,20 +1,14 @@
 import "server-only";
 import { createBookingHistory } from "../booking.factory";
-import type { CreateBooking } from "../booking.schema";
+import { BOOKING_PAGE_SIZE, type CreateBooking } from "../booking.schema";
 import type { BookingRepository } from "./booking.repository.port";
-
-const pageSize = 20;
 
 export class BookingService {
   constructor(private readonly repository: BookingRepository) {}
 
-  async getHistory(token: string, page: number) {
-    const records = await this.repository.findMany(
-      token,
-      (page - 1) * pageSize,
-      pageSize + 1,
-    );
-    return createBookingHistory(records, pageSize, Date.now());
+  async getHistory(token: string, page: number, pageSize = BOOKING_PAGE_SIZE) {
+    const result = await this.repository.findMany(token, page, pageSize);
+    return createBookingHistory(result, Date.now());
   }
 
   createBooking(token: string, input: CreateBooking) {

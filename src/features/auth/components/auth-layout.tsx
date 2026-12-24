@@ -15,7 +15,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <a href="#auth-content" className="skip-link">
         ข้ามไปยังเนื้อหา
       </a>
-      <header className="border-b border-line">
+      <header className="border-b border-line bg-surface">
         <ContentContainer
           contentWidth="narrow"
           className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2"
@@ -23,9 +23,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <Brand />
           <Link
             href={AppRoutes.home}
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted hover:text-brand"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted transition-colors hover:bg-canvas hover:text-brand"
           >
-            <Icon name="arrow" className="rotate-180" />
+            <Icon name="arrow" className="rotate-180 text-sm" />
             กลับหน้าแรก
           </Link>
         </ContentContainer>
@@ -33,9 +33,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <main
         id="auth-content"
         tabIndex={-1}
-        className="grid flex-1 items-center px-4 py-7 outline-none sm:py-12"
+        className="grid flex-1 items-center px-4 py-8 outline-none sm:py-12"
       >
-        <div className="surface-panel mx-auto w-full max-w-[29rem] px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+        <div className="surface-panel mx-auto w-full max-w-[28rem] px-6 py-7 shadow-sm sm:px-8 sm:py-9">
           {children}
         </div>
       </main>

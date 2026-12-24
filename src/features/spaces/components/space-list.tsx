@@ -1,5 +1,7 @@
 import type { Branch } from "@/features/branches/branch";
 import { Button } from "@/shared/components/ui/button";
+import { EmptyState } from "@/shared/components/ui/empty-state";
+import { Icon } from "@/shared/components/ui/icon";
 import { formatNumber } from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { Space } from "../space";
@@ -16,12 +18,17 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
   const branchNames = new Map(branches.map(({ id, name }) => [id, name]));
 
   return (
-    <section aria-labelledby="space-results-heading">
-      <h2 id="space-results-heading" className="mt-8 mb-4 text-xl font-bold">
-        พบ {formatNumber(spaces.length)} พื้นที่
-      </h2>
+    <section aria-labelledby="space-results-heading" className="mt-8">
+      <div className="mb-4 flex items-baseline justify-between gap-2">
+        <h2 id="space-results-heading" className="text-lg font-bold text-ink">
+          ผลการค้นหา
+        </h2>
+        <span className="text-sm text-muted">
+          พบ {formatNumber(spaces.length)} พื้นที่
+        </span>
+      </div>
       {spaces.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {spaces.map((space) => (
             <SpaceCard
               key={space.id}
@@ -32,16 +39,20 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
           ))}
         </div>
       ) : (
-        <div className="surface-panel px-6 py-9 text-center">
-          <p className="mb-5 text-muted">
-            {date && date < today
-              ? "เลือกวันนี้หรือวันถัดไปเพื่อดูเวลาว่าง"
-              : "ลองเปลี่ยนวันที่หรือปรับตัวกรองเพื่อดูพื้นที่เพิ่มเติม"}
-          </p>
-          <Button href={AppRoutes.spaces} variant="outline">
-            ดูพื้นที่ทั้งหมด
-          </Button>
-        </div>
+        <EmptyState
+          icon={<Icon name="search" />}
+          title="ไม่พบพื้นที่ที่ตรงกับเงื่อนไข"
+          description={
+            date && date < today
+              ? "กรุณาเลือกวันที่วันนี้หรือวันถัดไปเพื่อดูช่วงเวลาที่ว่าง"
+              : "ลองปรับตัวกรองสาขา ประเภท หรือช่วงเวลาเพื่อดูพื้นที่เพิ่มเติม"
+          }
+          action={
+            <Button href={AppRoutes.spaces} variant="outline" size="small">
+              ดูพื้นที่ทั้งหมด
+            </Button>
+          }
+        />
       )}
     </section>
   );

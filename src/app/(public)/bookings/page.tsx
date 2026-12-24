@@ -5,7 +5,8 @@ import { readAuthToken } from "@/features/auth/server/auth-session";
 import { BookingPageSchema } from "@/features/bookings/booking.schema";
 import { BookingHistory } from "@/features/bookings/components/booking-history";
 import { ContentContainer } from "@/shared/components/layout/content-container";
-import { Button } from "@/shared/components/ui/button";
+import { Icon } from "@/shared/components/ui/icon";
+import { ListPagination } from "@/shared/components/ui/list-pagination";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { firstSearchParam } from "@/shared/lib/validation";
 import { WorkoraHttpError } from "@/shared/lib/workora-http";
@@ -27,7 +28,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   const query = await searchParams;
   const page =
     BookingPageSchema.safeParse(firstSearchParam(query.page)).data ?? 1;
-  const { bookings, hasNextPage } = await bookingService
+  const { bookings, pagination } = await bookingService
     .getHistory(token, page)
     .catch((error: unknown) => {
       if (error instanceof WorkoraHttpError && error.status === 401)
@@ -37,41 +38,29 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
 
   return (
     <>
-      <PageHeading title="การจองของฉัน" />
+      <PageHeading
+        title="การจองของฉัน"
+        description="ตรวจสอบประวัติการจอง สถานะการชำระเงิน และจัดการเวลาเข้าใช้งาน"
+      />
       <ContentContainer
         contentWidth="narrow"
-        className="grid gap-5 py-8 sm:py-10"
+        className="grid gap-6 py-8 sm:py-10"
       >
         {firstSearchParam(query.created) === "1" && (
           <p
             role="status"
-            className="rounded-lg bg-success/10 p-3 text-sm text-success"
+            className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm font-medium text-success"
           >
-            บันทึกการจองแล้ว
+            <Icon name="check" className="text-base" />
+            บันทึกการจองและชำระเงินเรียบร้อยแล้ว
           </p>
         )}
         <BookingHistory bookings={bookings} />
-        <nav aria-label="หน้าประวัติการจอง" className="flex flex-wrap gap-2">
-          {page > 1 && (
-            <Button
-              href={`${AppRoutes.bookings}?page=${page - 1}`}
-              variant="outline"
-            >
-              ก่อนหน้า
-            </Button>
-          )}
-          {hasNextPage && (
-            <Button
-              href={`${AppRoutes.bookings}?page=${page + 1}`}
-              variant="outline"
-            >
-              ถัดไป
-            </Button>
-          )}
-          <Button href={AppRoutes.spaces} variant="ghost">
-            ค้นหาพื้นที่
-          </Button>
-        </nav>
+        <ListPagination
+          pagination={pagination}
+          itemLabel="รายการจอง"
+          getPageHref={(nextPage) => `${AppRoutes.bookings}?page=${nextPage}`}
+        />
       </ContentContainer>
     </>
   );

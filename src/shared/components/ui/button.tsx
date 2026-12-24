@@ -8,11 +8,13 @@ import type {
   ReactNode,
 } from "react";
 
-type ButtonVariant = "primary" | "outline" | "ghost" | "accent";
+type ButtonVariant = "primary" | "outline" | "ghost" | "accent" | "danger";
+type ButtonSize = "medium" | "small";
 
 type ButtonSharedProps = {
   children: ReactNode;
   className?: string;
+  size?: ButtonSize;
   variant?: ButtonVariant;
 };
 
@@ -33,18 +35,34 @@ const buttonVariants = {
   outline: { color: "primary", variant: "outlined" },
   ghost: { color: "primary", variant: "text" },
   accent: { color: "secondary", variant: "contained" },
+  danger: { color: "error", variant: "contained" },
 } as const;
 
 export function Button(props: ButtonProps) {
   if ("href" in props) {
-    const { variant = "primary", ...linkProps } = props;
+    const { variant = "primary", size = "medium", ...linkProps } = props;
     return (
-      <MuiButton component={Link} {...buttonVariants[variant]} {...linkProps} />
+      <MuiButton
+        component={Link}
+        size={size}
+        {...buttonVariants[variant]}
+        {...linkProps}
+      />
     );
   }
 
-  const { variant = "primary", type = "button", ...buttonProps } = props;
+  const {
+    variant = "primary",
+    size = "medium",
+    type = "button",
+    ...buttonProps
+  } = props;
   return (
-    <MuiButton type={type} {...buttonVariants[variant]} {...buttonProps} />
+    <MuiButton
+      type={type}
+      size={size}
+      {...buttonVariants[variant]}
+      {...buttonProps}
+    />
   );
 }

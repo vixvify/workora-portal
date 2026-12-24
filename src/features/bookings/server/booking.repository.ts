@@ -1,17 +1,26 @@
 import "server-only";
 import type { WorkoraHttp } from "@/shared/lib/workora-http";
-import { BookingSchema, type CreateBooking } from "../booking.schema";
+import {
+  BookingHistoryPageSchema,
+  BookingSchema,
+  type CreateBooking,
+} from "../booking.schema";
 import type { BookingRepository } from "./booking.repository.port";
 
 export class BookingRepositoryImpl implements BookingRepository {
   constructor(private readonly http: WorkoraHttp) {}
 
-  findMany(token: string, offset: number, limit: number) {
+  findMany(token: string, page: number, pageSize: number) {
     const query = new URLSearchParams({
-      offset: String(offset),
-      limit: String(limit),
+      page: String(page),
+      pageSize: String(pageSize),
     });
-    return this.http.read("api/bookings", BookingSchema.array(), query, token);
+    return this.http.read(
+      "api/bookings",
+      BookingHistoryPageSchema,
+      query,
+      token,
+    );
   }
 
   create(token: string, request: CreateBooking) {

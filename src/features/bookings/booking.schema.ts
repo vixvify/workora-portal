@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { SpaceDateSchema, SpaceIdSchema } from "@/features/spaces/space.schema";
+import { PaginatedResponseSchema } from "@/shared/lib/api-response";
 import { PublicIdSchema } from "@/shared/lib/validation";
 
 export const BookingIdSchema = PublicIdSchema;
+export const BOOKING_PAGE_SIZE = 20;
 
 function formInteger(min: number, max: number) {
   return z
@@ -39,6 +41,8 @@ export const BookingSchema = z.object({
   paymentMethod: z.enum(["Mock", "PromptPay", "CreditCard"]).nullable(),
   paymentStatus: z.enum(["Pending", "Success", "Failed"]).nullable(),
 });
+
+export const BookingHistoryPageSchema = PaginatedResponseSchema(BookingSchema);
 
 export const BookingPageSchema = z
   .string()

@@ -1,4 +1,5 @@
 import { formatBangkokDateTime, formatNumber } from "@/shared/lib/format";
+import type { PaginatedResponse } from "@/shared/types/response";
 import type { Booking } from "./booking.schema";
 
 const labels: Record<Booking["status"], string> = {
@@ -10,24 +11,23 @@ const labels: Record<Booking["status"], string> = {
 };
 
 export function createBookingHistory(
-  records: readonly Booking[],
-  pageSize: number,
+  result: PaginatedResponse<Booking>,
   now: number,
 ) {
   return {
-    hasNextPage: records.length > pageSize,
-    bookings: records.slice(0, pageSize).map((booking) => ({
+    pagination: result.pagination,
+    bookings: result.items.map((booking) => ({
       id: booking.id,
       spaceId: booking.spaceId,
       bookingNumber: booking.bookingNumber,
       spaceName: booking.spaceName,
       branchName: booking.branchName,
       status: labels[booking.status],
+      statusKey: booking.status,
       start: formatBangkokDateTime(booking.startAt),
       end: formatBangkokDateTime(booking.endAt),
       amount: formatNumber(booking.totalAmount),
-      paidByMock:
-        booking.paymentMethod === "Mock" && booking.paymentStatus === "Success",
+      isPaid: booking.paymentStatus === "Success",
       canCancel:
         (booking.status === "Confirmed" ||
           booking.status === "PendingPayment") &&

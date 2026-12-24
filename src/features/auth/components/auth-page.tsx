@@ -22,28 +22,33 @@ export function AuthPage({
   next,
 }: AuthPageProps) {
   const register = mode === "register";
+  const isSuccessNotice = notice === "registered";
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">
+      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem]">
         {register ? "สมัครสมาชิก" : "เข้าสู่ระบบ"}
       </h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">
         {register
-          ? "สร้างบัญชี Workora ด้วยอีเมลหรือ Google"
-          : "เข้าสู่บัญชี Workora ของคุณ"}
+          ? "สร้างบัญชี Workora เพื่อจองพื้นที่และจัดการรายการของคุณ"
+          : "เข้าสู่บัญชี Workora เพื่อดูและจัดการการจอง"}
       </p>
 
       {notice && (
         <p
-          role={notice === "registered" ? "status" : "alert"}
-          className="mt-4 rounded-lg border border-line bg-canvas p-3 text-sm"
+          role={isSuccessNotice ? "status" : "alert"}
+          className={`mt-4 rounded-xl border px-3.5 py-2.5 text-sm ${
+            isSuccessNotice
+              ? "border-success/25 bg-success/10 text-success"
+              : "border-danger/25 bg-danger/8 text-danger"
+          }`}
         >
           {AUTH_NOTICES[notice]}
         </p>
       )}
       {!credentialsEnabled && (
-        <p className="mt-4 rounded-lg bg-canvas p-3 text-sm text-muted">
+        <p className="mt-4 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-muted">
           ระบบบัญชียังไม่เปิดใช้งาน
         </p>
       )}
@@ -56,15 +61,15 @@ export function AuthPage({
           </p>
         )}
       </div>
-      <div className="my-4 flex items-center gap-3 text-xs text-muted">
+      <div className="my-5 flex items-center gap-3 text-xs text-muted">
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
         หรือใช้อีเมล
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
       </div>
       <CredentialsForm mode={mode} enabled={credentialsEnabled} next={next} />
 
-      <p className="mt-5 border-t border-line pt-4 text-center text-sm text-muted">
-        {register ? "มีบัญชีแล้ว?" : "ยังไม่มีบัญชี?"}{" "}
+      <p className="mt-6 border-t border-line pt-4 text-center text-sm text-muted">
+        {register ? "มีบัญชีอยู่แล้ว?" : "ยังไม่มีบัญชี?"}{" "}
         <Link
           href={
             register

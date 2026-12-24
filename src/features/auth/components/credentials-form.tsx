@@ -27,9 +27,9 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
       <fieldset disabled={!enabled || pending} className="grid min-w-0 gap-4">
         {register && (
           <Input
-            label="ชื่อ"
+            label="ชื่อที่แสดง"
             name="name"
-            placeholder="กรอกชื่อของคุณ"
+            placeholder="เช่น สมชาย ใจดี"
             autoComplete="name"
             minLength={2}
             maxLength={100}
@@ -41,7 +41,7 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
           label="อีเมล"
           name="email"
           type="email"
-          placeholder="name@example.com"
+          placeholder="you@example.com"
           autoComplete={register ? "email" : "username"}
           maxLength={254}
           defaultValue={state.email}
@@ -52,7 +52,11 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
             label="รหัสผ่าน"
             name="password"
             type="password"
-            placeholder={register ? "ตั้งรหัสผ่าน" : "กรอกรหัสผ่าน"}
+            placeholder={
+              register
+                ? `อย่างน้อย ${PASSWORD_MIN_LENGTH} ตัวอักษร`
+                : "ระบุรหัสผ่าน"
+            }
             autoComplete={register ? "new-password" : "current-password"}
             minLength={register ? PASSWORD_MIN_LENGTH : undefined}
             maxLength={PASSWORD_MAX_LENGTH * 2}
@@ -61,7 +65,7 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
           />
           {register && (
             <p id={passwordHint} className="mt-1.5 text-xs text-muted">
-              ใช้อย่างน้อย {PASSWORD_MIN_LENGTH} ตัวอักษร
+              ความยาว {PASSWORD_MIN_LENGTH}–{PASSWORD_MAX_LENGTH} ตัวอักษร
             </p>
           )}
         </div>
@@ -69,14 +73,14 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
           <Input
             label="ยืนยันรหัสผ่าน"
             name="confirmPassword"
-            placeholder="กรอกรหัสผ่านอีกครั้ง"
+            placeholder="ระบุรหัสผ่านอีกครั้ง"
             type="password"
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH * 2}
             required
           />
         )}
-        <Button type="submit" disabled={pending || !enabled}>
+        <Button type="submit" disabled={pending || !enabled} className="mt-1">
           {pending
             ? "กำลังดำเนินการ…"
             : register
@@ -87,7 +91,7 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
       {state.message && (
         <p
           role="alert"
-          className="rounded-lg border border-line bg-canvas p-3 text-sm text-ink"
+          className="rounded-xl border border-danger/25 bg-danger/8 px-3.5 py-2.5 text-sm text-danger"
         >
           {state.message}
         </p>

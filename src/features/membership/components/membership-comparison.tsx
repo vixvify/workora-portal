@@ -1,55 +1,69 @@
-import type { MembershipPlan } from "../membership.schema";
 import { Button } from "@/shared/components/ui/button";
+import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
 import { formatNumber } from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
+import type { MembershipPlan } from "../membership.schema";
 
 type MembershipComparisonProps = {
   plans: readonly MembershipPlan[];
 };
 
 export function MembershipComparison({ plans }: MembershipComparisonProps) {
-  if (plans.length === 0)
+  if (plans.length === 0) {
     return (
-      <p className="surface-panel p-6 text-muted">
-        ยังไม่มีแพ็กเกจสมาชิกที่แสดงในขณะนี้
-      </p>
+      <EmptyState
+        title="ยังไม่มีแพ็กเกจสมาชิกในขณะนี้"
+        description="สามารถจองพื้นที่แบบรายชั่วโมงหรือติดต่อทีมงานเพื่อสอบถามแพ็กเกจองค์กร"
+        action={
+          <Button href={AppRoutes.spaces} variant="outline" size="small">
+            สำรวจพื้นที่ทำงาน
+          </Button>
+        }
+      />
     );
+  }
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {plans.map((plan) => (
-          <article key={plan.id} className="surface-panel flex flex-col p-6">
-            <h2 className="text-2xl font-bold">{plan.name}</h2>
-            <p className="mt-2 text-sm text-muted">{plan.description}</p>
-            <p className="mt-6 text-sm text-muted">
-              <strong className="text-3xl text-brand">
+          <article
+            key={plan.id}
+            className="surface-panel flex flex-col p-6 transition-shadow hover:shadow-md"
+          >
+            <h2 className="text-xl font-bold text-ink">{plan.name}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              {plan.description}
+            </p>
+            <p className="mt-5 text-sm text-muted">
+              <strong className="text-3xl font-bold text-brand">
                 ฿{formatNumber(plan.monthlyPrice)}
               </strong>{" "}
               / เดือน
             </p>
-            <ul className="my-5 grid gap-2 border-t border-line pt-5 text-sm text-muted">
+            <ul className="my-5 grid gap-2.5 border-t border-line pt-5 text-sm text-muted">
               <li className="flex items-center gap-2">
-                <Icon name="check" className="text-brand" />
+                <Icon name="check" className="shrink-0 text-brand" />
                 {plan.deskDays === null
                   ? "ใช้โต๊ะทำงานได้ไม่จำกัดวัน"
                   : `ใช้โต๊ะทำงาน ${plan.deskDays} วัน/เดือน`}
               </li>
               {plan.meetingHours > 0 && (
                 <li className="flex items-center gap-2">
-                  <Icon name="check" className="text-brand" />
+                  <Icon name="check" className="shrink-0 text-brand" />
                   ห้องประชุม {plan.meetingHours} ชม./เดือน
                 </li>
               )}
               <li className="flex items-center gap-2">
-                <Icon name="check" className="text-brand" />
+                <Icon name="check" className="shrink-0 text-brand" />
                 {plan.allBranches ? "ใช้ได้ทุกสาขา" : "ใช้ได้ที่สาขาที่เลือก"}
               </li>
             </ul>
             <Button
               href={AppRoutes.contact}
               variant="outline"
+              size="small"
               className="mt-auto self-start"
             >
               สอบถามแพ็กเกจ {plan.name}
@@ -63,7 +77,7 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
       >
         <h2
           id="membership-table-heading"
-          className="border-b border-line px-5 py-4 text-xl font-bold"
+          className="border-b border-line px-5 py-4 text-lg font-bold text-ink"
         >
           เปรียบเทียบสิทธิ์สมาชิก
         </h2>
@@ -74,13 +88,13 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
           className="overflow-x-auto"
         >
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="bg-canvas">
+            <thead className="bg-canvas text-muted">
               <tr>
-                <th scope="col" className="p-4">
+                <th scope="col" className="p-4 font-semibold">
                   สิทธิ์สมาชิก
                 </th>
                 {plans.map((plan) => (
-                  <th key={plan.id} scope="col" className="p-4">
+                  <th key={plan.id} scope="col" className="p-4 font-semibold text-ink">
                     {plan.name}
                   </th>
                 ))}
@@ -88,11 +102,11 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
             </thead>
             <tbody className="divide-y divide-line">
               <tr>
-                <th scope="row" className="p-4">
+                <th scope="row" className="p-4 font-medium text-ink">
                   โต๊ะทำงาน
                 </th>
                 {plans.map((plan) => (
-                  <td key={plan.id} className="p-4">
+                  <td key={plan.id} className="p-4 text-muted">
                     {plan.deskDays === null
                       ? "ไม่จำกัด"
                       : `${plan.deskDays} วัน/เดือน`}
@@ -100,21 +114,21 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
                 ))}
               </tr>
               <tr>
-                <th scope="row" className="p-4">
+                <th scope="row" className="p-4 font-medium text-ink">
                   ห้องประชุม
                 </th>
                 {plans.map((plan) => (
-                  <td key={plan.id} className="p-4">
+                  <td key={plan.id} className="p-4 text-muted">
                     {plan.meetingHours} ชม./เดือน
                   </td>
                 ))}
               </tr>
               <tr>
-                <th scope="row" className="p-4">
+                <th scope="row" className="p-4 font-medium text-ink">
                   สาขาที่ใช้ได้
                 </th>
                 {plans.map((plan) => (
-                  <td key={plan.id} className="p-4">
+                  <td key={plan.id} className="p-4 text-muted">
                     {plan.allBranches ? "ทุกสาขา" : "สาขาที่เลือก"}
                   </td>
                 ))}

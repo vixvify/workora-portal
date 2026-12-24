@@ -1,9 +1,27 @@
 import "server-only";
 import type { ZodType } from "zod";
+import { parseApiError, parseApiSuccess } from "@/shared/lib/api-response";
+import type {
+  ApiErrorResponse,
+  ApiSuccessResponse,
+} from "@/shared/types/response";
 
 export class WorkoraHttpError extends Error {
-  constructor(readonly status: number) {
-    super(`Workora API returned HTTP ${status}`);
+  readonly statusCode?: string;
+  readonly apiError?: ApiErrorResponse;
+
+  constructor(
+    readonly status: number,
+    apiError?: ApiErrorResponse,
+  ) {
+    super(
+      apiError?.message ??
+        apiError?.error ??
+        `Workora API returned HTTP ${status}`,
+    );
+    this.name = "WorkoraHttpError";
+    this.statusCode = apiError?.statusCode;
+    this.apiError = apiError;
   }
 }
 
@@ -32,12 +50,21 @@ export class WorkoraHttp {
     query?: URLSearchParams,
     token?: string,
   ): Promise<T> {
+    return (await this.readEnvelope(path, schema, query, token)).data;
+  }
+
+  async readEnvelope<T>(
+    path: string,
+    schema: ZodType<T>,
+    query?: URLSearchParams,
+    token?: string,
+  ): Promise<ApiSuccessResponse<T>> {
     const response = await this.request(
       path,
       { headers: token ? { Authorization: `Bearer ${token}` } : undefined },
       query,
     );
-    return schema.parse(await response.json());
+    return parseApiSuccess(await response.json(), schema, response.status);
   }
 
   async find<T>(path: string, schema: ZodType<T>): Promise<T | undefined> {
@@ -50,9 +77,23 @@ export class WorkoraHttp {
     }
   }
 
-  async send<T>(path: string, body: unknown, schema: ZodType<T>, token?: string): Promise<T> {
+  async send<T>(
+    path: string,
+    body: unknown,
+    schema: ZodType<T>,
+    token?: string,
+  ): Promise<T> {
+    return (await this.sendEnvelope(path, body, schema, token)).data;
+  }
+
+  async sendEnvelope<T>(
+    path: string,
+    body: unknown,
+    schema: ZodType<T>,
+    token?: string,
+  ): Promise<ApiSuccessResponse<T>> {
     const response = await this.write(path, body, token);
-    return schema.parse(await response.json());
+    return parseApiSuccess(await response.json(), schema, response.status);
   }
 
   async submit(path: string, body?: unknown, token?: string): Promise<void> {
@@ -87,7 +128,18 @@ export class WorkoraHttp {
       signal: AbortSignal.timeout(8_000),
     });
 
-    if (!response.ok) throw new WorkoraHttpError(response.status);
+    if (!response.ok) {
+      let apiError: ApiErrorResponse | undefined;
+      if (response.headers.get("content-type")?.includes("json")) {
+        try {
+          apiError = parseApiError(await response.json(), response.status);
+        } catch {
+          apiError = undefined;
+        }
+      }
+      throw new WorkoraHttpError(response.status, apiError);
+    }
+
     return response;
   }
 }

@@ -9,12 +9,12 @@ type ContactDetailsProps = {
 
 export function ContactDetails({ contact }: ContactDetailsProps) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="surface-panel p-5 sm:p-7">
-        <h2 className="text-xl font-bold text-brand">ช่องทางติดต่อ</h2>
-        <dl className="mt-4 grid gap-4">
+    <div className="grid gap-5 md:grid-cols-2">
+      <section className="surface-panel p-6 sm:p-7">
+        <h2 className="text-lg font-bold text-ink">ช่องทางติดต่อ</h2>
+        <dl className="mt-4 grid gap-4 border-t border-line pt-4">
           <div>
-            <dt className="text-sm text-muted">อีเมล</dt>
+            <dt className="text-xs font-medium text-muted">อีเมล</dt>
             <dd className="mt-1 wrap-anywhere font-semibold">
               <a
                 href={`mailto:${contact.email}`}
@@ -26,7 +26,7 @@ export function ContactDetails({ contact }: ContactDetailsProps) {
           </div>
           {contact.phone && (
             <div>
-              <dt className="text-sm text-muted">โทรศัพท์</dt>
+              <dt className="text-xs font-medium text-muted">โทรศัพท์</dt>
               <dd className="mt-1 font-semibold">
                 <a
                   href={`tel:${contact.phone}`}
@@ -39,10 +39,10 @@ export function ContactDetails({ contact }: ContactDetailsProps) {
           )}
         </dl>
       </section>
-      <section className="surface-panel p-5 sm:p-7">
-        <h2 className="text-xl font-bold text-brand">ที่อยู่</h2>
-        <address className="mt-4 grid gap-1 leading-relaxed not-italic">
-          <span className="font-semibold">{contact.name}</span>
+      <section className="surface-panel p-6 sm:p-7">
+        <h2 className="text-lg font-bold text-ink">ที่อยู่สำนักงาน</h2>
+        <address className="mt-4 grid gap-1.5 border-t border-line pt-4 text-sm leading-relaxed not-italic">
+          <span className="font-semibold text-ink">{contact.name}</span>
           <span className="whitespace-pre-line text-muted">
             {contact.address}
           </span>
@@ -50,7 +50,8 @@ export function ContactDetails({ contact }: ContactDetailsProps) {
         <Button
           href={AppRoutes.branches}
           variant="outline"
-          className="mt-5 gap-2"
+          size="small"
+          className="mt-5 gap-1.5"
         >
           <Icon name="location" /> ดูสาขาและเส้นทาง
         </Button>

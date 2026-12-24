@@ -1,11 +1,10 @@
-import { Button } from "@/shared/components/ui/button";
 import type { Branch } from "@/features/branches/branch";
-import { AppRoutes } from "@/shared/routes/routes";
-import { formatHour } from "@/shared/lib/format";
+import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { Input, Select } from "@/shared/components/ui/input";
-import { spaceTypes } from "../space";
-import type { SpaceFilters } from "../space";
+import { formatHour } from "@/shared/lib/format";
+import { AppRoutes } from "@/shared/routes/routes";
+import { spaceTypes, type SpaceFilters } from "../space";
 
 export function SpaceSearchForm({
   filters = {},
@@ -33,6 +32,7 @@ export function SpaceSearchForm({
     hours.push(filters.time);
     hours.sort((left, right) => left - right);
   }
+
   return (
     <form
       action={AppRoutes.spaces}
@@ -63,7 +63,7 @@ export function SpaceSearchForm({
           ))}
         </Select>
         <Input
-          label="วันที่"
+          label="วันที่เข้าใช้งาน"
           type="date"
           name="date"
           min={today}
@@ -78,7 +78,7 @@ export function SpaceSearchForm({
             <option value="">ทุกช่วงเวลา</option>
             {hours.map((hour) => (
               <option key={hour} value={hour}>
-                {formatHour(hour)}
+                {formatHour(hour)} น.
               </option>
             ))}
           </Select>
@@ -89,17 +89,17 @@ export function SpaceSearchForm({
           name="people"
           min="1"
           max="1000"
-          placeholder="เช่น 4"
+          placeholder="ไม่จำกัด"
           defaultValue={filters.people}
         />
         {!compact && (
           <Input
-            label="ราคาสูงสุดต่อชั่วโมง (บาท)"
+            label="งบประมาณสูงสุด (บาท/ชม.)"
             type="number"
             name="maxPrice"
             min="0"
             max="1000000"
-            placeholder="เช่น 500"
+            placeholder="ไม่จำกัด"
             defaultValue={filters.maxPrice}
           />
         )}
@@ -111,10 +111,10 @@ export function SpaceSearchForm({
       </div>
       {!compact && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <Button type="submit" className="gap-2">
+          <Button type="submit" size="small" className="gap-2">
             <Icon name="search" /> ค้นหาพื้นที่
           </Button>
-          <Button href={AppRoutes.spaces} variant="ghost">
+          <Button href={AppRoutes.spaces} variant="ghost" size="small">
             ล้างตัวกรอง
           </Button>
         </div>

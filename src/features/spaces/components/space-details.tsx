@@ -15,7 +15,7 @@ type SpaceDetailsProps = {
 export function SpaceDetails({ space, branch }: SpaceDetailsProps) {
   return (
     <div className="grid gap-5">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-line">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-line shadow-sm">
         <MediaImage
           src={space.image}
           alt={space.imageAlt}
@@ -26,41 +26,48 @@ export function SpaceDetails({ space, branch }: SpaceDetailsProps) {
         />
       </div>
       <section className="surface-panel p-5 sm:p-6">
-        <h2 className="text-xl font-bold">เกี่ยวกับพื้นที่</h2>
-        <p className="mt-3 leading-relaxed text-muted">{space.description}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+        <h2 className="text-lg font-bold text-ink">เกี่ยวกับพื้นที่</h2>
+        <p className="mt-2.5 leading-relaxed text-muted">{space.description}</p>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-canvas/70 px-4 py-3 text-sm">
           {branch && (
             <Link
               href={AppRoutes.branch(branch.id)}
-              className="inline-flex items-center gap-2 font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"
             >
-              <Icon name="location" />
+              <Icon name="location" className="text-base" />
               {branch.name}
             </Link>
           )}
-          <span className="inline-flex items-center gap-2">
-            <Icon name="people" />
+          <span className="inline-flex items-center gap-1.5 text-muted">
+            <Icon name="people" className="text-base" />
             รองรับ {formatNumber(space.capacity)} คน
           </span>
-          <span>
-            <strong className="text-base text-brand">
+          <span className="ml-auto text-muted">
+            <strong className="text-lg font-bold text-brand">
               ฿{formatNumber(space.hourlyPrice)}
             </strong>{" "}
             / ชม.
           </span>
         </div>
-        <h3 className="mt-6 font-bold">สิ่งอำนวยความสะดวก</h3>
-        <ul className="mt-3 grid gap-2 text-sm text-muted sm:grid-cols-2">
+
+        <h3 className="mt-6 text-sm font-bold text-ink">สิ่งอำนวยความสะดวก</h3>
+        <ul className="mt-3 grid gap-2.5 text-sm text-muted sm:grid-cols-2">
           {space.amenities.map((item) => (
             <li key={item} className="flex items-center gap-2">
-              <Icon name="check" className="text-brand" />
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-brand/10 text-xs text-brand">
+                <Icon name="check" />
+              </span>
               {item}
             </li>
           ))}
         </ul>
-        <Button href={AppRoutes.contact} className="mt-6">
-          สอบถามพื้นที่นี้
-        </Button>
+
+        <div className="mt-6 border-t border-line pt-5">
+          <Button href={AppRoutes.contact} variant="outline" size="small">
+            สอบถามข้อมูลเพิ่มเติม
+          </Button>
+        </div>
       </section>
     </div>
   );

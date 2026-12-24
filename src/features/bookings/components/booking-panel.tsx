@@ -6,6 +6,7 @@ import { BookingForm } from "./booking-form";
 
 type BookingPanelProps = {
   spaceId: string;
+  spaceName: string;
   hourlyPrice: number;
   date: string;
   today: string;
@@ -15,6 +16,7 @@ type BookingPanelProps = {
 
 export function BookingPanel({
   spaceId,
+  spaceName,
   hourlyPrice,
   date,
   today,
@@ -26,43 +28,53 @@ export function BookingPanel({
       className="surface-panel p-5 sm:p-6"
       aria-labelledby="booking-heading"
     >
-      <h2 id="booking-heading" className="text-xl font-bold">
-        จองพื้นที่
-      </h2>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="booking-heading" className="text-lg font-bold text-ink">
+          จองพื้นที่นี้
+        </h2>
+        <span className="text-xs font-medium text-muted">
+          เวลาประเทศไทย (ICT)
+        </span>
+      </div>
+
       <form
         action={AppRoutes.space(spaceId)}
-        className="mt-4 grid items-end gap-3 min-[390px]:grid-cols-[minmax(0,1fr)_auto]"
+        className="mt-4 grid items-end gap-2.5 min-[390px]:grid-cols-[minmax(0,1fr)_auto]"
       >
         <Input
-          label="วันที่จอง"
+          label="วันที่ต้องการเข้าใช้งาน"
           type="date"
           name="date"
           min={today}
           defaultValue={date}
           required
         />
-        <Button type="submit" variant="outline" className="gap-2">
-          <Icon name="search" /> ดูเวลาว่าง
+        <Button type="submit" variant="outline" className="gap-1.5">
+          <Icon name="search" /> ตรวจสอบ
         </Button>
       </form>
+
       {hours.length === 0 ? (
-        <p className="mt-4 rounded-lg bg-canvas p-3 text-sm text-muted">
-          ไม่มีเวลาว่างในวันที่เลือก ลองเปลี่ยนวันที่
+        <p className="mt-4 rounded-xl border border-line bg-canvas/70 p-3.5 text-sm text-muted">
+          ไม่มีช่วงเวลาว่างในวันที่เลือก กรุณาเลือกวันอื่น
         </p>
       ) : signedIn ? (
         <BookingForm
           spaceId={spaceId}
+          spaceName={spaceName}
           date={date}
           hours={hours}
           hourlyPrice={hourlyPrice}
         />
       ) : (
-        <Button
-          href={AppRoutes.loginFor(AppRoutes.space(spaceId, date))}
-          className="mt-4 w-full"
-        >
-          เข้าสู่ระบบเพื่อจอง
-        </Button>
+        <div className="mt-5 border-t border-line pt-5">
+          <Button
+            href={AppRoutes.loginFor(AppRoutes.space(spaceId, date))}
+            className="w-full"
+          >
+            เข้าสู่ระบบเพื่อจองพื้นที่
+          </Button>
+        </div>
       )}
     </section>
   );

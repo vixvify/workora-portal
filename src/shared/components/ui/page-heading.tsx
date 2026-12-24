@@ -1,5 +1,5 @@
-import { ContentContainer } from "@/shared/components/layout/content-container";
 import Link from "next/link";
+import { ContentContainer } from "@/shared/components/layout/content-container";
 import { AppRoutes } from "@/shared/routes/routes";
 
 export function PageHeading({
@@ -13,32 +13,39 @@ export function PageHeading({
 }>) {
   return (
     <div className="border-b border-line bg-surface">
-      <ContentContainer className="py-9 sm:py-12">
+      <ContentContainer className="py-7 sm:py-9">
         <nav
           aria-label="เส้นทางหน้า"
-          className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted"
+          className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-muted sm:text-sm"
         >
-          <Link href={AppRoutes.home} className="hover:underline">
+          <Link href={AppRoutes.home} className="transition-colors hover:text-brand hover:underline">
             หน้าแรก
           </Link>
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" className="text-line">
+            /
+          </span>
           {parent && (
             <>
-              <Link href={parent.href} className="hover:underline">
+              <Link
+                href={parent.href}
+                className="transition-colors hover:text-brand hover:underline"
+              >
                 {parent.label}
               </Link>
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true" className="text-line">
+                /
+              </span>
             </>
           )}
           <span aria-current="page" className="font-semibold text-brand">
             {title}
           </span>
         </nav>
-        <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-5xl">
+        <h1 className="text-2xl leading-tight font-bold tracking-tight text-ink sm:text-[2.125rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {description}
           </p>
         )}

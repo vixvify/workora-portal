@@ -15,56 +15,57 @@ export function AvailabilityTable({
       className="surface-panel p-5 sm:p-6"
       aria-labelledby="availability-heading"
     >
-      <h2 id="availability-heading" className="text-xl font-bold">
-        ตารางเวลาว่าง
-      </h2>
-      <p className="mt-2 text-sm text-muted">
-        ช่วงละ 1 ชั่วโมง ตามเวลาประเทศไทย
-      </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="availability-heading" className="text-lg font-bold text-ink">
+          ตารางเวลาว่าง
+        </h2>
+        <span className="text-xs text-muted">ช่วงละ 1 ชั่วโมง</span>
+      </div>
       {slots.length === 0 ? (
-        <p className="mt-5 rounded-lg bg-canvas p-3 text-sm text-muted">
+        <p className="mt-4 rounded-xl border border-line bg-canvas/70 p-3.5 text-sm text-muted">
           {date < today
             ? "เลือกวันนี้หรือวันถัดไปเพื่อดูเวลาว่าง"
             : "ไม่มีช่วงเวลาที่แสดงสำหรับวันที่เลือก"}
         </p>
       ) : (
-        <table
+        <ul
           aria-label="สถานะช่วงเวลา"
-          className="mt-5 w-full text-left text-sm"
+          className="mt-4 grid grid-cols-2 gap-2"
         >
-          <thead>
-            <tr className="border-b border-line text-muted">
-              <th scope="col" className="py-2">
-                เวลา
-              </th>
-              <th scope="col" className="py-2 text-right">
-                สถานะ
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {slots.map(({ hour, available, status }) => (
-              <tr key={hour} className="border-b border-line last:border-b-0">
-                <th scope="row" className="py-2.5 font-medium">
+          {slots.map(({ hour, available, status }) => {
+            const label = available
+              ? "ว่าง"
+              : status === "elapsed"
+                ? "ผ่านแล้ว"
+                : status === "booked"
+                  ? "จองแล้ว"
+                  : "ไม่ว่าง";
+
+            return (
+              <li
+                key={hour}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                  available
+                    ? "border-success/25 bg-success/6 text-ink"
+                    : "border-line bg-canvas/60 text-muted"
+                }`}
+              >
+                <span className="font-medium tabular-nums">
                   {formatHour(hour)}–{formatHour(hour + 1)}
-                </th>
-                <td className="py-2.5 text-right">
-                  <span
-                    className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${available ? "bg-success/10 text-success" : "bg-canvas text-muted"}`}
-                  >
-                    {available
-                      ? "ว่าง"
-                      : status === "elapsed"
-                        ? "ผ่านเวลาแล้ว"
-                        : status === "booked"
-                          ? "จองแล้ว"
-                          : "ไม่ว่าง"}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    available
+                      ? "bg-success/15 text-success"
+                      : "bg-line/50 text-muted"
+                  }`}
+                >
+                  {label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

@@ -45,12 +45,13 @@ export default async function SpaceDetailsPage({
         description={spaceTypes[space.type].label}
         parent={{ href: AppRoutes.spaces, label: "พื้นที่ทำงาน" }}
       />
-      <ContentContainer className="grid items-start gap-6 py-8 lg:grid-cols-[1.5fr_1fr]">
+      <ContentContainer className="grid items-start gap-6 py-8 lg:grid-cols-[1.45fr_1fr]">
         <SpaceDetails space={space} branch={branch} />
-        <div className="grid gap-4">
+        <div className="grid gap-5 lg:sticky lg:top-24">
           <BookingPanel
             key={date}
             spaceId={space.id}
+            spaceName={space.name}
             hourlyPrice={space.hourlyPrice}
             date={date}
             today={today}
