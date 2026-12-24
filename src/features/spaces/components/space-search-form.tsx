@@ -89,7 +89,7 @@ export function SpaceSearchForm({
           name="people"
           min="1"
           max="1000"
-          placeholder="ระบุจำนวนคน"
+          placeholder="กรอกจำนวนคน"
           defaultValue={filters.people}
         />
         {!compact && (
@@ -99,7 +99,7 @@ export function SpaceSearchForm({
             name="maxPrice"
             min="0"
             max="1000000"
-            placeholder="ระบุราคาสูงสุด"
+            placeholder="กรอกราคาสูงสุด"
             defaultValue={filters.maxPrice}
           />
         )}

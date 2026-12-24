@@ -21,8 +21,12 @@ export type RegisterInput = Omit<
 export type GoogleStart = z.infer<typeof GoogleStartSchema>;
 export type GoogleCallback = z.infer<typeof GoogleCallbackSchema>;
 
+export type AuthField = "name" | "email" | "password" | "confirmPassword";
+export type AuthFieldErrors = Partial<Record<AuthField, string>>;
+
 export type AuthFormState = {
   message?: string;
+  fieldErrors?: AuthFieldErrors;
   email?: string;
   name?: string;
 };

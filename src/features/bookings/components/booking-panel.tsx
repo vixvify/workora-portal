@@ -47,6 +47,7 @@ export function BookingPanel({
           name="date"
           min={today}
           defaultValue={date}
+          icon={<Icon name="calendar" />}
           required
         />
         <Button type="submit" variant="outline" className="gap-1.5">

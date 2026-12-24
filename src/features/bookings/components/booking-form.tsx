@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
+import { Icon } from "@/shared/components/ui/icon";
 import { Select } from "@/shared/components/ui/input";
 import { formatHour, formatNumber } from "@/shared/lib/format";
 import { consecutiveBookingHours } from "../booking-hours";
@@ -27,6 +28,9 @@ export function BookingForm({
   const formRef = useRef<HTMLFormElement>(null);
   const confirmedRef = useRef(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [touched, setTouched] = useState<{ start?: boolean; duration?: boolean }>(
+    {},
+  );
 
   const [state, action, pending] = useActionState(
     async (previous: BookingActionState, formData: FormData) => {
@@ -47,6 +51,13 @@ export function BookingForm({
     Number(selection.duration) <= maxDuration ? selection.duration : "";
   const total = duration ? formatNumber(hourlyPrice * Number(duration)) : null;
 
+  const startError =
+    touched.start && !start ? "กรุณาเลือกเวลาเริ่ม" : undefined;
+  const durationError =
+    touched.duration && start && !duration
+      ? "กรุณาเลือกจำนวนชั่วโมง"
+      : undefined;
+
   const timeRangeLabel = duration
     ? `${formatHour(Number(start))}–${formatHour(Number(start) + Number(duration))} น.`
     : "";
@@ -57,6 +68,7 @@ export function BookingForm({
       return;
     }
     event.preventDefault();
+    setTouched({ start: true, duration: true });
     if (!start || !duration || pending) return;
     setConfirmOpen(true);
   };
@@ -71,6 +83,7 @@ export function BookingForm({
     <>
       <form
         ref={formRef}
+        noValidate
         action={action}
         onSubmit={handleSubmit}
         className="mt-5 grid gap-4 border-t border-line pt-5"
@@ -83,9 +96,12 @@ export function BookingForm({
             name="startHour"
             required
             value={start}
-            onChange={(event) =>
-              setSelection({ start: event.target.value, duration: "" })
-            }
+            error={startError}
+            onBlur={() => setTouched((prev) => ({ ...prev, start: true }))}
+            onChange={(event) => {
+              setSelection({ start: event.target.value, duration: "" });
+              setTouched((prev) => ({ ...prev, start: true, duration: false }));
+            }}
           >
             <option value="" disabled>
               เลือกเวลาเริ่ม
@@ -102,9 +118,12 @@ export function BookingForm({
             required
             disabled={!start}
             value={duration}
-            onChange={(event) =>
-              setSelection({ start, duration: event.target.value })
-            }
+            error={durationError}
+            onBlur={() => setTouched((prev) => ({ ...prev, duration: true }))}
+            onChange={(event) => {
+              setSelection({ start, duration: event.target.value });
+              setTouched((prev) => ({ ...prev, duration: true }));
+            }}
           >
             <option value="" disabled>
               เลือกจำนวนชั่วโมง
@@ -139,9 +158,10 @@ export function BookingForm({
         {state.message && (
           <p
             role="alert"
-            className="rounded-xl border border-danger/25 bg-danger/8 px-3.5 py-2.5 text-sm text-danger"
+            className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/8 px-3.5 py-2.5 text-sm text-danger"
           >
-            {state.message}
+            <Icon name="alert" className="mt-0.5 shrink-0 text-base" />
+            <span>{state.message}</span>
           </p>
         )}
 
@@ -166,7 +186,9 @@ export function BookingForm({
             <dl className="grid gap-2 rounded-xl border border-line bg-canvas/70 p-3.5 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">พื้นที่</dt>
-                <dd className="text-right font-semibold text-ink">{spaceName}</dd>
+                <dd className="text-right font-semibold text-ink">
+                  {spaceName}
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">วันที่</dt>

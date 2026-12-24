@@ -6,7 +6,7 @@
   --color-surface: var(--mui-palette-background-paper);
   --color-ink: var(--mui-palette-text-primary);
   --color-muted: var(--mui-palette-text-secondary);
-  --color-placeholder: #94a099;
+  --color-placeholder: #a2ada7;
   --color-line: var(--mui-palette-divider);
   --color-brand: var(--mui-palette-primary-main);
   --color-brand-deep: var(--mui-palette-primary-dark);
@@ -54,6 +54,16 @@
     border-color: var(--color-brand);
     outline: none;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 14%, transparent);
+  }
+
+  .field-control[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .field-control[aria-invalid="true"]:focus,
+  .field-control[aria-invalid="true"]:focus-visible {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 14%, transparent);
   }
 
   .field-control::placeholder,

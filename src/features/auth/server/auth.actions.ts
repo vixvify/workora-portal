@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { z } from "zod";
 import { authService } from "@/container";
 import { WorkoraHttpError } from "@/shared/lib/workora-http";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { AuthFormState } from "../auth";
+import type { AuthField, AuthFieldErrors, AuthFormState } from "../auth";
+import { AUTH_MESSAGES } from "../auth.constants";
 import { AuthRoutes } from "../auth.routes";
 import {
   AuthModeSchema,
@@ -20,16 +22,46 @@ import {
 import { authConfig } from "./auth.config";
 import { startGoogleFlow } from "./google-flow";
 
-const unavailable = "ระบบบัญชียังไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง";
-const tryAgain = "ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง";
+function toFieldErrors(issues: readonly z.core.$ZodIssue[]): AuthFieldErrors {
+  const fieldErrors: AuthFieldErrors = {};
+  for (const issue of issues) {
+    const key = issue.path[0];
+    if (
+      (key === "name" ||
+        key === "email" ||
+        key === "password" ||
+        key === "confirmPassword") &&
+      !fieldErrors[key as AuthField]
+    ) {
+      fieldErrors[key as AuthField] = issue.message;
+    }
+  }
+  return fieldErrors;
+}
 
-function getErrorMessage(error: unknown, mode: "login" | "register") {
-  if (!(error instanceof WorkoraHttpError)) return tryAgain;
+function getErrorState(
+  error: unknown,
+  mode: "login" | "register",
+): Pick<AuthFormState, "message" | "fieldErrors"> {
+  const fallback =
+    mode === "login"
+      ? AUTH_MESSAGES.submit.loginFailed
+      : AUTH_MESSAGES.submit.registerFailed;
+
+  if (!(error instanceof WorkoraHttpError)) return { message: fallback };
   if (error.status === 429)
-    return "มีคำขอมากเกินไป กรุณารอสักครู่แล้วลองอีกครั้ง";
+    return { message: AUTH_MESSAGES.submit.rateLimited };
   if (mode === "login" && [401, 403].includes(error.status))
-    return "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชียังไม่พร้อมใช้งาน";
-  return tryAgain;
+    return { message: AUTH_MESSAGES.submit.loginFailed };
+  if (
+    mode === "register" &&
+    (error.status === 409 || error.statusCode === "EMAIL_ALREADY_EXISTS")
+  ) {
+    return {
+      fieldErrors: { email: AUTH_MESSAGES.submit.emailAlreadyExists },
+    };
+  }
+  return { message: fallback };
 }
 
 function getFormText(form: FormData, name: string, maxLength: number) {
@@ -42,19 +74,21 @@ export async function loginAction(
   form: FormData,
 ): Promise<AuthFormState> {
   const values = { email: getFormText(form, "email", 254) };
-  if (!authService) return { ...values, message: unavailable };
+  if (!authService)
+    return { ...values, message: AUTH_MESSAGES.submit.unavailable };
 
   const result = LoginSchema.safeParse({
     email: form.get("email"),
     password: form.get("password"),
   });
-  if (!result.success)
-    return { ...values, message: result.error.issues[0].message };
+  if (!result.success) {
+    return { ...values, fieldErrors: toFieldErrors(result.error.issues) };
+  }
 
   try {
     await setAuthSession(await authService.login(result.data));
   } catch (error) {
-    return { ...values, message: getErrorMessage(error, "login") };
+    return { ...values, ...getErrorState(error, "login") };
   }
 
   redirect(getAuthDestination(form.get("next")) ?? AppRoutes.home);
@@ -68,7 +102,8 @@ export async function registerAction(
     email: getFormText(form, "email", 254),
     name: getFormText(form, "name", 100),
   };
-  if (!authService) return { ...values, message: unavailable };
+  if (!authService)
+    return { ...values, message: AUTH_MESSAGES.submit.unavailable };
 
   const result = RegisterSchema.safeParse({
     name: form.get("name"),
@@ -76,14 +111,15 @@ export async function registerAction(
     password: form.get("password"),
     confirmPassword: form.get("confirmPassword"),
   });
-  if (!result.success)
-    return { ...values, message: result.error.issues[0].message };
+  if (!result.success) {
+    return { ...values, fieldErrors: toFieldErrors(result.error.issues) };
+  }
 
   const { name, email, password } = result.data;
   try {
     await authService.register({ name, email, password });
   } catch (error) {
-    return { ...values, message: getErrorMessage(error, "register") };
+    return { ...values, ...getErrorState(error, "register") };
   }
 
   redirect(

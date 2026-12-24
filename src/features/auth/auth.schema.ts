@@ -2,6 +2,7 @@ import { z } from "zod";
 import { PublicIdSchema } from "@/shared/lib/validation";
 import { AppRoutes } from "@/shared/routes/routes";
 import {
+  AUTH_MESSAGES,
   AUTH_NOTICES,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -11,29 +12,48 @@ const EmailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email("กรุณากรอกอีเมลให้ถูกต้อง").max(254));
+  .min(1, AUTH_MESSAGES.email.required)
+  .max(254, AUTH_MESSAGES.email.max)
+  .pipe(z.email(AUTH_MESSAGES.email.invalid));
 
-const PasswordSchema = z
+const LoginPasswordSchema = z
   .string()
-  .min(1, "กรุณากรอกรหัสผ่าน")
-  .max(PASSWORD_MAX_LENGTH * 2);
+  .min(1, AUTH_MESSAGES.password.required)
+  .max(PASSWORD_MAX_LENGTH * 2, AUTH_MESSAGES.password.max);
+
+const RegisterPasswordSchema = z
+  .string()
+  .min(1, AUTH_MESSAGES.password.required)
+  .refine(
+    (password) => Array.from(password).length >= PASSWORD_MIN_LENGTH,
+    AUTH_MESSAGES.password.min,
+  )
+  .refine(
+    (password) => Array.from(password).length <= PASSWORD_MAX_LENGTH,
+    AUTH_MESSAGES.password.max,
+  );
 
 export const LoginSchema = z.object({
   email: EmailSchema,
-  password: PasswordSchema,
+  password: LoginPasswordSchema,
 });
 
-export const RegisterSchema = LoginSchema.extend({
-  name: z.string().trim().min(2, "กรุณากรอกชื่ออย่างน้อย 2 ตัวอักษร").max(100),
-  password: PasswordSchema.refine((password) => {
-    const length = Array.from(password).length;
-    return length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH;
-  }, `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN_LENGTH} ตัวอักษร`),
-  confirmPassword: PasswordSchema,
-}).refine(({ password, confirmPassword }) => password === confirmPassword, {
-  message: "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน",
-  path: ["confirmPassword"],
-});
+export const RegisterSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, AUTH_MESSAGES.name.required)
+      .min(2, AUTH_MESSAGES.name.min)
+      .max(100, AUTH_MESSAGES.name.max),
+    email: EmailSchema,
+    password: RegisterPasswordSchema,
+    confirmPassword: z.string().min(1, AUTH_MESSAGES.confirmPassword.required),
+  })
+  .refine(({ password, confirmPassword }) => password === confirmPassword, {
+    message: AUTH_MESSAGES.confirmPassword.mismatch,
+    path: ["confirmPassword"],
+  });
 
 export const AuthModeSchema = z.enum(["login", "register"]);
 export const AuthNoticeSchema = z.custom<keyof typeof AUTH_NOTICES>(
