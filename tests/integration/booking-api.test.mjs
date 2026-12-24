@@ -12,8 +12,8 @@ async function request(path, { method = "GET", token, body } = {}) {
   const response = await fetch(new URL(path, api), {
     method, headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout(10000),
   });
-  const value = response.headers.get("content-type")?.includes("json") ? await response.json() : undefined;
-  return { status: response.status, value };
+  const payload = response.headers.get("content-type")?.includes("json") ? await response.json() : undefined;
+  return { status: response.status, payload, value: payload?.data };
 }
 
 async function register() {
@@ -21,8 +21,10 @@ async function register() {
   const password = "temporary booking integration passphrase";
   const registered = await request("/api/auth/register", { method: "POST", body: { email, password, name: "Booking Test" } });
   assert.equal(registered.status, 201);
+  assert.equal(registered.payload.success, true);
   const session = await request("/api/auth/login", { method: "POST", body: { email, password } });
   assert.equal(session.status, 200);
+  assert.equal(session.payload.success, true);
   return session.value.token;
 }
 
@@ -35,7 +37,9 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   const slot = open.value.find(({ status, available }) => status === "available" && available);
   assert.ok(slot, "The isolated fixture must contain a free future slot.");
   const input = { spaceId, date, startHour: slot.hour };
-  assert.equal((await request("/api/bookings")).status, 401);
+  const unauth = await request("/api/bookings");
+  assert.equal(unauth.status, 401);
+  assert.equal(unauth.payload.success, false);
 
   const attempts = await Promise.all([
     request("/api/bookings", { method: "POST", token: first, body: input }),
@@ -43,6 +47,10 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   ]);
   assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);
   const winning = attempts.find(({ status }) => status === 201).value;
+  const conflict = attempts.find(({ status }) => status === 409).payload;
+  assert.equal(conflict.success, false);
+  assert.equal(conflict.statusCode, "SLOT_UNAVAILABLE");
+
   const [owner, other] = attempts[0].status === 201 ? [first, second] : [second, first];
   assert.equal(winning.status, "Confirmed");
   assert.equal(winning.paymentMethod, "Mock");
@@ -54,8 +62,16 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   assert.equal((await request(endpoint, { token: owner })).status, 200);
   assert.equal((await request(endpoint, { token: other })).status, 404);
   assert.equal((await request(`${endpoint}/cancel`, { method: "POST", token: other })).status, 404);
-  assert.deepEqual((await request("/api/bookings", { token: owner })).value.map(({ id }) => id), [winning.id]);
-  assert.deepEqual((await request("/api/bookings", { token: other })).value, []);
+
+  const ownerList = await request("/api/bookings?page=1&pageSize=20", { token: owner });
+  assert.deepEqual(ownerList.value.items.map(({ id }) => id), [winning.id]);
+  assert.equal(ownerList.value.pagination.page, 1);
+  assert.equal(ownerList.value.pagination.totalItems, 1);
+  assert.equal(ownerList.value.pagination.totalPages, 1);
+
+  const otherList = await request("/api/bookings?page=1&pageSize=20", { token: other });
+  assert.deepEqual(otherList.value.items, []);
+  assert.equal(otherList.value.pagination.totalItems, 0);
 
   const cancelled = await request(`${endpoint}/cancel`, { method: "POST", token: owner });
   assert.equal(cancelled.status, 200);

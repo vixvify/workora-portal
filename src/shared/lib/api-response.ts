@@ -6,25 +6,25 @@ import type {
 } from "@/shared/types/response";
 
 const ApiErrorFieldSchema = z.object({
-  field: z.string().optional(),
-  code: z.string().optional(),
+  field: z.string().nullish(),
+  code: z.string().nullish(),
   message: z.string(),
 });
 
 const RawErrorEnvelopeSchema = z.object({
   success: z.literal(false).optional(),
   status: z.number().int().optional(),
-  statusCode: z.string().optional(),
-  error: z.string().optional(),
-  message: z.string().optional(),
-  title: z.string().optional(),
-  detail: z.string().optional(),
+  statusCode: z.string().nullish(),
+  error: z.string().nullish(),
+  message: z.string().nullish(),
+  title: z.string().nullish(),
+  detail: z.string().nullish(),
   errors: z
     .union([
       z.array(ApiErrorFieldSchema),
       z.record(z.string(), z.array(z.string())),
     ])
-    .optional(),
+    .nullish(),
 });
 
 export const PaginationMetaSchema = z.object({
@@ -49,8 +49,8 @@ export function ApiSuccessResponseSchema<T extends ZodType>(dataSchema: T) {
   return z.object({
     success: z.literal(true).optional(),
     status: z.number().int().optional(),
-    statusCode: z.string().optional(),
-    message: z.string().optional(),
+    statusCode: z.string().nullish(),
+    message: z.string().nullish(),
     data: dataSchema,
   });
 }
@@ -112,6 +112,16 @@ export function parseApiError(
     statusCode: raw.statusCode ?? "ERROR",
     error: errorText,
     ...(messageText ? { message: messageText } : {}),
-    ...(raw.errors ? { errors: raw.errors } : {}),
+    ...(raw.errors
+      ? {
+          errors: Array.isArray(raw.errors)
+            ? raw.errors.map((item) => ({
+                ...(item.field ? { field: item.field } : {}),
+                ...(item.code ? { code: item.code } : {}),
+                message: item.message,
+              }))
+            : raw.errors,
+        }
+      : {}),
   };
 }

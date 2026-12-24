@@ -44,6 +44,27 @@ test("parseApiSuccess normalizes direct JSON payloads into ApiSuccessResponse", 
   });
 });
 
+test("parseApiSuccess accepts nullable message and statusCode from ASP.NET serialization", () => {
+  const result = parseApiSuccess(
+    {
+      success: true,
+      status: 200,
+      statusCode: "SUCCESS",
+      message: null,
+      data: [{ id: "b1" }],
+    },
+    z.array(z.object({ id: z.string() })),
+    200,
+  );
+
+  assert.deepEqual(result, {
+    success: true,
+    status: 200,
+    statusCode: "SUCCESS",
+    data: [{ id: "b1" }],
+  });
+});
+
 test("parseApiError normalizes backend error envelope and ProblemDetails", () => {
   const standard = parseApiError(
     {
