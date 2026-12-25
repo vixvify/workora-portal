@@ -21,6 +21,16 @@ type BookingPageProps = Readonly<{
   }>;
 }>;
 
+async function loadBookingHistory(token: string, page: number) {
+  try {
+    return await bookingService.getHistory(token, page);
+  } catch (error) {
+    if (missingBookingSession(error))
+      redirect(AppRoutes.loginFor(AppRoutes.bookings));
+    throw error;
+  }
+}
+
 export default async function BookingPage({ searchParams }: BookingPageProps) {
   const token = await readAuthToken();
   if (!token) redirect(AppRoutes.loginFor(AppRoutes.bookings));
@@ -28,13 +38,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   const query = await searchParams;
   const page =
     PageNumberSchema.safeParse(firstSearchParam(query.page)).data ?? 1;
-  const { bookings, pagination } = await bookingService
-    .getHistory(token, page)
-    .catch((error: unknown) => {
-      if (missingBookingSession(error))
-        redirect(AppRoutes.loginFor(AppRoutes.bookings));
-      throw error;
-    });
+  const { bookings, pagination } = await loadBookingHistory(token, page);
 
   return (
     <>

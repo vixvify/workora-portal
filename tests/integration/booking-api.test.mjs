@@ -28,6 +28,20 @@ async function register() {
   return session.value.token;
 }
 
+test("duplicate email registration returns an account conflict", { skip: !api }, async () => {
+  const body = {
+    email: `duplicate-${randomUUID()}@example.invalid`,
+    password: "temporary booking integration passphrase",
+    name: "Auth Test",
+  };
+  const attempts = await Promise.all([
+    request("/api/auth/register", { method: "POST", body }),
+    request("/api/auth/register", { method: "POST", body }),
+  ]);
+  assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);
+  assert.equal(attempts.find(({ status }) => status === 409).payload.statusCode, "EMAIL_ALREADY_EXISTS");
+});
+
 test("booking, payment, isolation, cancellation and slot release", { skip: !(api && spaceId && date) }, async () => {
   const first = await register();
   const second = await register();
@@ -102,4 +116,16 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   assert.equal(repeat.value.cancelledAt, cancelled.value.cancelledAt);
   assert.equal((await request(availability)).value.find(({ hour }) => hour === slot.hour).status, "available");
   assert.equal((await request("/api/bookings", { method: "POST", token: other, body: input })).status, 201);
+
+  if (portal) {
+    const logout = await request("/api/auth/logout", { method: "POST", token: owner });
+    assert.equal(logout.status, 200);
+    const historyPage = await fetch(new URL("/bookings", portal), {
+      headers: { Cookie: `workora_session=${owner}` },
+      redirect: "manual",
+      signal: AbortSignal.timeout(30000),
+    });
+    assert.equal(historyPage.status, 307);
+    assert.equal(historyPage.headers.get("location"), "/login?next=%2Fbookings");
+  }
 });
