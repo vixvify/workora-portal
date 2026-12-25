@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import type { AUTH_NOTICES } from "./auth.constants";
 import type {
   AuthSessionSchema,
   AuthUserSchema,
@@ -10,7 +9,6 @@ import type {
 } from "./auth.schema";
 
 export type AuthMode = "login" | "register";
-export type AuthNotice = keyof typeof AUTH_NOTICES;
 export type AuthSession = z.infer<typeof AuthSessionSchema>;
 export type AuthUser = z.infer<typeof AuthUserSchema>;
 export type LoginInput = z.infer<typeof LoginSchema>;
@@ -25,6 +23,7 @@ export type AuthField = "name" | "email" | "password" | "confirmPassword";
 export type AuthFieldErrors = Partial<Record<AuthField, string>>;
 
 export type AuthFormState = {
+  redirectTo?: string;
   message?: string;
   fieldErrors?: AuthFieldErrors;
   email?: string;

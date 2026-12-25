@@ -12,12 +12,11 @@ type LoginPageProps = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { next, auth: notice } = AuthPageQuerySchema.parse(await searchParams);
+  const { next } = AuthPageQuerySchema.parse(await searchParams);
   return (
     <AuthPage
       mode="login"
       next={next}
-      notice={notice}
       credentialsEnabled={Boolean(authService)}
       googleEnabled={Boolean(authService && authConfig.googleRedirectUri)}
     />

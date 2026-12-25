@@ -4,7 +4,6 @@ import type { AuthField, AuthFieldErrors } from "./auth";
 import { AppRoutes } from "@/shared/routes/routes";
 import {
   AUTH_MESSAGES,
-  AUTH_NOTICES,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from "./auth.constants";
@@ -73,9 +72,8 @@ export function authFieldErrors(error: z.ZodError): AuthFieldErrors {
 }
 
 export const AuthModeSchema = z.enum(["login", "register"]);
-export const AuthNoticeSchema = z.custom<keyof typeof AUTH_NOTICES>(
-  (value) => typeof value === "string" && Object.hasOwn(AUTH_NOTICES, value),
-);
+export const GoogleSignInNoticeSchema = z.enum(["success", "failed"]);
+
 export const AuthTokenSchema = z
   .string()
   .min(32)
@@ -172,5 +170,4 @@ const AuthDestinationSchema = z.unknown().transform(getAuthDestination);
 
 export const AuthPageQuerySchema = z.object({
   next: optionalSearchParam(AuthDestinationSchema),
-  auth: optionalSearchParam(AuthNoticeSchema),
 });

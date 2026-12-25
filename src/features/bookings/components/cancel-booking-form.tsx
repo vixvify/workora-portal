@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
 import type { BookingActionState } from "../booking";
+import { BOOKING_MESSAGES } from "../booking.constants";
 import { cancelBookingAction } from "../server/booking.actions";
 
 type CancelBookingFormProps = Readonly<{
@@ -21,9 +23,11 @@ export function CancelBookingForm({
   const confirmedRef = useRef(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const [state, action, pending] = useActionState(
+  const [, action, pending] = useActionState(
     async (previous: BookingActionState, formData: FormData) => {
       const next = await cancelBookingAction(previous, formData);
+      if (next.message) toast.error(next.message);
+      else toast.success(BOOKING_MESSAGES.cancelSuccess);
       setConfirmOpen(false);
       return next;
     },
@@ -54,14 +58,6 @@ export function CancelBookingForm({
         className="flex flex-col items-start gap-2 sm:items-end"
       >
         <input type="hidden" name="id" value={id} />
-        {state.message && (
-          <p
-            role="alert"
-            className="rounded-lg bg-danger/8 px-2.5 py-1.5 text-xs text-danger"
-          >
-            {state.message}
-          </p>
-        )}
         <Button
           type="submit"
           variant="outline"

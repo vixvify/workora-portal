@@ -37,11 +37,11 @@ export function SpaceSearchForm({
     <form
       action={AppRoutes.spaces}
       aria-label="ค้นหาพื้นที่ทำงาน"
-      className={
+      className={`space-filters ${
         compact
           ? "px-4 py-4 sm:px-6 sm:py-5"
           : "border border-line border-t-2 border-t-brand bg-wash p-4 sm:p-6"
-      }
+      }`}
     >
       <div
         className={`grid items-end gap-x-4 gap-y-3 sm:grid-cols-2 ${compact ? "lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]" : "lg:grid-cols-3"}`}

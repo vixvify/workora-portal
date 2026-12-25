@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { Input } from "@/shared/components/ui/input";
@@ -10,7 +12,7 @@ import type {
   AuthFormState,
   AuthMode,
 } from "../auth";
-import { PASSWORD_MAX_LENGTH } from "../auth.constants";
+import { AUTH_NOTICES, PASSWORD_MAX_LENGTH } from "../auth.constants";
 import { authFieldErrors, LoginSchema, RegisterSchema } from "../auth.schema";
 import { loginAction, registerAction } from "../server/auth.actions";
 
@@ -32,15 +34,26 @@ function validateValues(mode: AuthMode, values: FormValues): AuthFieldErrors {
 }
 
 export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
+  const router = useRouter();
   const register = mode === "register";
   const [serverErrorsCleared, setServerErrorsCleared] = useState(false);
 
   const [state, action, pending] = useActionState(
     async (previous: AuthFormState, formData: FormData) => {
       setServerErrorsCleared(false);
-      return register
-        ? registerAction(previous, formData)
-        : loginAction(previous, formData);
+      const next = register
+        ? await registerAction(previous, formData)
+        : await loginAction(previous, formData);
+      if (next.redirectTo) {
+        toast.success(AUTH_NOTICES[register ? "registered" : "logged-in"]);
+        router.replace(next.redirectTo);
+        router.refresh();
+        return next;
+      }
+
+      const message = next.message ?? Object.values(next.fieldErrors ?? {})[0];
+      if (message) toast.error(message);
+      return next;
     },
     {},
   );
@@ -167,15 +180,6 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
               : "เข้าสู่ระบบ"}
         </Button>
       </fieldset>
-      {state.message && !serverErrorsCleared && (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/8 px-3.5 py-2.5 text-sm text-danger"
-        >
-          <Icon name="alert" className="mt-0.5 shrink-0 text-base" />
-          <span>{state.message}</span>
-        </p>
-      )}
     </form>
   );
 }

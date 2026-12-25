@@ -69,14 +69,42 @@
       color-mix(in srgb, var(--color-danger) 14%, transparent);
   }
 
-  .field-control::placeholder,
-  select.field-control:has(option[value=""][disabled]:checked) {
+  .field-control::placeholder {
     color: var(--color-placeholder);
     opacity: 1;
   }
 
+  select.field-control:has(option[value=""][disabled]:checked),
+  select.field-control option:disabled {
+    color: var(--color-muted);
+  }
+
+  select.field-control option:enabled {
+    color: var(--color-ink);
+  }
+
   .field-control:disabled {
     @apply bg-canvas text-muted opacity-75;
+  }
+
+  select.field-control:disabled {
+    opacity: 1;
+  }
+
+  .space-filters .field-control:not(:focus, :disabled, [aria-invalid="true"]) {
+    border-color: var(--color-muted);
+  }
+
+  .space-filters .field-control::placeholder {
+    color: var(--color-muted);
+  }
+
+  .space-filters .field-control::-webkit-datetime-edit {
+    color: var(--color-ink);
+  }
+
+  .space-filters .field-control::-webkit-calendar-picker-indicator {
+    opacity: 1;
   }
 
   .select-control {

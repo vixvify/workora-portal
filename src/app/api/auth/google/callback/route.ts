@@ -24,11 +24,7 @@ function redirectTo(location: string) {
 export async function GET(request: NextRequest) {
   const flow = await takeGoogleFlow();
   const next = getAuthDestination(flow?.next);
-  const failed = AuthRoutes.notice(
-    flow?.mode ?? "login",
-    "google-failed",
-    next,
-  );
+  const failed = AuthRoutes.googleSignInFailure(flow?.mode ?? "login", next);
   if (!authService || !flow || !authConfig.googleRedirectUri)
     return redirectTo(failed);
 
@@ -46,7 +42,7 @@ export async function GET(request: NextRequest) {
       authConfig.googleRedirectUri,
     );
     await setAuthSession(session);
-    return redirectTo(next ?? AppRoutes.home);
+    return redirectTo(AuthRoutes.googleSignInSuccess(next ?? AppRoutes.home));
   } catch {
     return redirectTo(failed);
   }

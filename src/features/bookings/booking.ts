@@ -3,7 +3,7 @@ import type { BookingSchema, CreateBookingSchema } from "./booking.schema";
 
 export type Booking = z.infer<typeof BookingSchema>;
 export type CreateBooking = z.infer<typeof CreateBookingSchema>;
-export type BookingActionState = { message?: string };
+export type BookingActionState = { message?: string; created?: boolean };
 
 export function canCancelBooking(booking: Booking, now: number) {
   return (booking.status === "Confirmed" || booking.status === "PendingPayment")

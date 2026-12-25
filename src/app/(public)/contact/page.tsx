@@ -19,7 +19,7 @@ export default async function ContactPage() {
         title="ติดต่อเรา"
         description="สอบถามเกี่ยวกับพื้นที่ สาขา แพ็กเกจสมาชิก หรือโปรโมชั่น"
       />
-      <ContentContainer contentWidth="narrow" className="py-8 sm:py-10">
+      <ContentContainer className="py-8 sm:py-10">
         {contact ? (
           <ContactDetails contact={contact} />
         ) : (

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { AUTH_NOTICES } from "@/features/auth/auth.constants";
 import { logoutAction } from "@/features/auth/server/auth.actions";
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import { Button } from "@/shared/components/ui/button";
@@ -17,12 +19,22 @@ type NavbarProps = {
 
 export function Navbar({ userName }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutPending, startLogoutTransition] = useTransition();
 
   const handleConfirmLogout = () => {
     startLogoutTransition(async () => {
-      await logoutAction();
+      const result = await logoutAction();
+      setLogoutOpen(false);
+      if (result.message) {
+        toast.error(result.message);
+        return;
+      }
+
+      toast.success(AUTH_NOTICES["logged-out"]);
+      router.replace(AppRoutes.login);
+      router.refresh();
     });
   };
 
@@ -96,16 +108,10 @@ export function Navbar({ userName }: NavbarProps) {
                   การจองของฉัน
                 </Link>
                 <span
-                  className="inline-flex h-9 min-w-0 items-center gap-2 border-l border-line pl-3 text-sm font-medium text-ink"
+                  className="h-9 max-w-32 truncate border-l border-line pl-3 text-sm leading-9 font-medium text-ink"
                   title={userName}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="grid size-5 shrink-0 place-items-center rounded-sm bg-accent text-xs font-bold text-brand-deep"
-                  >
-                    {userName.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="max-w-28 truncate">{userName}</span>
+                  {userName}
                 </span>
                 <Button
                   type="button"
@@ -172,8 +178,8 @@ export function Navbar({ userName }: NavbarProps) {
               <div className="mt-2 grid gap-2 border-t border-line pt-3">
                 {userName ? (
                   <>
-                    <div className="px-3 text-xs font-medium text-muted">
-                      บัญชี: <strong className="text-ink">{userName}</strong>
+                    <div className="px-3 text-xs font-semibold text-ink">
+                      {userName}
                     </div>
                     <Link
                       href={AppRoutes.bookings}

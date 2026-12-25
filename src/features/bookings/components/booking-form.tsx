@@ -1,13 +1,16 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
-import { Icon } from "@/shared/components/ui/icon";
 import { Select } from "@/shared/components/ui/input";
 import { formatHour, formatNumber } from "@/shared/lib/format";
+import { AppRoutes } from "@/shared/routes/routes";
 import { consecutiveBookingHours } from "../booking-hours";
 import type { BookingActionState } from "../booking";
+import { BOOKING_MESSAGES } from "../booking.constants";
 import { createBookingAction } from "../server/booking.actions";
 
 type BookingFormProps = Readonly<{
@@ -25,6 +28,7 @@ export function BookingForm({
   hours,
   hourlyPrice,
 }: BookingFormProps) {
+  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const confirmedRef = useRef(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -33,10 +37,16 @@ export function BookingForm({
     duration?: boolean;
   }>({});
 
-  const [state, action, pending] = useActionState(
+  const [, action, pending] = useActionState(
     async (previous: BookingActionState, formData: FormData) => {
       const next = await createBookingAction(previous, formData);
       setConfirmOpen(false);
+      if (next.created) {
+        toast.success(BOOKING_MESSAGES.createSuccess);
+        router.push(AppRoutes.bookings);
+      } else if (next.message) {
+        toast.error(next.message);
+      }
       return next;
     },
     {},
@@ -91,7 +101,7 @@ export function BookingForm({
       >
         <input type="hidden" name="spaceId" value={spaceId} />
         <input type="hidden" name="date" value={date} />
-        <div className="grid gap-3 min-[390px]:grid-cols-2">
+        <div className="grid items-start gap-3 min-[390px]:grid-cols-2">
           <Select
             label="เวลาเริ่ม"
             name="startHour"
@@ -155,16 +165,6 @@ export function BookingForm({
             ฿{total ?? formatNumber(hourlyPrice)}
           </strong>
         </div>
-
-        {state.message && (
-          <p
-            role="alert"
-            className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/8 px-3.5 py-2.5 text-sm text-danger"
-          >
-            <Icon name="alert" className="mt-0.5 shrink-0 text-base" />
-            <span>{state.message}</span>
-          </p>
-        )}
 
         <Button
           type="submit"

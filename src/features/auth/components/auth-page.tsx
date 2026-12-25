@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { AuthMode, AuthNotice } from "../auth";
-import { AUTH_NOTICES } from "../auth.constants";
+import type { AuthMode } from "../auth";
 import { AuthRoutes } from "../auth.routes";
 import { CredentialsForm } from "./credentials-form";
 import { GoogleButton } from "./google-button";
 
 type AuthPageProps = {
   mode: AuthMode;
-  notice?: AuthNotice;
   credentialsEnabled: boolean;
   googleEnabled: boolean;
   next?: string;
@@ -16,13 +14,11 @@ type AuthPageProps = {
 
 export function AuthPage({
   mode,
-  notice,
   credentialsEnabled,
   googleEnabled,
   next,
 }: AuthPageProps) {
   const register = mode === "register";
-  const isSuccessNotice = notice === "registered";
 
   return (
     <>
@@ -35,18 +31,6 @@ export function AuthPage({
           : "เข้าสู่บัญชี Workora เพื่อดูและจัดการการจอง"}
       </p>
 
-      {notice && (
-        <p
-          role={isSuccessNotice ? "status" : "alert"}
-          className={`mt-4 rounded-sm border px-3.5 py-2.5 text-sm ${
-            isSuccessNotice
-              ? "border-success/25 bg-success/10 text-success"
-              : "border-danger/25 bg-danger/8 text-danger"
-          }`}
-        >
-          {AUTH_NOTICES[notice]}
-        </p>
-      )}
       {!credentialsEnabled && (
         <p className="mt-4 rounded-sm border border-line bg-canvas px-3.5 py-2.5 text-sm text-muted">
           ระบบบัญชียังไม่เปิดใช้งาน

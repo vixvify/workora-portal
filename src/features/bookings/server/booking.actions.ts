@@ -31,7 +31,7 @@ export async function createBookingAction(
 
   revalidatePath(AppRoutes.space(result.data.spaceId));
   revalidatePath(AppRoutes.bookings);
-  redirect(`${AppRoutes.bookings}?created=1`);
+  return { created: true };
 }
 
 export async function cancelBookingAction(

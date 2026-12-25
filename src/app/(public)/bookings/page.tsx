@@ -5,7 +5,6 @@ import { readAuthToken } from "@/features/auth/server/auth-session";
 import { BookingHistoryQuerySchema } from "@/features/bookings/booking.schema";
 import { BookingHistory } from "@/features/bookings/components/booking-history";
 import { ContentContainer } from "@/shared/components/layout/content-container";
-import { Icon } from "@/shared/components/ui/icon";
 import { ListPagination } from "@/shared/components/ui/list-pagination";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { isAppError } from "@/shared/errors/app.error";
@@ -16,7 +15,6 @@ export const metadata: Metadata = { title: "การจองของฉัน
 type BookingPageProps = Readonly<{
   searchParams: Promise<{
     page?: string | string[];
-    created?: string | string[];
   }>;
 }>;
 
@@ -34,7 +32,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
   const token = await readAuthToken();
   if (!token) redirect(AppRoutes.loginFor(AppRoutes.bookings));
 
-  const { page = 1, created } = BookingHistoryQuerySchema.parse(await searchParams);
+  const { page = 1 } = BookingHistoryQuerySchema.parse(await searchParams);
   const { bookings, pagination } = await loadBookingHistory(token, page);
 
   return (
@@ -43,19 +41,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
         title="การจองของฉัน"
         description="ตรวจสอบประวัติการจอง สถานะการชำระเงิน และจัดการเวลาเข้าใช้งาน"
       />
-      <ContentContainer
-        contentWidth="narrow"
-        className="grid gap-6 py-8 sm:py-10"
-      >
-        {created === "1" && (
-          <p
-            role="status"
-            className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm font-medium text-success"
-          >
-            <Icon name="check" className="text-base" />
-            บันทึกการจองและชำระเงินเรียบร้อยแล้ว
-          </p>
-        )}
+      <ContentContainer className="grid gap-6 py-8 sm:py-10">
         <BookingHistory bookings={bookings} />
         <ListPagination
           pagination={pagination}

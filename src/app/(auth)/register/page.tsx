@@ -14,12 +14,11 @@ type RegisterPageProps = {
 export default async function RegisterPage({
   searchParams,
 }: RegisterPageProps) {
-  const { next, auth: notice } = AuthPageQuerySchema.parse(await searchParams);
+  const { next } = AuthPageQuerySchema.parse(await searchParams);
   return (
     <AuthPage
       mode="register"
       next={next}
-      notice={notice}
       credentialsEnabled={Boolean(authService)}
       googleEnabled={Boolean(authService && authConfig.googleRedirectUri)}
     />

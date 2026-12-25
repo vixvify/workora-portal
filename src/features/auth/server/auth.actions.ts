@@ -6,7 +6,7 @@ import { authService } from "@/container";
 import { appErrorMessage, isAppError } from "@/shared/errors/app.error";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { AuthFormState, AuthMode } from "../auth";
-import { AUTH_MESSAGES } from "../auth.constants";
+import { AUTH_MESSAGES, AUTH_NOTICES } from "../auth.constants";
 import { AuthRoutes } from "../auth.routes";
 import {
   authFieldErrors,
@@ -47,7 +47,7 @@ export async function loginAction(
     return { ...values, message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed) };
   }
 
-  redirect(getAuthDestination(form.get("next")) ?? AppRoutes.home);
+  return { redirectTo: getAuthDestination(form.get("next")) ?? AppRoutes.home };
 }
 
 export async function registerAction(
@@ -77,19 +77,14 @@ export async function registerAction(
     return { ...values, message };
   }
 
-  redirect(
-    AuthRoutes.notice(
-      "login",
-      "registered",
-      getAuthDestination(form.get("next")),
-    ),
-  );
+  const destination = getAuthDestination(form.get("next"));
+  return { redirectTo: destination ? AppRoutes.loginFor(destination) : AppRoutes.login };
 }
 
 export async function startGoogleAction(requestedMode: string, form: FormData) {
   const mode = AuthModeSchema.safeParse(requestedMode).data ?? "login";
   const next = getAuthDestination(form.get("next"));
-  const failed = AuthRoutes.notice(mode, "google-failed", next);
+  const failed = AuthRoutes.googleSignInFailure(mode, next);
   if (!authService || !authConfig.googleRedirectUri) redirect(failed);
 
   const authorizationUrl = await prepareGoogleSignIn(authService, authConfig.googleRedirectUri, { mode, next }, failed);
@@ -116,10 +111,10 @@ export async function logoutAction() {
   if (authService && token) {
     try {
       await authService.logout(token);
-    } catch {
-      redirect(AuthRoutes.notice("login", "logout-failed"));
+    } catch (error) {
+      return { message: appErrorMessage(error, AUTH_NOTICES["logout-failed"]) };
     }
   }
   await clearAuthSession();
-  redirect(AppRoutes.login);
+  return {};
 }

@@ -14,7 +14,6 @@ export const BookingIdSchema = PublicIdSchema;
 
 export const BookingHistoryQuerySchema = z.object({
   page: optionalSearchParam(PageNumberSchema),
-  created: optionalSearchParam(z.literal("1")),
 });
 
 export const CreateBookingSchema = z.object({
