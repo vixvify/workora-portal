@@ -95,7 +95,8 @@
     border-color: var(--color-muted);
   }
 
-  .space-filters .field-control::placeholder {
+  .space-filters .field-control::placeholder,
+  .admin-catalog-form .field-control::placeholder {
     color: var(--color-muted);
   }
 

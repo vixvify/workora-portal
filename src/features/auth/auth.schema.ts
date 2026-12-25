@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CalendarDateSchema, optionalSearchParam, PublicIdSchema } from "@/shared/lib/validation";
 import type { AuthField, AuthFieldErrors } from "./auth";
+import { AdminRoutes } from "@/features/admin/admin.routes";
 import { AppRoutes } from "@/shared/routes/routes";
 import {
   AUTH_MESSAGES,
@@ -91,6 +92,7 @@ export const AuthUserSchema = z.object({
   id: PublicIdSchema,
   name: z.string().min(1).max(100),
   email: z.email().max(254),
+  role: z.enum(["Customer", "Admin"]).default("Customer"),
 });
 
 const GoogleUrlSchema = z.url({
@@ -152,7 +154,7 @@ export const GoogleFlowCookieSchema = z.object({
 });
 
 export function getAuthDestination(value: unknown) {
-  if (value === AppRoutes.bookings) return value;
+  if (value === AppRoutes.bookings || value === AdminRoutes.home) return value;
   if (
     typeof value !== "string" ||
     value.length > 128 ||

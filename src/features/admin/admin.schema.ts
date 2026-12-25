@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { PaginatedResponseSchema } from "@/shared/lib/api-response";
+import { PageNumberSchema } from "@/shared/lib/pagination";
+import { PublicImageSchema } from "@/shared/lib/public-image.schema";
+import { integerText, optionalSearchParam, PublicIdSchema, ReservationDateSchema } from "@/shared/lib/validation";
+
+const TimeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+const TimeInputSchema = TimeSchema.transform((value) => value + ":00");
+const RevisionSchema = z.iso.datetime();
+const SpaceTypeSchema = z.enum(["HotDesk", "MeetingRoom", "PrivateOffice"]);
+const SpaceStatusSchema = z.enum(["Active", "Maintenance", "Inactive"]);
+const BookingStatusSchema = z.enum(["PendingPayment", "Confirmed", "Completed", "Cancelled", "Expired"]);
+
+export const AdminBranchSchema = z.object({
+  id: PublicIdSchema, name: z.string(), address: z.string(), district: z.string().nullable(),
+  transit: z.string().nullable(), description: z.string().nullable(),
+  latitude: z.number().nullable(), longitude: z.number().nullable(),
+  openTime: TimeSchema, closeTime: TimeSchema, isActive: z.boolean(),
+  imageUrl: PublicImageSchema.nullable(), imageAlt: z.string().nullable(), updatedAt: RevisionSchema,
+});
+
+export const AdminSpaceSchema = z.object({
+  id: PublicIdSchema, branchId: PublicIdSchema, branchName: z.string(),
+  name: z.string(), description: z.string().nullable(), type: SpaceTypeSchema, floor: z.number().int(),
+  capacity: z.number().int(), hourlyRate: z.number(), amenities: z.array(z.string()), status: SpaceStatusSchema,
+  imageUrl: PublicImageSchema.nullable(), imageAlt: z.string().nullable(), updatedAt: RevisionSchema,
+});
+
+export const AdminBookingPageSchema = PaginatedResponseSchema(z.object({
+  id: PublicIdSchema, bookingNumber: z.string(), branchName: z.string(), spaceName: z.string(),
+  customerEmail: z.string(), startAt: z.iso.datetime(), endAt: z.iso.datetime(),
+  totalAmount: z.number(), status: BookingStatusSchema,
+}));
+
+export const AdminBookingsQuerySchema = z.object({
+  branch: optionalSearchParam(PublicIdSchema),
+  date: optionalSearchParam(ReservationDateSchema),
+  page: optionalSearchParam(PageNumberSchema),
+});
+
+const textField = (max: number) => z.string().trim().max(max).transform((value) => value || null);
+const decimalText = z.string().trim().regex(/^-?\d+(?:\.\d+)?$/).transform(Number);
+const coordinates = (limit: number) => z.union([
+  z.literal("").transform(() => null),
+  decimalText.pipe(z.number().min(-limit).max(limit)),
+]);
+
+const RecordImageFormSchema = z.object({
+  imageAlt: textField(150),
+  removeImage: z.literal("on").nullable().transform(Boolean),
+  updatedAt: z.union([z.literal("").transform(() => null), RevisionSchema]),
+});
+
+export const BranchFormSchema = RecordImageFormSchema.extend({
+  name: z.string().trim().min(1, "กรุณากรอกชื่อสาขา").max(150),
+  address: z.string().trim().min(1, "กรุณากรอกที่อยู่").max(1000),
+  district: textField(150),
+  transit: textField(250),
+  description: textField(4000),
+  latitude: coordinates(85),
+  longitude: coordinates(180),
+  openTime: TimeInputSchema,
+  closeTime: TimeInputSchema,
+  isActive: z.enum(["true", "false"]).transform((value) => value === "true"),
+}).refine(({ openTime, closeTime }) => openTime < closeTime, "เวลาปิดต้องอยู่หลังเวลาเปิด");
+
+export const SpaceFormSchema = RecordImageFormSchema.extend({
+  branchId: PublicIdSchema,
+  name: z.string().trim().min(1, "กรุณากรอกชื่อพื้นที่").max(150),
+  description: textField(4000),
+  type: SpaceTypeSchema,
+  floor: z.string().regex(/^-?\d+$/).transform(Number).pipe(z.number().int().min(-20).max(200)),
+  capacity: integerText(z.number().int().min(1).max(1000)),
+  hourlyRate: z.string().regex(/^\d+(?:\.\d{1,2})?$/).transform(Number).pipe(z.number().min(0).max(1000000)),
+  amenities: z.string().transform((value) => value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+    .pipe(z.array(z.string().max(80)).max(30)),
+  status: SpaceStatusSchema,
+});
+
+export const MAX_ADMIN_IMAGE_BYTES = 5 * 1024 * 1024;
+export const ADMIN_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export const AdminImageFormSchema = z.file()
+  .min(1, "ไฟล์รูปภาพว่างเปล่า")
+  .max(MAX_ADMIN_IMAGE_BYTES, "รูปภาพต้องมีขนาดไม่เกิน 5 MB")
+  .mime([...ADMIN_IMAGE_TYPES], "รองรับ JPEG, PNG และ WebP");
