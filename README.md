@@ -86,6 +86,10 @@ npm run build
 
 ## Catalog images
 
+The landing-page photograph is saved as [hero-editorial.webp](./public/images/workora/hero-editorial.webp). It was generated with the built-in ImageGen tool using this prompt.
+
+> Wide horizontal 3:2 editorial photograph for a contemporary Bangkok coworking studio website, clean art direction and natural documentary photography. An airy adaptive-reuse office in Bangkok, deep cobalt blue steel window frames along one side, late morning light across pale timber and terrazzo. In the midground two small groups of Thai coworkers at separate tables, one working on a laptop, one pair chatting casually, candid and unobtrusive, naturally scaled. Warm off-white plaster, a single chartreuse upholstered chair and deep indigo detail, leafy trees visible from the window. Architectural photograph from a standing viewpoint, generous space, composition readable when cropped at edges. Analog editorial tone, realistic fabric, soft daylight, restrained colors. No lettering, no logos, no decorative border, no collage, no graphic overlay.
+
 The built-in ImageGen tool generated the workspace photographs in
 [`public/images/workora`](./public/images/workora). The prompts were:
 

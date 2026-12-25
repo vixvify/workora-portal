@@ -15,7 +15,7 @@ type SpaceDetailsProps = {
 export function SpaceDetails({ space, branch }: SpaceDetailsProps) {
   return (
     <div className="grid gap-5">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-line shadow-sm">
+      <div className="relative aspect-[16/10] overflow-hidden bg-wash">
         <MediaImage
           src={space.image}
           alt={space.imageAlt}
@@ -25,11 +25,11 @@ export function SpaceDetails({ space, branch }: SpaceDetailsProps) {
           className="object-cover"
         />
       </div>
-      <section className="surface-panel p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-ink">เกี่ยวกับพื้นที่</h2>
+      <section className="border-b border-line pt-1 pb-6 sm:pb-8">
+        <h2 className="text-2xl font-medium text-brand">เกี่ยวกับพื้นที่</h2>
         <p className="mt-2.5 leading-relaxed text-muted">{space.description}</p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-canvas/70 px-4 py-3 text-sm">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-line py-3 text-sm">
           {branch && (
             <Link
               href={AppRoutes.branch(branch.id)}
@@ -51,11 +51,13 @@ export function SpaceDetails({ space, branch }: SpaceDetailsProps) {
           </span>
         </div>
 
-        <h3 className="mt-6 text-sm font-bold text-ink">สิ่งอำนวยความสะดวก</h3>
+        <h3 className="mt-6 text-lg font-medium text-brand">
+          สิ่งอำนวยความสะดวก
+        </h3>
         <ul className="mt-3 grid gap-2.5 text-sm text-muted sm:grid-cols-2">
           {space.amenities.map((item) => (
             <li key={item} className="flex items-center gap-2">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-brand/10 text-xs text-brand">
+              <span className="grid size-5 shrink-0 place-items-center text-sm text-brand">
                 <Icon name="check" />
               </span>
               {item}

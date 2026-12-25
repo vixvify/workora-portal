@@ -11,6 +11,7 @@
   --color-brand: var(--mui-palette-primary-main);
   --color-brand-deep: var(--mui-palette-primary-dark);
   --color-accent: var(--mui-palette-secondary-main);
+  --color-wash: #eeede6;
   --color-accent-deep: var(--mui-palette-secondary-dark);
   --color-success: var(--mui-palette-success-main);
   --color-danger: var(--mui-palette-error-main);
@@ -42,7 +43,7 @@
   }
 
   .field-control {
-    @apply h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 text-[0.9375rem] leading-6 font-normal text-ink transition-[border-color,box-shadow,background-color] duration-150;
+    @apply h-11 w-full min-w-0 rounded-sm border border-line bg-surface px-3.5 text-[0.9375rem] leading-6 font-normal text-ink transition-[border-color,box-shadow,background-color] duration-150;
   }
 
   .field-control:hover:not(:disabled) {
@@ -53,7 +54,8 @@
   .field-control:focus-visible {
     border-color: var(--color-brand);
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 14%, transparent);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-brand) 14%, transparent);
   }
 
   .field-control[aria-invalid="true"] {
@@ -63,7 +65,8 @@
   .field-control[aria-invalid="true"]:focus,
   .field-control[aria-invalid="true"]:focus-visible {
     border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 14%, transparent);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-danger) 14%, transparent);
   }
 
   .field-control::placeholder,
@@ -98,7 +101,11 @@
     }
   }
 
+  .editorial-link {
+    @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 transition-colors;
+  }
+
   .surface-panel {
-    @apply rounded-2xl border border-line bg-surface shadow-[0_1px_3px_rgb(28_38_32/0.04)];
+    @apply rounded-sm border border-line bg-surface;
   }
 }

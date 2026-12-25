@@ -17,20 +17,17 @@ export function FaqList({ questions }: FaqListProps) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="divide-y divide-line border-y border-line">
       {questions.map(({ id, question, answer }) => (
-        <details
-          key={id}
-          className="surface-panel group transition-colors open:border-brand/30"
-        >
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-semibold text-ink transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
+        <details key={id} className="group open:bg-wash/60">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-3 py-4 text-lg font-medium text-brand sm:px-4 transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
             {question}
             <Icon
               name="plus"
               className="shrink-0 text-xl text-brand transition-transform duration-200 group-open:rotate-45"
             />
           </summary>
-          <p className="border-t border-line/70 px-5 pt-3.5 pb-5 text-sm leading-relaxed text-muted">
+          <p className="px-3 pb-5 text-base sm:px-4 leading-relaxed text-muted">
             {answer}
           </p>
         </details>

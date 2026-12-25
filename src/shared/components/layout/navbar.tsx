@@ -36,15 +36,15 @@ export function Navbar({ userName }: NavbarProps) {
           aria-current={pathname === href ? "page" : undefined}
           className={
             mobile
-              ? `rounded-lg px-3 py-2 text-sm transition-colors ${
+              ? `px-3 py-2 text-sm transition-colors ${
                   active
                     ? "bg-brand/8 font-semibold text-brand"
                     : "font-medium text-ink hover:bg-canvas"
                 }`
-              : `rounded-lg px-3 py-2 text-sm transition-colors ${
+              : `border-b-2 px-0 py-2 text-sm whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-brand/8 font-semibold text-brand"
-                    : "font-medium text-muted hover:bg-brand/5 hover:text-ink"
+                    ? "border-brand font-semibold text-brand"
+                    : "border-transparent font-medium text-muted hover:border-line hover:text-brand"
                 }`
           }
         >
@@ -55,11 +55,14 @@ export function Navbar({ userName }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/92 backdrop-blur-md">
-        <ContentContainer className="flex h-[70px] items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas text-brand">
+        <ContentContainer className="flex h-16 items-center justify-between gap-4">
+          <div className="flex items-center gap-8 xl:gap-12">
             <Brand />
-            <nav aria-label="เมนูหลัก" className="hidden items-center gap-1 lg:flex">
+            <nav
+              aria-label="เมนูหลัก"
+              className="hidden items-center gap-5 lg:flex xl:gap-7"
+            >
               {renderPrimaryLinks(false)}
             </nav>
           </div>
@@ -67,9 +70,9 @@ export function Navbar({ userName }: NavbarProps) {
           <div className="hidden items-center gap-3 lg:flex">
             <Link
               href={AppRoutes.contact}
-              className={`rounded-lg px-3 py-2 text-sm transition-colors ${
+              className={`px-2 py-2 text-sm whitespace-nowrap transition-colors ${
                 pathname === AppRoutes.contact
-                  ? "bg-brand/8 font-semibold text-brand"
+                  ? "font-semibold text-brand underline underline-offset-4"
                   : "font-medium text-muted hover:text-ink"
               }`}
             >
@@ -80,23 +83,25 @@ export function Navbar({ userName }: NavbarProps) {
               <div className="flex items-center gap-2 border-l border-line pl-3">
                 <Link
                   href={AppRoutes.bookings}
-                  aria-current={pathname === AppRoutes.bookings ? "page" : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                  aria-current={
+                    pathname === AppRoutes.bookings ? "page" : undefined
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
                     pathname === AppRoutes.bookings
-                      ? "bg-brand text-white"
-                      : "bg-brand/8 text-brand hover:bg-brand/14"
+                      ? "bg-accent text-brand"
+                      : "text-brand hover:bg-wash"
                   }`}
                 >
                   <Icon name="booking" className="text-base" />
                   การจองของฉัน
                 </Link>
                 <span
-                  className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium text-ink"
+                  className="inline-flex h-9 min-w-0 items-center gap-2 border-l border-line pl-3 text-sm font-medium text-ink"
                   title={userName}
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-5 place-items-center rounded-full bg-accent text-xs font-bold text-brand-deep"
+                    className="grid size-5 shrink-0 place-items-center rounded-sm bg-accent text-xs font-bold text-brand-deep"
                   >
                     {userName.slice(0, 1).toUpperCase()}
                   </span>
@@ -115,11 +120,14 @@ export function Navbar({ userName }: NavbarProps) {
               </div>
             ) : (
               <div className="flex items-center gap-2.5 border-l border-line pl-3">
-                <Button href={AppRoutes.login} variant="outline" size="small">
+                <Button
+                  href={AppRoutes.login}
+                  variant="outline"
+                  size="small"
+                  className="gap-2"
+                >
                   เข้าสู่ระบบ
-                </Button>
-                <Button href={AppRoutes.spaces} size="small" className="gap-1.5">
-                  สำรวจพื้นที่ <Icon name="arrow" className="text-sm" />
+                  <Icon name="arrow" />
                 </Button>
               </div>
             )}
@@ -128,13 +136,13 @@ export function Navbar({ userName }: NavbarProps) {
           <details key={pathname} className="relative lg:hidden">
             <summary
               aria-label="เปิดเมนู"
-              className="grid size-10 cursor-pointer list-none place-items-center rounded-xl border border-line bg-surface text-xl text-brand transition-colors hover:border-brand/40 [&::-webkit-details-marker]:hidden"
+              className="grid size-11 cursor-pointer list-none place-items-center rounded-sm border border-line text-xl text-brand hover:border-brand [&::-webkit-details-marker]:hidden"
             >
               <Icon name="menu" />
             </summary>
             <nav
               aria-label="เมนูบนมือถือ"
-              className="surface-panel absolute top-12 right-0 grid w-64 gap-1 p-3 shadow-xl"
+              className="surface-panel absolute top-13 right-0 grid w-64 max-w-[calc(100vw-2.5rem)] gap-1 border-t-2 border-t-brand p-3 shadow-md"
             >
               <Link
                 href={AppRoutes.home}

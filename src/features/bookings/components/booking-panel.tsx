@@ -25,11 +25,11 @@ export function BookingPanel({
 }: BookingPanelProps) {
   return (
     <section
-      className="surface-panel p-5 sm:p-6"
+      className="surface-panel border-t-4 border-t-brand p-5 sm:p-6"
       aria-labelledby="booking-heading"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="booking-heading" className="text-lg font-bold text-ink">
+        <h2 id="booking-heading" className="text-2xl font-medium text-brand">
           จองพื้นที่นี้
         </h2>
         <span className="text-xs font-medium text-muted">
@@ -56,7 +56,7 @@ export function BookingPanel({
       </form>
 
       {hours.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-line bg-canvas/70 p-3.5 text-sm text-muted">
+        <p className="mt-4 rounded-sm bg-wash p-3.5 text-sm text-muted">
           ไม่มีช่วงเวลาว่างในวันที่เลือก กรุณาเลือกวันอื่น
         </p>
       ) : signedIn ? (

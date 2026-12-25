@@ -1,6 +1,7 @@
 export const AppRoutes = {
   home: "/",
   spaces: "/spaces",
+  spacesByType: (type: string) => `/spaces?${new URLSearchParams({ type })}`,
   space: (id: string, date?: string) =>
     `/spaces/${encodeURIComponent(id)}${date ? `?${new URLSearchParams({ date })}` : ""}`,
   branches: "/branches",

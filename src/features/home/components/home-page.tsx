@@ -1,21 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Branch } from "@/features/branches/branch";
 import { BranchCard } from "@/features/branches/components/branch-card";
+import type { Branch } from "@/features/branches/branch";
 import type { Promotion } from "@/features/promotions/promotion";
 import { SpaceCard } from "@/features/spaces/components/space-card";
 import { SpaceSearchForm } from "@/features/spaces/components/space-search-form";
-import { spaceTypes, type Space, type SpaceType } from "@/features/spaces/space";
+import { spaceTypes, type Space } from "@/features/spaces/space";
 import { ContentContainer } from "@/shared/components/layout/content-container";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { SectionHeading } from "@/shared/components/ui/section-heading";
 import { AppRoutes } from "@/shared/routes/routes";
 
-const spaceTypeDescriptions: Record<SpaceType, string> = {
-  desk: "พื้นที่เปิดพร้อมปลั๊กและ Wi-Fi ความเร็วสูง",
-  meeting: "รองรับการประชุมทีม พร้อมจอและไวท์บอร์ด",
-  office: "ห้องทำงานเป็นสัดส่วน เงียบสงบสำหรับทีม",
+const spaceCategories = [
+  { type: "desk", image: "/images/workora/shared-desk.webp" },
+  { type: "meeting", image: "/images/workora/meeting-room.webp" },
+  { type: "office", image: "/images/workora/private-office.webp" },
+] as const;
+
+type HomePageProps = {
+  branches: readonly Branch[];
+  spaces: readonly Space[];
+  promotion?: Promotion;
+  today: string;
 };
 
 export function HomePage({
@@ -23,122 +30,122 @@ export function HomePage({
   spaces,
   promotion,
   today,
-}: Readonly<{
-  branches: readonly Branch[];
-  spaces: readonly Space[];
-  promotion?: Promotion;
-  today: string;
-}>) {
+}: HomePageProps) {
   const branchNames = new Map(branches.map(({ id, name }) => [id, name]));
 
   return (
     <>
-      <section className="relative overflow-hidden bg-brand-deep bg-[radial-gradient(ellipse_at_top_right,rgb(232_191_136/0.14),transparent_55%)] text-white">
-        <ContentContainer className="grid items-center gap-8 pt-10 pb-16 sm:pt-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:pt-12 lg:pb-20">
-          <div>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-medium tracking-wide text-accent">
-              <Icon name="location" className="text-sm" /> โคเวิร์กกิ้งสเปซใจกลางกรุงเทพฯ
-            </p>
-            <h1 className="text-[clamp(2.2rem,4.6vw,3.75rem)] leading-[1.16] font-bold tracking-tight">
-              พื้นที่ทำงาน
-              <br />
-              <span className="text-accent">ที่ลงตัวกับทุกจังหวะ</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-white/80">
-              จองโต๊ะทำงาน ห้องประชุม หรือห้องส่วนตัวแบบรายชั่วโมง
-              เลือกเวลาและสาขาที่เดินทางสะดวกได้ทันที
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Button href={AppRoutes.spaces} variant="accent" className="gap-2">
-                สำรวจพื้นที่ว่าง <Icon name="arrow" className="text-base" />
-              </Button>
-              <Link
-                href={AppRoutes.branches}
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-accent"
+      <section aria-labelledby="home-title">
+        <ContentContainer className="pt-7 sm:pt-10 lg:pt-12">
+          <div className="grid items-stretch gap-5 md:grid-cols-[0.88fr_1.12fr] md:gap-0">
+            <div className="flex flex-col items-start justify-center py-3 md:pr-7 lg:pr-12">
+              <p className="mb-5 flex items-center gap-2.5 text-sm font-medium text-brand lg:mb-7">
+                <span aria-hidden="true" className="h-2 w-6 bg-accent" />
+                Co-working space ในกรุงเทพฯ
+              </p>
+              <h1
+                id="home-title"
+                className="text-[clamp(2.7rem,4.65vw,4.4rem)] leading-[1.16] font-medium tracking-[-0.04em] text-brand"
               >
-                ดูสาขาทั้งหมด
-              </Link>
+                จองพื้นที่ทำงาน
+                <br className="hidden min-[365px]:block" />
+                ตามสไตล์ของคุณ
+              </h1>
+              <p className="mt-4 max-w-sm text-base leading-relaxed text-muted lg:mt-6">
+                เลือกโต๊ะทำงาน ห้องประชุม หรือห้องส่วนตัว
+                แล้วจองตามเวลาที่คุณต้องการ
+              </p>
+              <a
+                href="#find-a-space"
+                className="editorial-link mt-4 text-brand hover:text-muted lg:mt-6"
+              >
+                เช็กพื้นที่ว่าง <Icon name="arrow" className="rotate-90" />
+              </a>
+            </div>
+            <div className="relative aspect-[3/2] overflow-hidden bg-wash md:aspect-auto md:min-h-93 lg:min-h-112">
+              <Image
+                src="/images/workora/hero-editorial.webp"
+                alt="คนทำงานและพูดคุยในโคเวิร์กกิ้งสเปซริมหน้าต่าง"
+                fill
+                preload
+                sizes="(min-width: 768px) 56vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </div>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand shadow-2xl ring-1 ring-white/15">
-            <Image
-              src="/images/workora/hero.webp"
-              alt="โคเวิร์กกิ้งสเปซที่มีโต๊ะทำงานไม้และหน้าต่างบานใหญ่"
-              fill
-              preload
-              sizes="(min-width: 1024px) 50vw, 95vw"
-              className="object-cover"
-            />
+
+          <div
+            id="find-a-space"
+            className="mt-5 scroll-mt-20 border-t-2 border-brand bg-wash sm:mt-7"
+          >
+            <h2 className="sr-only">ค้นหาพื้นที่ว่าง</h2>
+            <SpaceSearchForm branches={branches} today={today} compact />
           </div>
         </ContentContainer>
       </section>
-
-      <ContentContainer className="relative z-10 -mt-8">
-        <div className="rounded-2xl shadow-lg shadow-brand-deep/8">
-          <SpaceSearchForm branches={branches} today={today} compact />
-        </div>
-      </ContentContainer>
 
       <section>
-        <ContentContainer className="py-10 sm:py-12">
-          <div className="mb-12 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-            {(Object.entries(spaceTypes) as [SpaceType, (typeof spaceTypes)[SpaceType]][]).map(
-              ([type, { label, icon }]) => (
-                <Link
-                  key={type}
-                  href={`${AppRoutes.spaces}?type=${type}`}
-                  className="surface-panel group flex items-center gap-3.5 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand/8 text-xl text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                    <Icon name={icon} />
+        <ContentContainer className="pt-12 pb-12 sm:pt-16 sm:pb-16">
+          <SectionHeading
+            title="เลือกประเภทพื้นที่"
+            link={{ href: AppRoutes.spaces, label: "ดูพื้นที่ทั้งหมด" }}
+          />
+          <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
+            {spaceCategories.map(({ type, image }) => (
+              <Link
+                key={type}
+                href={AppRoutes.spacesByType(type)}
+                className="group grid grid-cols-[5.5rem_1fr] items-center gap-3 border-y border-line text-brand outline-offset-4 hover:bg-wash sm:block sm:border-t-0"
+              >
+                <div className="relative aspect-[5/4] overflow-hidden bg-wash sm:aspect-[16/9]">
+                  <Image
+                    src={image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 640px) 33vw, 88px"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 py-3 pr-3 sm:py-4">
+                  <span className="text-lg font-medium sm:text-xl">
+                    {spaceTypes[type].label}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-ink">
-                      {label}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs text-muted">
-                      {spaceTypeDescriptions[type]}
-                    </span>
-                  </div>
-                  <Icon
-                    name="arrow"
-                    className="shrink-0 text-base text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
-                  />
-                </Link>
-              ),
-            )}
+                  <Icon name="arrow" className="text-lg" />
+                </div>
+              </Link>
+            ))}
           </div>
-
-          {spaces.length > 0 && (
-            <>
-              <SectionHeading
-                title="พื้นที่แนะนำ"
-                description="คัดสรรพื้นที่ยอดนิยมพร้อมเข้าใช้งานได้ทันที"
-                link={{ href: AppRoutes.spaces, label: "ดูพื้นที่ทั้งหมด" }}
-              />
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {spaces.slice(0, 3).map((space) => (
-                  <SpaceCard
-                    key={space.id}
-                    space={space}
-                    branchName={branchNames.get(space.branchId)}
-                  />
-                ))}
-              </div>
-            </>
-          )}
         </ContentContainer>
       </section>
 
-      {branches.length > 0 && (
-        <section className="border-y border-line bg-surface">
-          <ContentContainer className="py-12 sm:py-14">
+      {spaces.length > 0 && (
+        <section className="border-y border-line bg-wash">
+          <ContentContainer className="py-12 sm:py-16">
             <SectionHeading
-              title="สาขาของเรา"
-              description="เลือกสาขาที่ใกล้รถไฟฟ้าและเหมาะกับเส้นทางของคุณ"
+              title="พื้นที่แนะนำ"
+              link={{ href: AppRoutes.spaces, label: "สำรวจพื้นที่" }}
+            />
+            <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {spaces.slice(0, 3).map((space) => (
+                <SpaceCard
+                  key={space.id}
+                  space={space}
+                  branchName={branchNames.get(space.branchId)}
+                />
+              ))}
+            </div>
+          </ContentContainer>
+        </section>
+      )}
+
+      {branches.length > 0 && (
+        <section>
+          <ContentContainer className="py-12 sm:py-16">
+            <SectionHeading
+              title="สาขา Workora"
               link={{ href: AppRoutes.branches, label: "ดูสาขาทั้งหมด" }}
             />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {branches.slice(0, 3).map((branch) => (
                 <BranchCard key={branch.id} branch={branch} />
               ))}
@@ -149,25 +156,15 @@ export function HomePage({
 
       {promotion && (
         <section>
-          <ContentContainer className="py-12 sm:py-14">
-            <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-2xl bg-brand px-6 py-8 text-white shadow-sm sm:flex-row sm:items-center sm:px-10">
-              <div className="max-w-xl">
-                <p className="inline-flex rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold text-accent">
-                  {promotion.offer}
-                </p>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight">
-                  {promotion.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-white/80">
-                  {promotion.description}
-                </p>
+          <ContentContainer className="pb-12 sm:pb-16">
+            <div className="grid items-center gap-5 bg-accent px-6 py-7 text-brand sm:grid-cols-[1fr_auto] sm:px-9">
+              <div>
+                <p className="text-sm font-semibold">{promotion.offer}</p>
+                <h2 className="mt-1 text-2xl font-medium">{promotion.title}</h2>
+                <p className="mt-1 text-sm">{promotion.description}</p>
               </div>
-              <Button
-                href={AppRoutes.promotions}
-                variant="accent"
-                className="shrink-0 gap-2"
-              >
-                ดูโปรโมชั่น <Icon name="arrow" className="text-base" />
+              <Button href={AppRoutes.promotions} className="w-fit gap-2">
+                ดูโปรโมชั่น <Icon name="arrow" />
               </Button>
             </div>
           </ContentContainer>

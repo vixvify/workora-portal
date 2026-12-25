@@ -30,14 +30,14 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
         {plans.map((plan) => (
           <article
             key={plan.id}
-            className="surface-panel flex flex-col p-6 transition-shadow hover:shadow-md"
+            className="surface-panel flex flex-col border-t-4 border-t-brand p-6"
           >
-            <h2 className="text-xl font-bold text-ink">{plan.name}</h2>
+            <h2 className="text-2xl font-medium text-brand">{plan.name}</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               {plan.description}
             </p>
             <p className="mt-5 text-sm text-muted">
-              <strong className="text-3xl font-bold text-brand">
+              <strong className="text-4xl font-medium text-brand">
                 ฿{formatNumber(plan.monthlyPrice)}
               </strong>{" "}
               / เดือน
@@ -88,13 +88,17 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
           className="overflow-x-auto"
         >
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="bg-canvas text-muted">
+            <thead className="bg-wash text-muted">
               <tr>
                 <th scope="col" className="p-4 font-semibold">
                   สิทธิ์สมาชิก
                 </th>
                 {plans.map((plan) => (
-                  <th key={plan.id} scope="col" className="p-4 font-semibold text-ink">
+                  <th
+                    key={plan.id}
+                    scope="col"
+                    className="p-4 font-semibold text-ink"
+                  >
                     {plan.name}
                   </th>
                 ))}

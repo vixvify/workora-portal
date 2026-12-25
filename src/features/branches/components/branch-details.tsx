@@ -16,7 +16,7 @@ export function BranchDetails({ branch, spaces }: BranchDetailsProps) {
   return (
     <div className="grid gap-8">
       <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <div className="surface-panel overflow-hidden">
+        <div className="overflow-hidden border-b border-line">
           <div className="relative aspect-[16/9] bg-line">
             <MediaImage
               src={branch.image}
@@ -27,8 +27,8 @@ export function BranchDetails({ branch, spaces }: BranchDetailsProps) {
               className="object-cover"
             />
           </div>
-          <section className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold">เกี่ยวกับสาขา</h2>
+          <section className="pt-5 pb-6">
+            <h2 className="text-2xl font-medium text-brand">เกี่ยวกับสาขา</h2>
             <p className="mt-3 leading-relaxed text-muted">
               {branch.description}
             </p>

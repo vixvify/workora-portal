@@ -17,15 +17,15 @@ export function EmptyState({
   return (
     <section
       role="status"
-      className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center"
+      className="flex flex-col items-start border-y border-line bg-wash/60 px-5 py-8 sm:px-7"
     >
       <div
-        className="mb-4 grid size-12 place-items-center rounded-full bg-brand/8 text-2xl text-brand"
+        className="mb-3 grid size-9 place-items-center rounded-sm bg-accent text-lg text-brand"
         aria-hidden="true"
       >
         {icon ?? <Icon name="booking" />}
       </div>
-      <h2 className="text-lg font-bold text-ink">{title}</h2>
+      <h2 className="text-xl font-medium text-brand">{title}</h2>
       {description && (
         <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
           {description}

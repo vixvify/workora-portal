@@ -26,7 +26,7 @@ export function AuthPage({
 
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem]">
+      <h1 className="text-3xl font-medium tracking-tight text-brand sm:text-4xl">
         {register ? "สมัครสมาชิก" : "เข้าสู่ระบบ"}
       </h1>
       <p className="mt-1.5 text-sm leading-relaxed text-muted">
@@ -38,7 +38,7 @@ export function AuthPage({
       {notice && (
         <p
           role={isSuccessNotice ? "status" : "alert"}
-          className={`mt-4 rounded-xl border px-3.5 py-2.5 text-sm ${
+          className={`mt-4 rounded-sm border px-3.5 py-2.5 text-sm ${
             isSuccessNotice
               ? "border-success/25 bg-success/10 text-success"
               : "border-danger/25 bg-danger/8 text-danger"
@@ -48,7 +48,7 @@ export function AuthPage({
         </p>
       )}
       {!credentialsEnabled && (
-        <p className="mt-4 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-muted">
+        <p className="mt-4 rounded-sm border border-line bg-canvas px-3.5 py-2.5 text-sm text-muted">
           ระบบบัญชียังไม่เปิดใช้งาน
         </p>
       )}

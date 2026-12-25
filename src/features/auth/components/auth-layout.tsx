@@ -15,7 +15,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <a href="#auth-content" className="skip-link">
         ข้ามไปยังเนื้อหา
       </a>
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-canvas text-brand">
         <ContentContainer
           contentWidth="narrow"
           className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2"
@@ -33,9 +33,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       <main
         id="auth-content"
         tabIndex={-1}
-        className="grid flex-1 items-center px-4 py-8 outline-none sm:py-12"
+        className="grid flex-1 items-start px-4 pt-10 pb-12 outline-none sm:pt-16 sm:pb-20"
       >
-        <div className="surface-panel mx-auto w-full max-w-[28rem] px-6 py-7 shadow-sm sm:px-8 sm:py-9">
+        <div className="surface-panel mx-auto w-full max-w-[28rem] border-t-4 border-t-brand px-6 py-7 sm:px-8 sm:py-9">
           {children}
         </div>
       </main>

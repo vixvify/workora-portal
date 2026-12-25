@@ -37,10 +37,14 @@ export function SpaceSearchForm({
     <form
       action={AppRoutes.spaces}
       aria-label="ค้นหาพื้นที่ทำงาน"
-      className="surface-panel p-4 sm:p-5"
+      className={
+        compact
+          ? "px-4 py-4 sm:px-6 sm:py-5"
+          : "border border-line border-t-2 border-t-brand bg-wash p-4 sm:p-6"
+      }
     >
       <div
-        className={`grid items-end gap-x-4 gap-y-3 sm:grid-cols-2 ${compact ? "xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]" : "lg:grid-cols-3"}`}
+        className={`grid items-end gap-x-4 gap-y-3 sm:grid-cols-2 ${compact ? "lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]" : "lg:grid-cols-3"}`}
       >
         <Select label="สาขา" name="branch" defaultValue={filters.branch ?? ""}>
           <option value="">ทุกสาขา</option>
@@ -104,14 +108,14 @@ export function SpaceSearchForm({
           />
         )}
         {compact && (
-          <Button type="submit" className="gap-2 sm:col-span-2 xl:col-span-1">
+          <Button type="submit" className="gap-2 sm:col-span-2 lg:col-span-1">
             <Icon name="search" /> ค้นหาพื้นที่
           </Button>
         )}
       </div>
       {!compact && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <Button type="submit" size="small" className="gap-2">
+          <Button type="submit" className="gap-2">
             <Icon name="search" /> ค้นหาพื้นที่
           </Button>
           <Button href={AppRoutes.spaces} variant="ghost" size="small">

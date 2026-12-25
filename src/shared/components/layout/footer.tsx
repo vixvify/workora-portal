@@ -5,11 +5,11 @@ import { primaryLinks, supportLinks } from "@/shared/routes/routes";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-brand-deep text-white">
-      <ContentContainer className="grid gap-8 py-10 sm:grid-cols-[1fr_auto_auto] sm:gap-14">
+    <footer className="bg-brand-deep text-white">
+      <ContentContainer className="grid gap-x-8 gap-y-7 py-10 sm:grid-cols-[1fr_auto_auto] sm:gap-x-14 sm:py-12">
         <div>
           <Brand />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">
             โต๊ะทำงาน ห้องประชุม และห้องส่วนตัวในกรุงเทพฯ
           </p>
         </div>

@@ -18,9 +18,12 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
   const branchNames = new Map(branches.map(({ id, name }) => [id, name]));
 
   return (
-    <section aria-labelledby="space-results-heading" className="mt-8">
+    <section aria-labelledby="space-results-heading" className="mt-10">
       <div className="mb-4 flex items-baseline justify-between gap-2">
-        <h2 id="space-results-heading" className="text-lg font-bold text-ink">
+        <h2
+          id="space-results-heading"
+          className="text-2xl font-medium text-brand"
+        >
           ผลการค้นหา
         </h2>
         <span className="text-sm text-muted">
@@ -28,7 +31,7 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
         </span>
       </div>
       {spaces.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {spaces.map((space) => (
             <SpaceCard
               key={space.id}

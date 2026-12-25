@@ -28,15 +28,12 @@ export function AvailabilityTable({
             : "ไม่มีช่วงเวลาที่แสดงสำหรับวันที่เลือก"}
         </p>
       ) : (
-        <ul
-          aria-label="สถานะช่วงเวลา"
-          className="mt-4 grid grid-cols-2 gap-2"
-        >
+        <ul aria-label="สถานะช่วงเวลา" className="mt-4 grid grid-cols-2 gap-2">
           {slots.map(({ hour, available, status }) => {
             const label = available
               ? "ว่าง"
               : status === "elapsed"
-                ? "ผ่านแล้ว"
+                ? "ปิดรับจอง"
                 : status === "booked"
                   ? "จองแล้ว"
                   : "ไม่ว่าง";

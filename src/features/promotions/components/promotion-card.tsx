@@ -7,11 +7,11 @@ export function PromotionCard({
   promotion,
 }: Readonly<{ promotion: Promotion }>) {
   return (
-    <article className="surface-panel flex h-full flex-col p-6 transition-shadow hover:shadow-md sm:p-7">
-      <p className="mb-4 w-fit rounded-full bg-accent/25 px-3 py-1 text-xs font-bold text-brand-deep">
+    <article className="flex h-full flex-col border-y border-line bg-surface px-5 py-6 sm:px-7">
+      <p className="mb-4 w-fit bg-accent px-2 py-1 text-base font-semibold text-brand">
         {promotion.offer}
       </p>
-      <h2 className="text-xl font-bold text-ink">{promotion.title}</h2>
+      <h2 className="text-2xl font-medium text-brand">{promotion.title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {promotion.description}
       </p>

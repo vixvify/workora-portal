@@ -9,9 +9,9 @@ type ContactDetailsProps = {
 
 export function ContactDetails({ contact }: ContactDetailsProps) {
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      <section className="surface-panel p-6 sm:p-7">
-        <h2 className="text-lg font-bold text-ink">ช่องทางติดต่อ</h2>
+    <div className="grid gap-8 md:grid-cols-2">
+      <section className="border-t-2 border-brand pt-5 pb-4">
+        <h2 className="text-2xl font-medium text-brand">ช่องทางติดต่อ</h2>
         <dl className="mt-4 grid gap-4 border-t border-line pt-4">
           <div>
             <dt className="text-xs font-medium text-muted">อีเมล</dt>
@@ -39,8 +39,8 @@ export function ContactDetails({ contact }: ContactDetailsProps) {
           )}
         </dl>
       </section>
-      <section className="surface-panel p-6 sm:p-7">
-        <h2 className="text-lg font-bold text-ink">ที่อยู่สำนักงาน</h2>
+      <section className="border-t-2 border-brand pt-5 pb-4">
+        <h2 className="text-2xl font-medium text-brand">ที่อยู่สำนักงาน</h2>
         <address className="mt-4 grid gap-1.5 border-t border-line pt-4 text-sm leading-relaxed not-italic">
           <span className="font-semibold text-ink">{contact.name}</span>
           <span className="whitespace-pre-line text-muted">

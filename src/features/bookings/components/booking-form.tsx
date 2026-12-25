@@ -28,9 +28,10 @@ export function BookingForm({
   const formRef = useRef<HTMLFormElement>(null);
   const confirmedRef = useRef(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [touched, setTouched] = useState<{ start?: boolean; duration?: boolean }>(
-    {},
-  );
+  const [touched, setTouched] = useState<{
+    start?: boolean;
+    duration?: boolean;
+  }>({});
 
   const [state, action, pending] = useActionState(
     async (previous: BookingActionState, formData: FormData) => {
@@ -139,7 +140,7 @@ export function BookingForm({
         </div>
 
         <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas/70 px-3.5 py-3"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-accent/50 px-3.5 py-3"
           aria-live="polite"
         >
           <div className="grid gap-0.5">
@@ -183,7 +184,7 @@ export function BookingForm({
         description={
           <div className="space-y-3">
             <p>กรุณาตรวจสอบรายละเอียดการจองก่อนดำเนินการชำระเงิน</p>
-            <dl className="grid gap-2 rounded-xl border border-line bg-canvas/70 p-3.5 text-sm">
+            <dl className="grid gap-2 rounded-sm border border-line bg-wash p-3.5 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">พื้นที่</dt>
                 <dd className="text-right font-semibold text-ink">
