@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { PublicIdSchema } from "@/shared/lib/validation";
+import { CalendarDateSchema, optionalSearchParam, PublicIdSchema } from "@/shared/lib/validation";
+import type { AuthField, AuthFieldErrors } from "./auth";
 import { AppRoutes } from "@/shared/routes/routes";
 import {
   AUTH_MESSAGES,
@@ -45,15 +46,31 @@ export const RegisterSchema = z
       .trim()
       .min(1, AUTH_MESSAGES.name.required)
       .min(2, AUTH_MESSAGES.name.min)
-      .max(100, AUTH_MESSAGES.name.max),
+      .max(100, AUTH_MESSAGES.name.max)
+      .refine((name) => !/\p{Cc}/u.test(name), AUTH_MESSAGES.name.invalid),
     email: EmailSchema,
     password: RegisterPasswordSchema,
     confirmPassword: z.string().min(1, AUTH_MESSAGES.confirmPassword.required),
   })
+  .refine(({ name, email, password }) => {
+    const localPart = email.slice(0, email.lastIndexOf("@"));
+    const candidate = password.toLowerCase();
+    return candidate !== name.toLowerCase() && candidate !== email && candidate !== localPart;
+  }, { message: AUTH_MESSAGES.password.accountIdentifier, path: ["password"] })
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: AUTH_MESSAGES.confirmPassword.mismatch,
     path: ["confirmPassword"],
   });
+
+export function authFieldErrors(error: z.ZodError): AuthFieldErrors {
+  const fields: AuthField[] = ["name", "email", "password", "confirmPassword"];
+  const errors: AuthFieldErrors = {};
+  for (const issue of error.issues) {
+    const field = fields.find((name) => name === issue.path[0]);
+    if (field && errors[field] === undefined) errors[field] = issue.message;
+  }
+  return errors;
+}
 
 export const AuthModeSchema = z.enum(["login", "register"]);
 export const AuthNoticeSchema = z.custom<keyof typeof AUTH_NOTICES>(
@@ -78,11 +95,39 @@ export const AuthUserSchema = z.object({
   email: z.email().max(254),
 });
 
+const GoogleUrlSchema = z.url({
+  protocol: /^https$/,
+  hostname: /^accounts\.google\.com$/,
+});
+
+export function GoogleAuthorizationSchema(redirectUri: string) {
+  return GoogleUrlSchema.transform((value, ctx) => {
+    const url = new URL(value);
+    const params = url.searchParams;
+    const state = AuthTokenSchema.safeParse(params.get("state")).data;
+
+    if (
+      !state ||
+      url.origin !== "https://accounts.google.com" ||
+      url.username ||
+      url.password ||
+      url.hash ||
+      url.pathname !== "/o/oauth2/v2/auth" ||
+      params.get("response_type") !== "code" ||
+      params.get("redirect_uri") !== redirectUri ||
+      params.get("code_challenge_method") !== "S256" ||
+      !params.get("code_challenge")
+    ) {
+      ctx.addIssue({ code: "custom", message: "Invalid Google authorization URL." });
+      return z.NEVER;
+    }
+
+    return { authorizationUrl: url.href, state };
+  });
+}
+
 export const GoogleStartSchema = z.object({
-  authorizationUrl: z.url({
-    protocol: /^https$/,
-    hostname: /^accounts\.google\.com$/,
-  }),
+  authorizationUrl: GoogleUrlSchema,
   transaction: AuthTokenSchema,
 });
 
@@ -90,6 +135,16 @@ export const GoogleCallbackSchema = z.object({
   code: z.string().min(1).max(4096),
   state: AuthTokenSchema,
 });
+
+export function GoogleCallbackRequestSchema(expectedState: string) {
+  return GoogleCallbackSchema.extend({
+    transaction: AuthTokenSchema,
+    redirectUri: z.string(),
+  }).refine(({ state }) => state === expectedState, {
+    message: "Invalid OAuth state.",
+    path: ["state"],
+  });
+}
 
 export const GoogleFlowCookieSchema = z.object({
   transaction: AuthTokenSchema,
@@ -109,8 +164,13 @@ export function getAuthDestination(value: unknown) {
   const [pathname, search] = value.split("?", 2);
   const id = PublicIdSchema.safeParse(pathname.slice("/spaces/".length)).data;
   if (!id) return undefined;
-  const date = z.iso
-    .date()
-    .safeParse(new URLSearchParams(search).get("date")).data;
+  const date = CalendarDateSchema.safeParse(new URLSearchParams(search).get("date")).data;
   return AppRoutes.space(id, date);
 }
+
+const AuthDestinationSchema = z.unknown().transform(getAuthDestination);
+
+export const AuthPageQuerySchema = z.object({
+  next: optionalSearchParam(AuthDestinationSchema),
+  auth: optionalSearchParam(AuthNoticeSchema),
+});

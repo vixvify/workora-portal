@@ -12,12 +12,15 @@ registerHooks({
       const target = path.join(srcRoot, specifier.slice(2));
       return nextResolve(`${pathToFileURL(target).href}.ts`, context);
     }
+    if (specifier === "../booking" && context.parentURL?.endsWith("/booking.factory.ts")) {
+      return nextResolve("../booking.ts", context);
+    }
     return nextResolve(specifier, context);
   },
 });
 
 const { createBookingHistory } = await import(
-  "../../src/features/bookings/booking.factory.ts"
+  "../../src/features/bookings/server/booking.factory.ts"
 );
 
 test("createBookingHistory preserves server pagination metadata and maps payment status", () => {

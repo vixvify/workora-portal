@@ -28,6 +28,48 @@ async function register() {
   return session.value.token;
 }
 
+test("registration enforces the credential policy and login rejects invalid credentials", { skip: !api }, async () => {
+  const localPart = "account-" + randomUUID();
+  const email = localPart + "@example.invalid";
+  const name = "Auth Validation";
+  const password = "a long distinct integration passphrase";
+  const malformedInputs = [
+    { name, email, password: "twelve chars" },
+    { name: "Invalid\u0000Name", email, password },
+    { name, email: "invalid address", password },
+  ];
+  for (const body of malformedInputs) {
+    const response = await request("/api/auth/register", { method: "POST", body });
+    assert.equal(response.status, 400);
+    assert.equal(response.payload.statusCode, "VALIDATION_ERROR");
+  }
+
+  const weak = await request("/api/auth/register", {
+    method: "POST",
+    body: { name, email, password: localPart },
+  });
+  assert.equal(weak.status, 400);
+  assert.equal(weak.payload.statusCode, "WEAK_PASSWORD");
+
+  const registered = await request("/api/auth/register", {
+    method: "POST", body: { name, email: email.toUpperCase(), password },
+  });
+  assert.equal(registered.status, 201);
+
+  for (const attemptedEmail of [email, "missing-" + localPart + "@example.invalid"]) {
+    const invalid = await request("/api/auth/login", {
+      method: "POST", body: { email: attemptedEmail, password: "incorrect password" },
+    });
+    assert.equal(invalid.status, 401);
+    assert.equal(invalid.payload.statusCode, "INVALID_CREDENTIALS");
+    assert.equal(invalid.value, undefined);
+  }
+
+  const login = await request("/api/auth/login", { method: "POST", body: { email, password } });
+  assert.equal(login.status, 200);
+  assert.ok(login.value.token);
+});
+
 test("duplicate email registration returns an account conflict", { skip: !api }, async () => {
   const body = {
     email: `duplicate-${randomUUID()}@example.invalid`,
@@ -48,12 +90,42 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
   const availability = `/api/spaces/${spaceId}/availability?date=${date}`;
   const open = await request(availability);
   assert.equal(open.status, 200);
+  const outOfRange = await request(`/api/spaces/${spaceId}/availability?date=9999-12-31`);
+  assert.equal(outOfRange.status, 400);
+  assert.equal(outOfRange.payload.statusCode, "VALIDATION_ERROR");
+  const invalidBranch = await request("/api/spaces?branch=invalid");
+  assert.equal(invalidBranch.status, 200);
+  assert.deepEqual(invalidBranch.value, []);
   const slot = open.value.find(({ status, available }) => status === "available" && available);
   assert.ok(slot, "The isolated fixture must contain a free future slot.");
   const input = { spaceId, date, startHour: slot.hour };
   const unauth = await request("/api/bookings");
   assert.equal(unauth.status, 401);
   assert.equal(unauth.payload.success, false);
+
+  const invalidPage = await request("/api/bookings?page=0&pageSize=101", { token: first });
+  assert.equal(invalidPage.status, 400);
+  assert.equal(invalidPage.payload.statusCode, "VALIDATION_ERROR");
+
+  const invalidSearch = await request("/api/spaces?people=0&maxPrice=-1&time=25");
+  assert.equal(invalidSearch.status, 400);
+  assert.equal(invalidSearch.payload.statusCode, "VALIDATION_ERROR");
+
+  const invalid = await request("/api/bookings", {
+    method: "POST",
+    token: first,
+    body: { ...input, date: "9999-12-31", startHour: 24, durationHours: 0 },
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.payload.statusCode, "VALIDATION_ERROR");
+
+  const past = await request("/api/bookings", {
+    method: "POST",
+    token: first,
+    body: { ...input, date: "2000-01-01" },
+  });
+  assert.equal(past.status, 400);
+  assert.equal(past.payload.statusCode, "INVALID_BOOKING_TIME");
 
   const attempts = await Promise.all([
     request("/api/bookings", { method: "POST", token: first, body: input }),
@@ -90,6 +162,16 @@ test("booking, payment, isolation, cancellation and slot release", { skip: !(api
 
   const portal = process.env.WORKORA_TEST_PORTAL_URL;
   if (portal) {
+    const invalidId = await fetch(new URL("/spaces/invalid", portal), {
+      signal: AbortSignal.timeout(30000),
+    });
+    assert.equal(invalidId.status, 404);
+
+    const search = await fetch(new URL("/spaces?branch=invalid&date=9999-12-31&time=24", portal), {
+      signal: AbortSignal.timeout(30000),
+    });
+    assert.equal(search.status, 200);
+
     const historyPage = await fetch(new URL("/bookings?page=100000", portal), {
       headers: { Cookie: `workora_session=${owner}` },
       redirect: "manual",

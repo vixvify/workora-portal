@@ -1,4 +1,4 @@
-export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 15;
 export const PASSWORD_MAX_LENGTH = 128;
 export const GOOGLE_FLOW_MAX_AGE = 300;
 
@@ -13,6 +13,7 @@ export const AUTH_MESSAGES = {
     required: "กรุณากรอกชื่อ",
     min: "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร",
     max: "ชื่อต้องไม่เกิน 100 ตัวอักษร",
+    invalid: "ชื่อต้องไม่มีอักขระควบคุม",
   },
   email: {
     required: "กรุณากรอกอีเมล",
@@ -23,6 +24,7 @@ export const AUTH_MESSAGES = {
     required: "กรุณากรอกรหัสผ่าน",
     min: `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN_LENGTH} ตัวอักษร`,
     max: `รหัสผ่านต้องไม่เกิน ${PASSWORD_MAX_LENGTH} ตัวอักษร`,
+    accountIdentifier: "กรุณาใช้รหัสผ่านที่ต่างจากชื่อและอีเมลของคุณ",
   },
   confirmPassword: {
     required: "กรุณายืนยันรหัสผ่าน",

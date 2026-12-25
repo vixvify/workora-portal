@@ -9,5 +9,3 @@ export const MembershipPlanSchema = z.object({
   meetingHours: z.number().int().nonnegative(),
   allBranches: z.boolean(),
 });
-
-export type MembershipPlan = z.infer<typeof MembershipPlanSchema>;

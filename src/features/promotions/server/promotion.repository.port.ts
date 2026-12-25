@@ -1,4 +1,4 @@
-import type { Promotion } from "../promotion.schema";
+import type { Promotion } from "../promotion";
 
 export interface PromotionRepository {
   findMany(): Promise<readonly Promotion[]>;

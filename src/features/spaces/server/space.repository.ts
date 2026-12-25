@@ -16,7 +16,7 @@ export class SpaceRepositoryImpl implements SpaceRepository {
   }
 
   findById(id: string) {
-    return this.http.find(`api/spaces/${encodeURIComponent(id)}`, SpaceSchema);
+    return this.http.read(`api/spaces/${encodeURIComponent(id)}`, SpaceSchema);
   }
 
   findAvailability(id: string, date: string) {

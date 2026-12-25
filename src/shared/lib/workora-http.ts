@@ -1,47 +1,25 @@
 import "server-only";
 import type { ZodType } from "zod";
+import { HttpBaseUrlSchema } from "@/shared/config/runtime.schema";
+import { WorkoraHttpError } from "@/shared/errors/workora.error";
 import { parseApiError, parseApiSuccess } from "@/shared/lib/api-response";
 import type {
   ApiErrorResponse,
   ApiSuccessResponse,
 } from "@/shared/types/response";
 
-export class WorkoraHttpError extends Error {
-  readonly statusCode?: string;
-  readonly apiError?: ApiErrorResponse;
-
-  constructor(
-    readonly status: number,
-    apiError?: ApiErrorResponse,
-  ) {
-    super(
-      apiError?.message ??
-        apiError?.error ??
-        `Workora API returned HTTP ${status}`,
-    );
-    this.name = "WorkoraHttpError";
-    this.statusCode = apiError?.statusCode;
-    this.apiError = apiError;
-  }
-}
-
 export class WorkoraHttp {
   private readonly baseUrl?: URL;
 
   constructor(baseUrl?: string) {
     if (!baseUrl) return;
-    this.baseUrl = new URL(baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
-    if (
-      !["http:", "https:"].includes(this.baseUrl.protocol) ||
-      this.baseUrl.username ||
-      this.baseUrl.password ||
-      this.baseUrl.search ||
-      this.baseUrl.hash
-    ) {
-      throw new Error(
-        "WORKORA_API_URL must be an HTTP(S) base URL without credentials, query, or fragment",
-      );
+    const result = HttpBaseUrlSchema.safeParse(baseUrl);
+    if (!result.success) {
+      throw new Error("WORKORA_API_URL must be an HTTP(S) base URL without credentials, query, or fragment");
     }
+    const url = result.data;
+    if (!url.pathname.endsWith("/")) url.pathname += "/";
+    this.baseUrl = url;
   }
 
   async read<T>(
@@ -65,16 +43,6 @@ export class WorkoraHttp {
       query,
     );
     return parseApiSuccess(await response.json(), schema, response.status);
-  }
-
-  async find<T>(path: string, schema: ZodType<T>): Promise<T | undefined> {
-    try {
-      return await this.read(path, schema);
-    } catch (error) {
-      if (error instanceof WorkoraHttpError && error.status === 404)
-        return undefined;
-      throw error;
-    }
   }
 
   async send<T>(

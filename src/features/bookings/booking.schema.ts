@@ -1,25 +1,30 @@
 import { z } from "zod";
 import { SpaceDateSchema, SpaceIdSchema } from "@/features/spaces/space.schema";
 import { PaginatedResponseSchema } from "@/shared/lib/api-response";
-import { PublicIdSchema } from "@/shared/lib/validation";
+import { PageNumberSchema } from "@/shared/lib/pagination";
+import {
+  DurationHoursSchema,
+  integerText,
+  optionalSearchParam,
+  PublicIdSchema,
+  StartHourSchema,
+} from "@/shared/lib/validation";
 
 export const BookingIdSchema = PublicIdSchema;
-export const BOOKING_PAGE_SIZE = 20;
 
-function formInteger(min: number, max: number) {
-  return z
-    .string()
-    .regex(/^\d+$/)
-    .transform(Number)
-    .pipe(z.number().int().min(min).max(max));
-}
+export const BookingHistoryQuerySchema = z.object({
+  page: optionalSearchParam(PageNumberSchema),
+  created: optionalSearchParam(z.literal("1")),
+});
 
 export const CreateBookingSchema = z.object({
   spaceId: SpaceIdSchema,
   date: SpaceDateSchema,
-  startHour: formInteger(0, 23),
-  durationHours: formInteger(1, 24),
+  startHour: integerText(StartHourSchema),
+  durationHours: integerText(DurationHoursSchema),
 });
+
+export const CancelBookingSchema = z.object({ id: BookingIdSchema });
 
 export const BookingSchema = z.object({
   id: BookingIdSchema,
@@ -43,9 +48,3 @@ export const BookingSchema = z.object({
 });
 
 export const BookingHistoryPageSchema = PaginatedResponseSchema(BookingSchema);
-
-
-
-export type Booking = z.infer<typeof BookingSchema>;
-export type CreateBooking = z.infer<typeof CreateBookingSchema>;
-export type BookingActionState = { message?: string };

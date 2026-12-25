@@ -7,7 +7,7 @@ import { Icon } from "@/shared/components/ui/icon";
 import { Select } from "@/shared/components/ui/input";
 import { formatHour, formatNumber } from "@/shared/lib/format";
 import { consecutiveBookingHours } from "../booking-hours";
-import type { BookingActionState } from "../booking.schema";
+import type { BookingActionState } from "../booking";
 import { createBookingAction } from "../server/booking.actions";
 
 type BookingFormProps = Readonly<{

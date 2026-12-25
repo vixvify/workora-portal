@@ -1,6 +1,6 @@
 import { formatBangkokDateTime, formatNumber } from "@/shared/lib/format";
 import type { PaginatedResponse } from "@/shared/types/response";
-import type { Booking } from "./booking.schema";
+import { canCancelBooking, type Booking, type BookingHistoryItem } from "../booking";
 
 const labels: Record<Booking["status"], string> = {
   PendingPayment: "รอชำระเงิน",
@@ -13,7 +13,7 @@ const labels: Record<Booking["status"], string> = {
 export function createBookingHistory(
   result: PaginatedResponse<Booking>,
   now: number,
-) {
+): { pagination: PaginatedResponse<Booking>["pagination"]; bookings: BookingHistoryItem[] } {
   return {
     pagination: result.pagination,
     bookings: result.items.map((booking) => ({
@@ -28,14 +28,7 @@ export function createBookingHistory(
       end: formatBangkokDateTime(booking.endAt),
       amount: formatNumber(booking.totalAmount),
       isPaid: booking.paymentStatus === "Success",
-      canCancel:
-        (booking.status === "Confirmed" ||
-          booking.status === "PendingPayment") &&
-        Date.parse(booking.startAt) > now,
+      canCancel: canCancelBooking(booking, now),
     })),
   };
 }
-
-export type BookingHistoryItem = ReturnType<
-  typeof createBookingHistory
->["bookings"][number];

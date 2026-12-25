@@ -11,7 +11,7 @@ import type {
   AuthMode,
 } from "../auth";
 import { PASSWORD_MAX_LENGTH } from "../auth.constants";
-import { LoginSchema, RegisterSchema } from "../auth.schema";
+import { authFieldErrors, LoginSchema, RegisterSchema } from "../auth.schema";
 import { loginAction, registerAction } from "../server/auth.actions";
 
 type CredentialsFormProps = {
@@ -26,19 +26,9 @@ function validateValues(mode: AuthMode, values: FormValues): AuthFieldErrors {
   const parsed =
     mode === "register"
       ? RegisterSchema.safeParse(values)
-      : LoginSchema.safeParse({
-          email: values.email,
-          password: values.password,
-        });
+      : LoginSchema.safeParse(values);
 
-  if (parsed.success) return {};
-
-  const errors: AuthFieldErrors = {};
-  for (const issue of parsed.error.issues) {
-    const field = issue.path[0] as AuthField | undefined;
-    if (field && !errors[field]) errors[field] = issue.message;
-  }
-  return errors;
+  return parsed.success ? {} : authFieldErrors(parsed.error);
 }
 
 export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {

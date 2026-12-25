@@ -1,14 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import type { z } from "zod";
+import { parseForm } from "@/shared/lib/validation";
 import { authService } from "@/container";
-import { authFormError } from "./auth.errors";
+import { appErrorMessage, isAppError } from "@/shared/errors/app.error";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { AuthField, AuthFieldErrors, AuthFormState } from "../auth";
+import type { AuthFormState, AuthMode } from "../auth";
 import { AUTH_MESSAGES } from "../auth.constants";
 import { AuthRoutes } from "../auth.routes";
 import {
+  authFieldErrors,
   AuthModeSchema,
   getAuthDestination,
   LoginSchema,
@@ -21,25 +22,6 @@ import {
 } from "./auth-session";
 import { authConfig } from "./auth.config";
 import { startGoogleFlow } from "./google-flow";
-
-function toFieldErrors(issues: readonly z.core.$ZodIssue[]): AuthFieldErrors {
-  const fieldErrors: AuthFieldErrors = {};
-  for (const issue of issues) {
-    const key = issue.path[0];
-    if (
-      (key === "name" ||
-        key === "email" ||
-        key === "password" ||
-        key === "confirmPassword") &&
-      !fieldErrors[key as AuthField]
-    ) {
-      fieldErrors[key as AuthField] = issue.message;
-    }
-  }
-  return fieldErrors;
-}
-
-
 
 function getFormText(form: FormData, name: string, maxLength: number) {
   const value = form.get(name);
@@ -54,18 +36,15 @@ export async function loginAction(
   if (!authService)
     return { ...values, message: AUTH_MESSAGES.submit.unavailable };
 
-  const result = LoginSchema.safeParse({
-    email: form.get("email"),
-    password: form.get("password"),
-  });
+  const result = parseForm(LoginSchema, form);
   if (!result.success) {
-    return { ...values, fieldErrors: toFieldErrors(result.error.issues) };
+    return { ...values, fieldErrors: authFieldErrors(result.error) };
   }
 
   try {
     await setAuthSession(await authService.login(result.data));
   } catch (error) {
-    return { ...values, ...authFormError(error, "login") };
+    return { ...values, message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed) };
   }
 
   redirect(getAuthDestination(form.get("next")) ?? AppRoutes.home);
@@ -82,21 +61,20 @@ export async function registerAction(
   if (!authService)
     return { ...values, message: AUTH_MESSAGES.submit.unavailable };
 
-  const result = RegisterSchema.safeParse({
-    name: form.get("name"),
-    email: form.get("email"),
-    password: form.get("password"),
-    confirmPassword: form.get("confirmPassword"),
-  });
+  const result = parseForm(RegisterSchema, form);
   if (!result.success) {
-    return { ...values, fieldErrors: toFieldErrors(result.error.issues) };
+    return { ...values, fieldErrors: authFieldErrors(result.error) };
   }
 
   const { name, email, password } = result.data;
   try {
     await authService.register({ name, email, password });
   } catch (error) {
-    return { ...values, ...authFormError(error, "register") };
+    const message = appErrorMessage(error, AUTH_MESSAGES.submit.registerFailed);
+    if (isAppError(error, 409)) return { ...values, fieldErrors: { email: message } };
+    if (isAppError(error, 400) && error.code === "WEAK_PASSWORD")
+      return { ...values, fieldErrors: { password: message } };
+    return { ...values, message };
   }
 
   redirect(
@@ -114,21 +92,23 @@ export async function startGoogleAction(requestedMode: string, form: FormData) {
   const failed = AuthRoutes.notice(mode, "google-failed", next);
   if (!authService || !authConfig.googleRedirectUri) redirect(failed);
 
-  let authorizationUrl: string;
+  const authorizationUrl = await prepareGoogleSignIn(authService, authConfig.googleRedirectUri, { mode, next }, failed);
+  redirect(authorizationUrl);
+}
+
+async function prepareGoogleSignIn(
+  service: NonNullable<typeof authService>,
+  redirectUri: string,
+  destination: { mode: AuthMode; next?: string },
+  failed: string,
+) {
   try {
-    const start = await authService.startGoogle(authConfig.googleRedirectUri);
-    await startGoogleFlow({
-      mode,
-      transaction: start.transaction,
-      state: start.state,
-      next,
-    });
-    authorizationUrl = start.authorizationUrl;
+    const { authorizationUrl, transaction, state } = await service.startGoogle(redirectUri);
+    await startGoogleFlow({ ...destination, transaction, state });
+    return authorizationUrl;
   } catch {
     redirect(failed);
   }
-
-  redirect(authorizationUrl);
 }
 
 export async function logoutAction() {

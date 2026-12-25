@@ -10,7 +10,7 @@ import type {
 export interface AuthRepository {
   register(input: RegisterInput): Promise<void>;
   login(input: LoginInput): Promise<AuthSession>;
-  findSessionUser(token: string): Promise<AuthUser | undefined>;
+  findSessionUser(token: string): Promise<AuthUser>;
   logout(token: string): Promise<void>;
   startGoogle(redirectUri: string): Promise<GoogleStart>;
   completeGoogle(

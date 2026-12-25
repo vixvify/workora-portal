@@ -11,7 +11,7 @@ export class BranchRepositoryImpl implements BranchRepository {
   }
 
   findById(id: string) {
-    return this.http.find(
+    return this.http.read(
       `api/branches/${encodeURIComponent(id)}`,
       BranchSchema,
     );

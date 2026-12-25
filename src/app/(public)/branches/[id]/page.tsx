@@ -2,6 +2,7 @@ import { ContentContainer } from "@/shared/components/layout/content-container";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { branchService, spaceService } from "@/container";
+import { BranchIdSchema } from "@/features/branches/branch.schema";
 import { BranchDetails } from "@/features/branches/components/branch-details";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { bangkokToday } from "@/shared/lib/format";
@@ -12,12 +13,14 @@ export const metadata: Metadata = { title: "รายละเอียดสา
 export default async function BranchDetailsPage({
   params,
 }: Readonly<{ params: Promise<{ id: string }> }>) {
-  const { id } = await params;
+  const id = BranchIdSchema.safeParse((await params).id).data;
+  if (!id) notFound();
+
   const branch = await branchService.getBranchById(id);
   if (!branch) notFound();
 
   const { spaces } = await spaceService.searchSpaces(
-    { branch: id },
+    { branch: branch.id },
     bangkokToday(),
   );
 

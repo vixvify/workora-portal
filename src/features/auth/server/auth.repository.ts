@@ -1,6 +1,5 @@
 import "server-only";
 import type { WorkoraHttp } from "@/shared/lib/workora-http";
-import { hasNoAuthSession } from "./auth.errors";
 import type { GoogleCallback, LoginInput, RegisterInput } from "../auth";
 import { AuthRoutes } from "../auth.routes";
 import {
@@ -21,28 +20,12 @@ export class AuthRepositoryImpl implements AuthRepository {
     return this.http.send(AuthRoutes.api.login, input, AuthSessionSchema);
   }
 
-  async findSessionUser(token: string) {
-    try {
-      return await this.http.read(
-        AuthRoutes.api.session,
-        AuthUserSchema,
-        undefined,
-        token,
-      );
-    } catch (error) {
-      if (hasNoAuthSession(error))
-        return undefined;
-      throw error;
-    }
+  findSessionUser(token: string) {
+    return this.http.read(AuthRoutes.api.session, AuthUserSchema, undefined, token);
   }
 
-  async logout(token: string) {
-    try {
-      await this.http.submit(AuthRoutes.api.logout, undefined, token);
-    } catch (error) {
-      if (hasNoAuthSession(error)) return;
-      throw error;
-    }
+  logout(token: string) {
+    return this.http.submit(AuthRoutes.api.logout, undefined, token);
   }
 
   startGoogle(redirectUri: string) {

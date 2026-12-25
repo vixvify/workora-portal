@@ -1,5 +1,5 @@
 import type { PaginatedResponse } from "@/shared/types/response";
-import type { Booking, CreateBooking } from "../booking.schema";
+import type { Booking, CreateBooking } from "../booking";
 
 export interface BookingRepository {
   findMany(

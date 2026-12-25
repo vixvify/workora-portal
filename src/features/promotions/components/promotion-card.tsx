@@ -1,7 +1,7 @@
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { Promotion } from "../promotion.schema";
+import type { Promotion } from "../promotion";
 
 export function PromotionCard({
   promotion,

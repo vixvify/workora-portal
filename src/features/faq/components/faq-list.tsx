@@ -1,6 +1,6 @@
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
-import type { Faq } from "../faq.schema";
+import type { Faq } from "../faq";
 
 type FaqListProps = {
   questions: readonly Faq[];

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Branch } from "@/features/branches/branch";
 import { BranchCard } from "@/features/branches/components/branch-card";
-import type { Promotion } from "@/features/promotions/promotion.schema";
+import type { Promotion } from "@/features/promotions/promotion";
 import { SpaceCard } from "@/features/spaces/components/space-card";
 import { SpaceSearchForm } from "@/features/spaces/components/space-search-form";
 import { spaceTypes, type Space, type SpaceType } from "@/features/spaces/space";

@@ -3,8 +3,7 @@ import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { BookingHistoryItem } from "../booking.factory";
-import type { Booking } from "../booking.schema";
+import type { Booking, BookingHistoryItem } from "../booking";
 import { CancelBookingForm } from "./cancel-booking-form";
 
 const statusBadgeStyles: Record<Booking["status"], string> = {

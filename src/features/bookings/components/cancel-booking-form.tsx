@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
-import type { BookingActionState } from "../booking.schema";
+import type { BookingActionState } from "../booking";
 import { cancelBookingAction } from "../server/booking.actions";
 
 type CancelBookingFormProps = Readonly<{

@@ -9,7 +9,7 @@ import { SpaceDetails } from "@/features/spaces/components/space-details";
 import { spaceTypes } from "@/features/spaces/space";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { bangkokToday } from "@/shared/lib/format";
-import { firstSearchParam } from "@/shared/lib/validation";
+import { SpaceAvailabilityQuerySchema, SpaceIdSchema } from "@/features/spaces/space.schema";
 import { AppRoutes } from "@/shared/routes/routes";
 
 export const metadata: Metadata = { title: "รายละเอียดพื้นที่" };
@@ -23,12 +23,15 @@ export default async function SpaceDetailsPage({
   params,
   searchParams,
 }: SpaceDetailsPageProps) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const [route, query] = await Promise.all([params, searchParams]);
+  const id = SpaceIdSchema.safeParse(route.id).data;
+  if (!id) notFound();
+
   const space = await spaceService.getSpaceById(id);
   if (!space) notFound();
 
   const today = bangkokToday();
-  const requestedDate = firstSearchParam(query.date);
+  const { date: requestedDate } = SpaceAvailabilityQuerySchema.parse(query);
   const [branch, { date, slots }, token] = await Promise.all([
     branchService.getBranchById(space.branchId),
     spaceService.getAvailability(space.id, requestedDate, today),

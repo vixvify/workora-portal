@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PublicImageSchema } from "@/shared/lib/public-image.schema";
-import { PublicIdSchema } from "@/shared/lib/validation";
+import { PublicIdSchema, StartHourSchema } from "@/shared/lib/validation";
 
 export const BranchIdSchema = PublicIdSchema;
 
@@ -14,7 +14,7 @@ export const BranchSchema = z
     description: z.string(),
     image: PublicImageSchema,
     imageAlt: z.string(),
-    openHour: z.number().int().min(0).max(23),
+    openHour: StartHourSchema,
     closeHour: z.number().int().min(1).max(24),
     coordinates: z.tuple([
       z.number().min(-85).max(85),

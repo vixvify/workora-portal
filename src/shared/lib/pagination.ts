@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { PaginationMeta } from "@/shared/types/response";
+import { integerText } from "./validation";
 
-export const PageNumberSchema = z.string().regex(/^\d+$/).transform(Number)
-  .pipe(z.number().int().min(1).max(100000));
+export const PageNumberSchema = integerText(z.number().int().min(1).max(100000));
 
 export function getPaginationDisplay(pagination: PaginationMeta) {
   return {

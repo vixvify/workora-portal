@@ -73,6 +73,10 @@ public/images/workora/           # Local catalog and landing-page media
   Use the shared `WorkoraHttp` transport. Services own use-case rules and
   depend on ports. Keep server modules server-only. Read environment values
   through `shared/config/runtime.ts`.
+- Repositories propagate transport errors. Service catch blocks call the
+  feature's error handler, which converts known Workora HTTP errors into
+  `AppError` with the HTTP status and API code. Routes and actions handle
+  redirects and field messages. Factories map response fields.
 - Put validation in named Zod schemas. Reuse the same ID schema in route
   lookups, search queries, and response shapes. Call `safeParse` when a
   malformed public ID should lead to a 404 or invalid form input should be

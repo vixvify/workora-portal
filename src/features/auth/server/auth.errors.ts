@@ -1,24 +1,15 @@
 import "server-only";
-import { WorkoraHttpError } from "@/shared/lib/workora-http";
-import type { AuthFormState } from "../auth";
+import { handleWorkoraError } from "@/shared/errors/workora.error";
 import { AUTH_MESSAGES } from "../auth.constants";
 
-export function hasNoAuthSession(error: unknown) {
-  return error instanceof WorkoraHttpError && error.status === 401;
-}
+const messages = {
+  RATE_LIMITED: AUTH_MESSAGES.submit.rateLimited,
+  EMAIL_ALREADY_EXISTS: AUTH_MESSAGES.submit.emailAlreadyExists,
+  WEAK_PASSWORD: AUTH_MESSAGES.password.accountIdentifier,
+  429: AUTH_MESSAGES.submit.rateLimited,
+  409: AUTH_MESSAGES.submit.emailAlreadyExists,
+};
 
-export function authFormError(
-  error: unknown,
-  mode: "login" | "register",
-): Pick<AuthFormState, "message" | "fieldErrors"> {
-  const fallback = mode === "login" ? AUTH_MESSAGES.submit.loginFailed : AUTH_MESSAGES.submit.registerFailed;
-  if (!(error instanceof WorkoraHttpError)) return { message: fallback };
-
-  if (error.statusCode === "RATE_LIMITED" || error.status === 429)
-    return { message: AUTH_MESSAGES.submit.rateLimited };
-
-  if (mode === "register" && (error.statusCode === "EMAIL_ALREADY_EXISTS" || error.status === 409)) {
-    return { fieldErrors: { email: AUTH_MESSAGES.submit.emailAlreadyExists } };
-  }
-  return { message: fallback };
+export function handleAuthError(error: unknown, fallback: string): never {
+  return handleWorkoraError(error, fallback, messages);
 }

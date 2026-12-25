@@ -1,5 +1,5 @@
 import "server-only";
-import { WorkoraHttpError } from "@/shared/lib/workora-http";
+import { WorkoraHttpError } from "@/shared/errors/workora.error";
 
 export function isContactUnavailable(error: unknown) {
   return error instanceof WorkoraHttpError

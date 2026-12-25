@@ -1,65 +1,72 @@
 import "server-only";
+import { isWorkoraHttpError } from "@/shared/errors/workora.error";
+import { AUTH_MESSAGES, AUTH_NOTICES } from "../auth.constants";
 import type { GoogleCallback, LoginInput, RegisterInput } from "../auth";
-import { AuthTokenSchema } from "../auth.schema";
+import { GoogleAuthorizationSchema, GoogleCallbackRequestSchema } from "../auth.schema";
+import { handleAuthError } from "./auth.errors";
 import type { AuthRepository } from "./auth.repository.port";
 
 export class AuthService {
-  constructor(private readonly authRepository: AuthRepository) {}
+  constructor(private readonly repository: AuthRepository) {}
 
-  register(input: RegisterInput) {
-    return this.authRepository.register(input);
+  async register(input: RegisterInput) {
+    try {
+      await this.repository.register(input);
+    } catch (error) {
+      return handleAuthError(error, AUTH_MESSAGES.submit.registerFailed);
+    }
   }
 
-  login(input: LoginInput) {
-    return this.authRepository.login(input);
+  async login(input: LoginInput) {
+    try {
+      return await this.repository.login(input);
+    } catch (error) {
+      return handleAuthError(error, AUTH_MESSAGES.submit.loginFailed);
+    }
   }
 
-  getSessionUser(token: string) {
-    return this.authRepository.findSessionUser(token);
+  async getSessionUser(token: string) {
+    try {
+      return await this.repository.findSessionUser(token);
+    } catch (error) {
+      if (isWorkoraHttpError(error, 401)) return undefined;
+      return handleAuthError(error, AUTH_MESSAGES.submit.loginFailed);
+    }
   }
 
-  logout(token: string) {
-    return this.authRepository.logout(token);
+  async logout(token: string) {
+    try {
+      await this.repository.logout(token);
+    } catch (error) {
+      if (!isWorkoraHttpError(error, 401))
+        return handleAuthError(error, AUTH_NOTICES["logout-failed"]);
+    }
   }
 
   async startGoogle(redirectUri: string) {
-    const start = await this.authRepository.startGoogle(redirectUri);
-    const url = new URL(start.authorizationUrl);
-    const state = AuthTokenSchema.parse(url.searchParams.get("state"));
-
-    if (
-      url.origin !== "https://accounts.google.com" ||
-      url.username ||
-      url.password ||
-      url.hash ||
-      url.pathname !== "/o/oauth2/v2/auth" ||
-      url.searchParams.get("response_type") !== "code" ||
-      url.searchParams.get("redirect_uri") !== redirectUri ||
-      url.searchParams.get("code_challenge_method") !== "S256" ||
-      !url.searchParams.get("code_challenge")
-    ) {
-      throw new Error(
-        "Workora API returned an invalid Google authorization URL",
-      );
+    try {
+      const start = await this.repository.startGoogle(redirectUri);
+      const authorization = GoogleAuthorizationSchema(redirectUri).parse(start.authorizationUrl);
+      return { ...authorization, transaction: start.transaction };
+    } catch (error) {
+      return handleAuthError(error, AUTH_NOTICES["google-failed"]);
     }
-
-    return {
-      authorizationUrl: url.href,
-      transaction: start.transaction,
-      state,
-    };
   }
 
-  completeGoogle(
+  async completeGoogle(
     input: GoogleCallback,
     flow: { transaction: string; state: string },
     redirectUri: string,
   ) {
-    if (input.state !== flow.state) throw new Error("Invalid OAuth state");
-    return this.authRepository.completeGoogle({
+    const request = GoogleCallbackRequestSchema(flow.state).parse({
       ...input,
       transaction: flow.transaction,
       redirectUri,
     });
+    try {
+      return await this.repository.completeGoogle(request);
+    } catch (error) {
+      return handleAuthError(error, AUTH_NOTICES["google-failed"]);
+    }
   }
 }

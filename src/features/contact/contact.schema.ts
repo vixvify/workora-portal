@@ -6,5 +6,3 @@ export const ContactInfoSchema = z.object({
   phone: z.e164().nullish(),
   address: z.string().trim().min(1),
 });
-
-export type ContactInfo = z.infer<typeof ContactInfoSchema>;

@@ -3,7 +3,7 @@ import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
 import { formatNumber } from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
-import type { MembershipPlan } from "../membership.schema";
+import type { MembershipPlan } from "../membership";
 
 type MembershipComparisonProps = {
   plans: readonly MembershipPlan[];
