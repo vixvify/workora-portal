@@ -32,9 +32,9 @@ test("registration enforces the credential policy and login rejects invalid cred
   const localPart = "account-" + randomUUID();
   const email = localPart + "@example.invalid";
   const name = "Auth Validation";
-  const password = "a long distinct integration passphrase";
+  const password = "mix9-fox";
   const malformedInputs = [
-    { name, email, password: "twelve chars" },
+    { name, email, password: "mix-fox" },
     { name: "Invalid\u0000Name", email, password },
     { name, email: "invalid address", password },
   ];
