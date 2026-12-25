@@ -68,6 +68,11 @@ export class WorkoraHttp {
     await this.write(path, body, token);
   }
 
+  async sendForm<T>(path: string, method: "POST" | "PUT", body: FormData, schema: ZodType<T>, token: string): Promise<T> {
+    const response = await this.request(path, { method, body, headers: { Authorization: `Bearer ${token}` } }, undefined, 25000);
+    return parseApiSuccess(await response.json(), schema, response.status).data;
+  }
+
   private write(path: string, body?: unknown, token?: string) {
     const headers = new Headers();
     if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -83,6 +88,7 @@ export class WorkoraHttp {
     path: string,
     options: RequestInit,
     query?: URLSearchParams,
+    timeout = 8000,
   ) {
     if (!this.baseUrl)
       throw new Error("WORKORA_API_URL is required to load Workora data");
@@ -93,7 +99,7 @@ export class WorkoraHttp {
       ...options,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(timeout),
     });
 
     if (!response.ok) {

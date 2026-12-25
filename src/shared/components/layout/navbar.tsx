@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { AdminRoutes } from "@/features/admin/admin.routes";
 import { AUTH_NOTICES } from "@/features/auth/auth.constants";
 import { logoutAction } from "@/features/auth/server/auth.actions";
 import { ContentContainer } from "@/shared/components/layout/content-container";
@@ -15,9 +16,10 @@ import { Brand } from "./brand";
 
 type NavbarProps = {
   userName?: string;
+  isAdmin?: boolean;
 };
 
-export function Navbar({ userName }: NavbarProps) {
+export function Navbar({ userName, isAdmin }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -93,6 +95,7 @@ export function Navbar({ userName }: NavbarProps) {
 
             {userName ? (
               <div className="flex items-center gap-2 border-l border-line pl-3">
+                {isAdmin && <Button href={AdminRoutes.home} variant="ghost" size="small">จัดการระบบ</Button>}
                 <Link
                   href={AppRoutes.bookings}
                   aria-current={
@@ -181,6 +184,7 @@ export function Navbar({ userName }: NavbarProps) {
                     <div className="px-3 text-xs font-semibold text-ink">
                       {userName}
                     </div>
+                    {isAdmin && <Button href={AdminRoutes.home} variant="outline" size="small">จัดการระบบ</Button>}
                     <Link
                       href={AppRoutes.bookings}
                       className="inline-flex items-center gap-2 rounded-lg bg-brand/8 px-3 py-2 text-sm font-semibold text-brand"

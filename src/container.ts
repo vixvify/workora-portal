@@ -1,4 +1,6 @@
 import "server-only";
+import { AdminRepositoryImpl } from "@/features/admin/server/admin.repository";
+import { AdminService } from "@/features/admin/server/admin.service";
 import { authConfig } from "@/features/auth/server/auth.config";
 import { AuthRepositoryImpl } from "@/features/auth/server/auth.repository";
 import { AuthService } from "@/features/auth/server/auth.service";
@@ -20,6 +22,8 @@ import { runtimeConfig } from "@/shared/config/runtime";
 import { WorkoraHttp } from "@/shared/lib/workora-http";
 
 const http = new WorkoraHttp(runtimeConfig.workoraApiUrl);
+
+export const adminService = new AdminService(new AdminRepositoryImpl(http));
 
 export const authService = authConfig.apiEnabled
   ? new AuthService(new AuthRepositoryImpl(http))
