@@ -1,7 +1,17 @@
 import type { z } from "zod";
-import type { BookingSchema, CreateBookingSchema } from "./booking.schema";
+import type { BookingSchema, BookingFilterSchema, BookingQuoteSchema, QuoteRequestSchema, CreateBookingSchema } from "./booking.schema";
 
 export type Booking = z.infer<typeof BookingSchema>;
+export type BookingFilter = z.infer<typeof BookingFilterSchema>;
+export const bookingFilters: Record<BookingFilter, string> = {
+  Upcoming: "กำลังใช้และรอเข้าใช้",
+  Completed: "เสร็จสิ้น",
+  Cancelled: "ยกเลิกแล้ว",
+  Expired: "หมดอายุ",
+};
+
+export type BookingQuote = z.infer<typeof BookingQuoteSchema>;
+export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
 export type CreateBooking = z.infer<typeof CreateBookingSchema>;
 export type BookingActionState = { message?: string; created?: boolean };
 
@@ -21,6 +31,8 @@ export type BookingHistoryItem = {
   start: string;
   end: string;
   amount: string;
+  discount: string | null;
   isPaid: boolean;
+  covered: boolean;
   canCancel: boolean;
 };

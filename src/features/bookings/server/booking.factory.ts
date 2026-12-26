@@ -27,6 +27,8 @@ export function createBookingHistory(
       start: formatBangkokDateTime(booking.startAt),
       end: formatBangkokDateTime(booking.endAt),
       amount: formatNumber(booking.totalAmount),
+      discount: booking.memberDiscount ? formatNumber(booking.memberDiscount) : null,
+      covered: booking.totalAmount === 0 && booking.memberDiscount > 0,
       isPaid: booking.paymentStatus === "Success",
       canCancel: canCancelBooking(booking, now),
     })),

@@ -1,17 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
 import { Select } from "@/shared/components/ui/input";
-import { formatHour, formatNumber } from "@/shared/lib/format";
+import {
+  formatCalendarDate,
+  formatHour,
+  formatNumber,
+} from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
 import { consecutiveBookingHours } from "../booking-hours";
-import type { BookingActionState } from "../booking";
+import type { BookingActionState, BookingQuote } from "../booking";
 import { BOOKING_MESSAGES } from "../booking.constants";
-import { createBookingAction } from "../server/booking.actions";
+import {
+  createBookingAction,
+  quoteBookingAction,
+} from "../server/booking.actions";
 
 type BookingFormProps = Readonly<{
   spaceId: string;
@@ -31,7 +38,8 @@ export function BookingForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const confirmedRef = useRef(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [quote, setQuote] = useState<BookingQuote>();
+  const [quoting, startQuote] = useTransition();
   const [touched, setTouched] = useState<{
     start?: boolean;
     duration?: boolean;
@@ -40,7 +48,7 @@ export function BookingForm({
   const [, action, pending] = useActionState(
     async (previous: BookingActionState, formData: FormData) => {
       const next = await createBookingAction(previous, formData);
-      setConfirmOpen(false);
+      setQuote(undefined);
       if (next.created) {
         toast.success(BOOKING_MESSAGES.createSuccess);
         router.push(AppRoutes.bookings);
@@ -81,11 +89,17 @@ export function BookingForm({
     event.preventDefault();
     setTouched({ start: true, duration: true });
     if (!start || !duration || pending) return;
-    setConfirmOpen(true);
+    if (quoting) return;
+    const form = new FormData(event.currentTarget);
+    startQuote(async () => {
+      const result = await quoteBookingAction(form);
+      if (result.quote) setQuote(result.quote);
+      else toast.error(result.message);
+    });
   };
 
   const handleConfirm = () => {
-    if (!formRef.current || pending) return;
+    if (!formRef.current || pending || !quote) return;
     confirmedRef.current = true;
     formRef.current.requestSubmit();
   };
@@ -100,11 +114,17 @@ export function BookingForm({
         className="mt-5 grid gap-4 border-t border-line pt-5"
       >
         <input type="hidden" name="spaceId" value={spaceId} />
+        <input
+          type="hidden"
+          name="expectedTotal"
+          value={quote?.totalAmount ?? ""}
+        />
         <input type="hidden" name="date" value={date} />
         <div className="grid items-start gap-3 min-[390px]:grid-cols-2">
           <Select
             label="เวลาเริ่ม"
             name="startHour"
+            disabled={quoting}
             required
             value={start}
             error={startError}
@@ -127,7 +147,7 @@ export function BookingForm({
             label="ระยะเวลา"
             name="durationHours"
             required
-            disabled={!start}
+            disabled={!start || quoting}
             value={duration}
             error={durationError}
             onBlur={() => setTouched((prev) => ({ ...prev, duration: true }))}
@@ -158,7 +178,9 @@ export function BookingForm({
               {duration ? `ช่วงเวลา ${timeRangeLabel}` : "อัตราค่าบริการ"}
             </span>
             <span className="text-xs text-muted">
-              {duration ? `${duration} ชั่วโมง · ชำระเงิน` : "ต่อชั่วโมง"}
+              {duration
+                ? `${duration} ชั่วโมง · ราคาก่อนหักสิทธิ์`
+                : "ต่อชั่วโมง"}
             </span>
           </div>
           <strong className="text-lg font-bold text-brand">
@@ -168,22 +190,31 @@ export function BookingForm({
 
         <Button
           type="submit"
-          disabled={pending || !start || !duration}
-          aria-busy={pending}
+          disabled={pending || quoting || !start || !duration}
+          aria-busy={pending || quoting}
           className="w-full"
         >
-          {pending ? "กำลังดำเนินการ…" : "จองและชำระเงิน"}
+          {pending
+            ? "กำลังดำเนินการ…"
+            : quoting
+              ? "กำลังตรวจสอบสิทธิ์…"
+              : "ตรวจสอบยอดและจอง"}
         </Button>
       </form>
 
       <ConfirmModal
-        open={confirmOpen}
+        open={Boolean(quote)}
         busy={pending}
         busyLabel="กำลังบันทึกการจอง…"
-        title="ยืนยันการจองและชำระเงิน"
+        title={
+          quote?.totalAmount === 0 ? "ยืนยันการจอง" : "ยืนยันการจองและชำระเงิน"
+        }
         description={
           <div className="space-y-3">
-            <p>กรุณาตรวจสอบรายละเอียดการจองก่อนดำเนินการชำระเงิน</p>
+            <p>
+              ระบบใช้สิทธิ์สมาชิกที่มีให้อัตโนมัติ การชำระเงินเป็นแบบจำลอง
+              ไม่มีการหักเงินจริง
+            </p>
             <dl className="grid gap-2 rounded-sm border border-line bg-wash p-3.5 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">พื้นที่</dt>
@@ -193,7 +224,9 @@ export function BookingForm({
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">วันที่</dt>
-                <dd className="font-semibold text-ink">{date}</dd>
+                <dd className="font-semibold text-ink">
+                  {formatCalendarDate(date)}
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">เวลา</dt>
@@ -201,17 +234,31 @@ export function BookingForm({
                   {timeRangeLabel} ({duration} ชั่วโมง)
                 </dd>
               </div>
+              <div className="flex justify-between gap-3">
+                <dt>ราคาปกติ</dt>
+                <dd>฿{formatNumber(quote?.subtotal ?? 0)}</dd>
+              </div>
+              {quote && quote.coveredHours > 0 && (
+                <div className="flex justify-between gap-3 font-medium text-success">
+                  <dt>สิทธิ์สมาชิก {quote.coveredHours} ชม.</dt>
+                  <dd>−฿{formatNumber(quote.memberDiscount)}</dd>
+                </div>
+              )}
               <div className="flex justify-between gap-3 border-t border-line pt-2">
                 <dt className="font-semibold text-ink">ยอดชำระ</dt>
-                <dd className="text-base font-bold text-brand">฿{total}</dd>
+                <dd className="text-base font-bold text-brand">
+                  ฿{formatNumber(quote?.totalAmount ?? 0)}
+                </dd>
               </div>
             </dl>
           </div>
         }
-        confirmLabel="ยืนยันและชำระเงิน"
+        confirmLabel={
+          quote?.totalAmount === 0 ? "ยืนยันการจอง" : "ยืนยันและชำระเงิน"
+        }
         cancelLabel="กลับไปแก้ไข"
         onConfirm={handleConfirm}
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={() => setQuote(undefined)}
       />
     </>
   );

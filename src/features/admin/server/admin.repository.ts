@@ -1,13 +1,30 @@
 import "server-only";
+import { PortalContentSchema, type PortalContent } from "../content.schema";
 
 import type { WorkoraHttp } from "@/shared/lib/workora-http";
-import type { BranchInput, SpaceInput } from "../admin";
+import type { MemberQuery, AdminBookingQuery, BranchInput, SpaceInput } from "../admin";
 import { AdminRoutes } from "../admin.routes";
-import { AdminBookingPageSchema, AdminBranchSchema, AdminSpaceSchema } from "../admin.schema";
+import { MemberPageSchema, AdminOverviewSchema, AdminBookingPageSchema, AdminBranchSchema, AdminSpaceSchema } from "../admin.schema";
 import type { AdminRepository } from "./admin.repository.port";
 
 export class AdminRepositoryImpl implements AdminRepository {
   constructor(private readonly http: WorkoraHttp) {}
+
+  findMembers(token: string, filters: MemberQuery) {
+    return this.http.read(AdminRoutes.api.memberships, MemberPageSchema, searchQuery(filters), token);
+  }
+
+  findOverview(token: string) {
+    return this.http.read(AdminRoutes.api.overview, AdminOverviewSchema, undefined, token);
+  }
+
+  findContent(token: string) {
+    return this.http.read(AdminRoutes.api.content, PortalContentSchema, undefined, token);
+  }
+
+  publish(token: string, data: PortalContent) {
+    return this.http.send(AdminRoutes.api.content, data, PortalContentSchema, token);
+  }
 
   findBranches(token: string) {
     return this.http.read(AdminRoutes.api.branches, AdminBranchSchema.array(), undefined, token);
@@ -26,9 +43,8 @@ export class AdminRepositoryImpl implements AdminRepository {
     return this.http.read(AdminRoutes.api.space(id), AdminSpaceSchema, undefined, token);
   }
 
-  findBookings(token: string, page: number, branch?: string, date?: string) {
-    const query = new URLSearchParams({ page: String(page), ...(branch ? { branch } : {}), ...(date ? { date } : {}) });
-    return this.http.read(AdminRoutes.api.bookings, AdminBookingPageSchema, query, token);
+  findBookings(token: string, filters: AdminBookingQuery) {
+    return this.http.read(AdminRoutes.api.bookings, AdminBookingPageSchema, searchQuery(filters), token);
   }
 
   saveBranch(token: string, id: string | undefined, input: BranchInput, image?: File) {
@@ -47,4 +63,12 @@ function recordForm(input: BranchInput | SpaceInput, image?: File) {
   data.set("data", JSON.stringify(input));
   if (image) data.set("image", image);
   return data;
+}
+
+function searchQuery(filters: MemberQuery | AdminBookingQuery) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined) query.set(key, String(value));
+  }
+  return query;
 }

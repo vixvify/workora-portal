@@ -9,7 +9,21 @@ import { AppRoutes } from "@/shared/routes/routes";
 import { parseForm } from "@/shared/lib/validation";
 import type { BookingActionState } from "../booking";
 import { BOOKING_MESSAGES } from "../booking.constants";
-import { CancelBookingSchema, CreateBookingSchema } from "../booking.schema";
+import { CancelBookingSchema, CreateBookingSchema, QuoteRequestSchema } from "../booking.schema";
+
+export async function quoteBookingAction(form: FormData) {
+  const token = await readAuthToken();
+  const parsed = parseForm(QuoteRequestSchema, form);
+  if (!parsed.success) return { message: "กรุณาตรวจสอบวันที่และเวลาจอง" };
+  const path = AppRoutes.space(parsed.data.spaceId, parsed.data.date);
+  if (!token) redirect(AppRoutes.loginFor(path));
+  try {
+    return { quote: await bookingService.getQuote(token, parsed.data) };
+  } catch (error) {
+    if (isAppError(error, 401)) redirect(AppRoutes.loginFor(path));
+    return { message: appErrorMessage(error, "ตรวจสอบราคาไม่สำเร็จ") };
+  }
+}
 
 export async function createBookingAction(
   _previous: BookingActionState,
@@ -30,6 +44,7 @@ export async function createBookingAction(
   }
 
   revalidatePath(AppRoutes.space(result.data.spaceId));
+  revalidatePath(AppRoutes.membership);
   revalidatePath(AppRoutes.bookings);
   return { created: true };
 }
@@ -46,6 +61,7 @@ export async function cancelBookingAction(
   try {
     const { spaceId } = await bookingService.cancelBooking(token, result.data.id);
     revalidatePath(AppRoutes.space(spaceId));
+    revalidatePath(AppRoutes.membership);
     revalidatePath(AppRoutes.bookings);
     return {};
   } catch (error) {

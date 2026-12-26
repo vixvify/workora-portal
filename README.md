@@ -30,9 +30,31 @@ The repositories expect plain JSON in camelCase. The feature
 | `GET /api/faq`                                      | FAQ array.                                                                                                                                      |
 | `GET /api/contact`                                  | Contact information with `name`, `email`, and `address`. Optional `phone` uses E.164 format.                                                    |
 
-The catalog reflects the Service database and configuration. Configure public
-membership plans, promotions, FAQ, and contact data on Workora Service. The
-branch IDs and space IDs are GUIDs.
+The catalog uses Workora Service. Branch and space IDs are GUIDs. Administrators
+publish plans, promotions, frequently asked questions and contact details at
+`/admin/content`. The Service uses its initial configuration until the first
+publication. A stale editor must reload before publishing.
+
+### Membership and operations
+
+Use `/membership` to enroll, choose a branch for single-branch plans, check
+remaining benefits and see past terms. Enrollment is a one-month mock purchase
+with no automatic renewal. The booking confirmation shows the Service quote
+and submits its total again for verification. Cancelling a future reservation
+restores its benefits. Promotions are informational.
+
+Administrators can review daily activity at `/admin`, look up active or expired
+terms at `/admin/memberships` and search reservations at `/admin/bookings`.
+Booking history and the administrator list filter before pagination.
+
+For membership integration tests, use only an isolated Service database.
+Load the catalog fixtures and set `WORKORA_TEST_API_URL`, `WORKORA_TEST_ADMIN_EMAIL`,
+`WORKORA_TEST_ADMIN_PASSWORD`, `WORKORA_TEST_ROOM_ID`, `WORKORA_TEST_DESK_ID` and
+`WORKORA_TEST_DATE`. Select a room and desk at the same branch with free slots
+between 10:00 and 16:00 within this membership month. The sample identifiers end
+in 0014 and 0011. Run `node --test tests/integration/membership-api.test.mjs`.
+The test temporarily publishes a plan, restores the original content and leaves
+test accounts and booking records in that isolated database.
 
 ### Accounts and Google OAuth
 
