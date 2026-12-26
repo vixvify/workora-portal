@@ -8,10 +8,10 @@ type PageProps = Readonly<{ searchParams: Promise<SearchParams> }>;
 
 export default async function AdminBookingsPage({ searchParams }: PageProps) {
   const { token } = await requireAdmin();
-  const { branch, date, page = 1 } = AdminBookingsQuerySchema.parse(await searchParams);
+  const query = AdminBookingsQuerySchema.parse(await searchParams);
   const [result, branches] = await Promise.all([
-    adminService.getBookings(token, page, branch, date),
+    adminService.getBookings(token, query),
     adminService.getBranches(token),
   ]);
-  return <AdminBookingList result={result} branches={branches} branch={branch} date={date} />;
+  return <AdminBookingList result={result} branches={branches} filters={query} />;
 }

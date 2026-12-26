@@ -1,4 +1,6 @@
 export const AdminRoutes = {
+  content: "/admin/content",
+  memberships: "/admin/memberships",
   home: "/admin",
   branches: "/admin/branches",
   branch: (id: string) => `/admin/branches/${encodeURIComponent(id)}`,
@@ -6,6 +8,9 @@ export const AdminRoutes = {
   space: (id: string) => `/admin/spaces/${encodeURIComponent(id)}`,
   bookings: "/admin/bookings",
   api: {
+    memberships: "api/admin/memberships",
+    overview: "api/admin/overview",
+    content: "api/admin/content",
     branches: "api/admin/branches",
     branch: (id: string) => `api/admin/branches/${encodeURIComponent(id)}`,
     spaces: "api/admin/spaces",

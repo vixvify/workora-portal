@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
+import Link from "next/link";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
 import { AppRoutes } from "@/shared/routes/routes";
@@ -35,13 +35,14 @@ export function BookingHistory({
           className="surface-panel border-l-2 border-l-brand p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-            <span className="font-mono text-xs font-medium tracking-wide text-muted">
+            <span className="break-all font-mono text-xs font-medium tracking-wide text-muted">
               {booking.bookingNumber}
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {booking.isPaid && (
                 <span className="inline-flex items-center gap-1 rounded-sm border border-success/20 bg-success/8 px-2.5 py-0.5 text-xs font-medium text-success">
-                  <Icon name="check" className="text-xs" /> ชำระเงินแล้ว
+                  <Icon name="check" className="text-xs" />
+                  {booking.covered ? (booking.statusKey === "Cancelled" ? "คืนสิทธิ์แล้ว" : "ใช้สิทธิ์สมาชิก") : "ชำระเงินแล้ว"}
                 </span>
               )}
               <span
@@ -71,12 +72,18 @@ export function BookingHistory({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end">
-              <p className="text-right">
+              <div className="text-right">
+                {booking.discount && (
+                  <span className="block text-xs text-success">{booking.statusKey === "Cancelled" ? "ส่วนลดเดิม" : "สิทธิ์สมาชิก"} −฿{booking.discount}</span>
+                )}
                 <span className="block text-xs text-muted">ยอดสุทธิ</span>
                 <strong className="text-xl font-bold text-brand">
                   ฿{booking.amount}
                 </strong>
-              </p>
+              </div>
+              {["Completed", "Cancelled", "Expired"].includes(booking.statusKey) && (
+                <Button href={AppRoutes.space(booking.spaceId)} size="small" variant="outline">จองอีกครั้ง</Button>
+              )}
               {booking.canCancel && (
                 <CancelBookingForm
                   id={booking.id}

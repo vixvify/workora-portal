@@ -12,15 +12,29 @@ import {
 
 export const BookingIdSchema = PublicIdSchema;
 
+export const BookingFilterSchema = z.enum(["Upcoming", "Completed", "Cancelled", "Expired"]);
+
 export const BookingHistoryQuerySchema = z.object({
+  filter: optionalSearchParam(BookingFilterSchema),
   page: optionalSearchParam(PageNumberSchema),
 });
 
-export const CreateBookingSchema = z.object({
+export const BookingQuoteSchema = z.object({
+  subtotal: z.number().nonnegative(),
+  memberDiscount: z.number().nonnegative(),
+  totalAmount: z.number().nonnegative(),
+  coveredHours: z.number().int().nonnegative(),
+});
+
+export const QuoteRequestSchema = z.object({
   spaceId: SpaceIdSchema,
   date: SpaceDateSchema,
   startHour: integerText(StartHourSchema),
   durationHours: integerText(DurationHoursSchema),
+});
+
+export const CreateBookingSchema = QuoteRequestSchema.extend({
+  expectedTotal: integerText(z.number().int().nonnegative()),
 });
 
 export const CancelBookingSchema = z.object({ id: BookingIdSchema });
@@ -34,6 +48,7 @@ export const BookingSchema = z.object({
   startAt: z.iso.datetime({ offset: true }),
   endAt: z.iso.datetime({ offset: true }),
   totalAmount: z.number().nonnegative(),
+  memberDiscount: z.number().nonnegative().default(0),
   status: z.enum([
     "PendingPayment",
     "Confirmed",

@@ -1,11 +1,32 @@
 import "server-only";
+import type { PortalContent } from "../content.schema";
 import { isWorkoraHttpError } from "@/shared/errors/workora.error";
-import type { BranchInput, SpaceInput } from "../admin";
+import type { MemberQuery, AdminBookingQuery, BranchInput, SpaceInput } from "../admin";
 import { handleAdminError } from "./admin.errors";
 import type { AdminRepository } from "./admin.repository.port";
 
 export class AdminService {
   constructor(private readonly repository: AdminRepository) {}
+
+  getMembers(token: string, filters: MemberQuery) {
+    return this.read(() => this.repository.findMembers(token, filters));
+  }
+
+  getOverview(token: string) {
+    return this.read(() => this.repository.findOverview(token));
+  }
+
+  getContent(token: string) {
+    return this.read(() => this.repository.findContent(token));
+  }
+
+  async publish(token: string, data: PortalContent) {
+    try {
+      return await this.repository.publish(token, data);
+    } catch (error) {
+      return handleAdminError(error, "เผยแพร่ข้อมูลไม่สำเร็จ");
+    }
+  }
 
   getBranches(token: string) {
     return this.read(() => this.repository.findBranches(token));
@@ -29,8 +50,8 @@ export class AdminService {
       return handleAdminError(error, "โหลดข้อมูลหลังบ้านไม่สำเร็จ");
     }
   }
-  getBookings(token: string, page: number, branch?: string, date?: string) {
-    return this.read(() => this.repository.findBookings(token, page, branch, date));
+  getBookings(token: string, query: AdminBookingQuery) {
+    return this.read(() => this.repository.findBookings(token, query));
   }
 
   async saveBranch(token: string, id: string | undefined, input: BranchInput, image?: File) {

@@ -28,3 +28,8 @@ export function bangkokToday() {
 export function formatHour(hour: number) {
   return `${String(hour).padStart(2, "0")}:00`;
 }
+
+export function formatCalendarDate(date: string) {
+  return new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" })
+    .format(new Date(`${date}T00:00:00Z`));
+}

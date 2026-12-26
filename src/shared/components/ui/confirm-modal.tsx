@@ -52,7 +52,7 @@ export function ConfirmModal({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="w-full max-w-md space-y-5 rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl outline-none"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md space-y-5 overflow-y-auto wrap-anywhere rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl outline-none"
       >
         <div className="space-y-2">
           <h2 id={titleId} className="text-lg font-bold tracking-tight text-ink">

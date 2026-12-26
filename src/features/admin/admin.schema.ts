@@ -1,3 +1,4 @@
+import { BookingFilterSchema } from "@/features/bookings/booking.schema";
 import { z } from "zod";
 import { PaginatedResponseSchema } from "@/shared/lib/api-response";
 import { PageNumberSchema } from "@/shared/lib/pagination";
@@ -32,10 +33,31 @@ export const AdminBookingPageSchema = PaginatedResponseSchema(z.object({
   totalAmount: z.number(), status: BookingStatusSchema,
 }));
 
-export const AdminBookingsQuerySchema = z.object({
+const CountSchema = z.number().int().nonnegative();
+export const AdminOverviewSchema = z.object({
+  branches: CountSchema, activeBranches: CountSchema, spaces: CountSchema, activeSpaces: CountSchema,
+  activeMembers: CountSchema, todayBookings: CountSchema, todayBookingValue: z.number().nonnegative(),
+  todayCancellations: CountSchema,
+});
+
+const AdminSearchSchema = z.object({
+  search: optionalSearchParam(z.string().trim().min(1).max(150)),
+  page: optionalSearchParam(PageNumberSchema),
+});
+
+export const MemberQuerySchema = AdminSearchSchema.extend({
+  expired: optionalSearchParam(z.enum(["true", "false"])),
+});
+
+export const MemberPageSchema = PaginatedResponseSchema(z.object({
+  id: PublicIdSchema, email: z.string(), planName: z.string(), branchName: z.string().nullable(),
+  startsOn: z.iso.date(), lastDay: z.iso.date(), amountPaid: CountSchema,
+}));
+
+export const AdminBookingsQuerySchema = AdminSearchSchema.extend({
+  filter: optionalSearchParam(BookingFilterSchema),
   branch: optionalSearchParam(PublicIdSchema),
   date: optionalSearchParam(ReservationDateSchema),
-  page: optionalSearchParam(PageNumberSchema),
 });
 
 const textField = (max: number) => z.string().trim().max(max).transform((value) => value || null);

@@ -1,6 +1,10 @@
 import type { z } from "zod";
-import type { AdminBookingPageSchema, AdminBranchSchema, AdminSpaceSchema, BranchFormSchema, SpaceFormSchema } from "./admin.schema";
+import type { MemberPageSchema, MemberQuerySchema, AdminOverviewSchema, AdminBookingsQuerySchema, AdminBookingPageSchema, AdminBranchSchema, AdminSpaceSchema, BranchFormSchema, SpaceFormSchema } from "./admin.schema";
 
+export type MemberQuery = z.infer<typeof MemberQuerySchema>;
+export type MemberPage = z.infer<typeof MemberPageSchema>;
+export type AdminOverview = z.infer<typeof AdminOverviewSchema>;
+export type AdminBookingQuery = z.infer<typeof AdminBookingsQuerySchema>;
 export type AdminBranch = z.infer<typeof AdminBranchSchema>;
 export type AdminSpace = z.infer<typeof AdminSpaceSchema>;
 export type AdminBookingPage = z.infer<typeof AdminBookingPageSchema>;

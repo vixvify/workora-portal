@@ -1,3 +1,5 @@
+import type { Branch } from "@/features/branches/branch";
+import { EnrollmentForm } from "./enrollment-form";
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { Icon } from "@/shared/components/ui/icon";
@@ -6,10 +8,13 @@ import { AppRoutes } from "@/shared/routes/routes";
 import type { MembershipPlan } from "../membership";
 
 type MembershipComparisonProps = {
+  branches: readonly Pick<Branch, "id" | "name">[];
+  signedIn: boolean;
+  active: boolean;
   plans: readonly MembershipPlan[];
 };
 
-export function MembershipComparison({ plans }: MembershipComparisonProps) {
+export function MembershipComparison({ plans, signedIn, active, branches }: MembershipComparisonProps) {
   if (plans.length === 0) {
     return (
       <EmptyState
@@ -26,11 +31,11 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
 
   return (
     <>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
         {plans.map((plan) => (
           <article
             key={plan.id}
-            className="surface-panel flex flex-col border-t-4 border-t-brand p-6"
+            className="surface-panel flex min-w-0 flex-col wrap-anywhere border-t-4 border-t-brand p-6"
           >
             <h2 className="text-2xl font-medium text-brand">{plan.name}</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
@@ -60,19 +65,23 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
                 {plan.allBranches ? "ใช้ได้ทุกสาขา" : "ใช้ได้ที่สาขาที่เลือก"}
               </li>
             </ul>
-            <Button
-              href={AppRoutes.contact}
-              variant="outline"
-              size="small"
-              className="mt-auto self-start"
-            >
-              สอบถามแพ็กเกจ {plan.name}
-            </Button>
+            {!active && (signedIn ? (
+              <EnrollmentForm plan={plan} branches={branches} />
+            ) : (
+              <Button href={AppRoutes.loginFor(AppRoutes.membership)} variant="outline" className="mt-auto">
+                เข้าสู่ระบบเพื่อสมัคร
+              </Button>
+            ))}
           </article>
         ))}
       </div>
-      <section
-        className="surface-panel mt-8 overflow-hidden"
+      <p className="mt-5 text-sm leading-relaxed text-muted">
+        สิทธิ์เริ่มวันที่สมัคร มีอายุ 1 เดือนตามเวลาไทย ไม่ต่ออายุอัตโนมัติ
+        จองโต๊ะหลายช่วงในวันเดียวกันนับเป็น 1 วัน ใช้สิทธิ์ได้ครั้งละ 1 โต๊ะ
+        ห้องประชุมคิดเฉพาะชั่วโมงที่เกินสิทธิ์ ห้องส่วนตัวคิดราคาปกติ
+      </p>
+      {plans.length > 1 && <section
+        className="surface-panel mt-8 hidden overflow-hidden sm:block"
         aria-labelledby="membership-table-heading"
       >
         <h2
@@ -140,7 +149,7 @@ export function MembershipComparison({ plans }: MembershipComparisonProps) {
             </tbody>
           </table>
         </div>
-      </section>
+      </section>}
     </>
   );
 }
