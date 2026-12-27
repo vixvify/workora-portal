@@ -1,3 +1,4 @@
+import { Icon } from "@/shared/components/ui/icon";
 import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import { formatBangkokDateTime, formatCalendarDate, formatNumber } from "@/shared/lib/format";
@@ -13,10 +14,10 @@ type OverviewProps = {
 export function AdminOverview({ today, overview, bookings }: OverviewProps) {
   const daily = AdminRoutes.bookings + "?" + new URLSearchParams({ date: today });
   const metrics = [
-    { label: "สาขาที่เปิด", count: overview.activeBranches, total: overview.branches, href: AdminRoutes.branches },
-    { label: "พื้นที่เปิดให้จอง", count: overview.activeSpaces, total: overview.spaces, href: AdminRoutes.spaces },
-    { label: "สมาชิกที่มีสิทธิ์", count: overview.activeMembers, href: AdminRoutes.memberships },
-  ];
+    { icon: "location", label: "สาขาที่เปิด", count: overview.activeBranches, total: overview.branches, href: AdminRoutes.branches },
+    { icon: "desk", label: "พื้นที่เปิดให้จอง", count: overview.activeSpaces, total: overview.spaces, href: AdminRoutes.spaces },
+    { icon: "people", label: "สมาชิกที่มีสิทธิ์", count: overview.activeMembers, total: undefined, href: AdminRoutes.memberships },
+  ] as const;
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
@@ -24,7 +25,7 @@ export function AdminOverview({ today, overview, bookings }: OverviewProps) {
         <h1 className="text-3xl font-medium text-brand">ภาพรวม</h1>
         <p className="text-sm text-muted">{formatCalendarDate(today)} · เวลาไทย</p>
       </header>
-      <section className="rounded-sm bg-brand p-5 text-surface sm:p-6" aria-label="สรุปวันนี้">
+      <section className="rounded-3xl bg-linear-to-br from-brand-deep to-brand p-5 text-surface sm:p-8" aria-label="สรุปวันนี้">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-medium">การเข้าใช้งานวันนี้</h2>
           <Link href={daily} className="text-sm text-accent underline underline-offset-4">ดูรายการทั้งหมด</Link>
@@ -47,8 +48,12 @@ export function AdminOverview({ today, overview, bookings }: OverviewProps) {
         </dl>
       </section>
       <div className="grid gap-3 sm:grid-cols-3">
-        {metrics.map(({ label, count, total, href }) => (
-          <Link key={label} href={href} className="surface-panel p-4 transition-colors hover:border-brand">
+        {metrics.map(({ icon, label, count, total, href }) => (
+          <Link key={label} href={href} className="surface-panel p-5 transition-colors hover:border-brand">
+            <span className="mb-3 flex items-center justify-between gap-3">
+              <span className="feature-icon"><Icon name={icon} /></span>
+              <Icon name="arrow" className="-rotate-45 text-lg text-muted" />
+            </span>
             <span className="text-sm text-muted">{label}</span>
             <span className="mt-1 block text-2xl font-semibold text-brand">
               {formatNumber(count)}

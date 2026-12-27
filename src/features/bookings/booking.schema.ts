@@ -12,7 +12,12 @@ import {
 
 export const BookingIdSchema = PublicIdSchema;
 
-export const BookingFilterSchema = z.enum(["Upcoming", "Completed", "Cancelled", "Expired"]);
+export const BookingFilterSchema = z.enum([
+  "Upcoming",
+  "Completed",
+  "Cancelled",
+  "Expired",
+]);
 
 export const BookingHistoryQuerySchema = z.object({
   filter: optionalSearchParam(BookingFilterSchema),
@@ -29,8 +34,14 @@ export const BookingQuoteSchema = z.object({
 export const QuoteRequestSchema = z.object({
   spaceId: SpaceIdSchema,
   date: SpaceDateSchema,
-  startHour: integerText(StartHourSchema),
-  durationHours: integerText(DurationHoursSchema),
+  startHour: z
+    .string()
+    .min(1, "กรุณาเลือกเวลาเริ่ม")
+    .pipe(integerText(StartHourSchema)),
+  durationHours: z
+    .string()
+    .min(1, "กรุณาเลือกจำนวนชั่วโมง")
+    .pipe(integerText(DurationHoursSchema)),
 });
 
 export const CreateBookingSchema = QuoteRequestSchema.extend({

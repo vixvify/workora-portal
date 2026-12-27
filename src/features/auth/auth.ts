@@ -26,6 +26,4 @@ export type AuthFormState = {
   redirectTo?: string;
   message?: string;
   fieldErrors?: AuthFieldErrors;
-  email?: string;
-  name?: string;
 };

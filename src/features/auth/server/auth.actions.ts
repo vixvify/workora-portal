@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { parseForm } from "@/shared/lib/validation";
 import { authService } from "@/container";
 import { appErrorMessage, isAppError } from "@/shared/errors/app.error";
 import { AppRoutes } from "@/shared/routes/routes";
@@ -23,47 +22,31 @@ import {
 import { authConfig } from "./auth.config";
 import { startGoogleFlow } from "./google-flow";
 
-function getFormText(form: FormData, name: string, maxLength: number) {
-  const value = form.get(name);
-  return typeof value === "string" ? value.slice(0, maxLength) : "";
-}
-
-export async function loginAction(
-  _previous: AuthFormState,
-  form: FormData,
-): Promise<AuthFormState> {
-  const values = { email: getFormText(form, "email", 254) };
+export async function loginAction(input: unknown, next?: string): Promise<AuthFormState> {
   if (!authService)
-    return { ...values, message: AUTH_MESSAGES.submit.unavailable };
+    return { message: AUTH_MESSAGES.submit.unavailable };
 
-  const result = parseForm(LoginSchema, form);
+  const result = LoginSchema.safeParse(input);
   if (!result.success) {
-    return { ...values, fieldErrors: authFieldErrors(result.error) };
+    return { fieldErrors: authFieldErrors(result.error) };
   }
 
   try {
     await setAuthSession(await authService.login(result.data));
   } catch (error) {
-    return { ...values, message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed) };
+    return { message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed) };
   }
 
-  return { redirectTo: getAuthDestination(form.get("next")) ?? AppRoutes.home };
+  return { redirectTo: getAuthDestination(next) ?? AppRoutes.home };
 }
 
-export async function registerAction(
-  _previous: AuthFormState,
-  form: FormData,
-): Promise<AuthFormState> {
-  const values = {
-    email: getFormText(form, "email", 254),
-    name: getFormText(form, "name", 100),
-  };
+export async function registerAction(input: unknown, next?: string): Promise<AuthFormState> {
   if (!authService)
-    return { ...values, message: AUTH_MESSAGES.submit.unavailable };
+    return { message: AUTH_MESSAGES.submit.unavailable };
 
-  const result = parseForm(RegisterSchema, form);
+  const result = RegisterSchema.safeParse(input);
   if (!result.success) {
-    return { ...values, fieldErrors: authFieldErrors(result.error) };
+    return { fieldErrors: authFieldErrors(result.error) };
   }
 
   const { name, email, password } = result.data;
@@ -71,19 +54,19 @@ export async function registerAction(
     await authService.register({ name, email, password });
   } catch (error) {
     const message = appErrorMessage(error, AUTH_MESSAGES.submit.registerFailed);
-    if (isAppError(error, 409)) return { ...values, fieldErrors: { email: message } };
+    if (isAppError(error, 409)) return { fieldErrors: { email: message } };
     if (isAppError(error, 400) && error.code === "WEAK_PASSWORD")
-      return { ...values, fieldErrors: { password: message } };
-    return { ...values, message };
+      return { fieldErrors: { password: message } };
+    return { message };
   }
 
-  const destination = getAuthDestination(form.get("next"));
+  const destination = getAuthDestination(next);
   return { redirectTo: destination ? AppRoutes.loginFor(destination) : AppRoutes.login };
 }
 
-export async function startGoogleAction(requestedMode: string, form: FormData) {
+export async function startGoogleAction(requestedMode: string, destination?: string) {
   const mode = AuthModeSchema.safeParse(requestedMode).data ?? "login";
-  const next = getAuthDestination(form.get("next"));
+  const next = getAuthDestination(destination);
   const failed = AuthRoutes.googleSignInFailure(mode, next);
   if (!authService || !authConfig.googleRedirectUri) redirect(failed);
 

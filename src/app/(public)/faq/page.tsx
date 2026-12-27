@@ -20,9 +20,9 @@ export default async function FaqPage() {
         description="ข้อมูลการใช้พื้นที่ ห้องประชุม และแพ็กเกจสมาชิก"
       />
       <ContentContainer className="py-8 sm:py-10">
-        <div className="max-w-3xl">
+        <div className="grid">
           <FaqList questions={questions} />
-          <Button href={AppRoutes.contact} className="mt-6">
+          <Button href={AppRoutes.contact} className="mt-6 justify-self-start">
             ติดต่อสอบถามเพิ่มเติม
           </Button>
         </div>

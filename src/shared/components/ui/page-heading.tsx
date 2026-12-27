@@ -12,9 +12,9 @@ export function PageHeading({
   parent?: { href: string; label: string };
 }>) {
   return (
-    <header>
+    <header className="border-y border-line/70 bg-wash">
       <ContentContainer>
-        <div className="border-b border-line pt-7 pb-6 sm:pt-11 sm:pb-9">
+        <div className="py-6 sm:py-9">
           <nav
             aria-label="เส้นทางหน้า"
             className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-muted sm:text-sm"
@@ -25,7 +25,7 @@ export function PageHeading({
             >
               หน้าแรก
             </Link>
-            <span aria-hidden="true" className="text-line">
+            <span aria-hidden="true" className="text-muted/50">
               /
             </span>
             {parent && (
@@ -36,7 +36,7 @@ export function PageHeading({
                 >
                   {parent.label}
                 </Link>
-                <span aria-hidden="true" className="text-line">
+                <span aria-hidden="true" className="text-muted/50">
                   /
                 </span>
               </>
@@ -45,7 +45,7 @@ export function PageHeading({
               {title}
             </span>
           </nav>
-          <h1 className="text-[clamp(2.35rem,5vw,4.15rem)] leading-[1.14] font-medium tracking-tight text-brand">
+          <h1 className="text-[clamp(2rem,3.65vw,3rem)] leading-[1.23] font-semibold tracking-tight text-ink">
             {title}
           </h1>
           {description && (

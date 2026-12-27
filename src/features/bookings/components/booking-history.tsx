@@ -32,7 +32,7 @@ export function BookingHistory({
       {bookings.map((booking) => (
         <li
           key={booking.id}
-          className="surface-panel border-l-2 border-l-brand p-5 sm:p-6"
+          className="surface-panel p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
             <span className="break-all font-mono text-xs font-medium tracking-wide text-muted">
@@ -40,13 +40,13 @@ export function BookingHistory({
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {booking.isPaid && (
-                <span className="inline-flex items-center gap-1 rounded-sm border border-success/20 bg-success/8 px-2.5 py-0.5 text-xs font-medium text-success">
+                <span className="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/8 px-2.5 py-0.5 text-xs font-medium text-success">
                   <Icon name="check" className="text-xs" />
                   {booking.covered ? (booking.statusKey === "Cancelled" ? "คืนสิทธิ์แล้ว" : "ใช้สิทธิ์สมาชิก") : "ชำระเงินแล้ว"}
                 </span>
               )}
               <span
-                className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeStyles[booking.statusKey]}`}
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeStyles[booking.statusKey]}`}
               >
                 {booking.status}
               </span>
@@ -57,7 +57,7 @@ export function BookingHistory({
             <div className="grid gap-1.5">
               <Link
                 href={AppRoutes.space(booking.spaceId)}
-                className="w-fit text-xl font-medium text-brand transition-colors hover:text-brand hover:underline"
+                className="w-fit text-[1.4rem] font-semibold text-ink transition-colors hover:text-brand hover:underline"
               >
                 {booking.spaceName}
               </Link>

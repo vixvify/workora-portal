@@ -41,24 +41,24 @@ export function Navbar({ userName, isAdmin }: NavbarProps) {
   };
 
   const renderPrimaryLinks = (mobile = false) =>
-    primaryLinks.map(({ href, label }) => {
+    [{ href: AppRoutes.home, label: "หน้าแรก" }, ...primaryLinks, { href: AppRoutes.contact, label: "ติดต่อเรา" }].map(({ href, label }) => {
       const active = pathname === href || pathname.startsWith(`${href}/`);
       return (
         <Link
           key={href}
           href={href}
-          aria-current={pathname === href ? "page" : undefined}
+          aria-current={active ? "page" : undefined}
           className={
             mobile
-              ? `px-3 py-2 text-sm transition-colors ${
+              ? `rounded-xl px-3 py-2.5 text-base transition-colors ${
                   active
                     ? "bg-brand/8 font-semibold text-brand"
                     : "font-medium text-ink hover:bg-canvas"
                 }`
-              : `border-b-2 px-0 py-2 text-sm whitespace-nowrap transition-colors ${
+              : `relative py-2 text-[0.97rem] whitespace-nowrap transition-colors ${
                   active
-                    ? "border-brand font-semibold text-brand"
-                    : "border-transparent font-medium text-muted hover:border-line hover:text-brand"
+                    ? "font-semibold text-brand after:absolute after:right-1/4 after:bottom-0 after:left-1/4 after:h-[3px] after:rounded-full after:bg-brand"
+                    : "font-medium text-ink/80 hover:text-brand"
                 }`
           }
         >
@@ -69,102 +69,55 @@ export function Navbar({ userName, isAdmin }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas text-brand">
-        <ContentContainer className="flex h-16 items-center justify-between gap-4">
-          <div className="flex items-center gap-8 xl:gap-12">
-            <Brand />
-            <nav
-              aria-label="เมนูหลัก"
-              className="hidden items-center gap-5 lg:flex xl:gap-7"
-            >
-              {renderPrimaryLinks(false)}
-            </nav>
-          </div>
-
-          <div className="hidden items-center gap-3 lg:flex">
-            <Link
-              href={AppRoutes.contact}
-              className={`px-2 py-2 text-sm whitespace-nowrap transition-colors ${
-                pathname === AppRoutes.contact
-                  ? "font-semibold text-brand underline underline-offset-4"
-                  : "font-medium text-muted hover:text-ink"
-              }`}
-            >
-              ติดต่อเรา
-            </Link>
-
+      <header className="sticky top-0 z-30 bg-canvas/95 text-ink backdrop-blur-xl">
+        <ContentContainer className="flex h-17 items-center justify-between gap-4 lg:h-21">
+          <Brand />
+          <nav aria-label="เมนูหลัก" className="hidden items-center gap-5 lg:flex xl:gap-8">
+            {renderPrimaryLinks()}
+          </nav>
+          <div className="hidden items-center gap-2 lg:flex">
             {userName ? (
-              <div className="flex items-center gap-2 border-l border-line pl-3">
-                {isAdmin && <Button href={AdminRoutes.home} variant="ghost" size="small">จัดการระบบ</Button>}
-                <Link
-                  href={AppRoutes.bookings}
-                  aria-current={
-                    pathname === AppRoutes.bookings ? "page" : undefined
-                  }
-                  className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
-                    pathname === AppRoutes.bookings
-                      ? "bg-accent text-brand"
-                      : "text-brand hover:bg-wash"
-                  }`}
-                >
-                  <Icon name="booking" className="text-base" />
-                  การจองของฉัน
-                </Link>
-                <span
-                  className="h-9 max-w-32 truncate border-l border-line pl-3 text-sm leading-9 font-medium text-ink"
-                  title={userName}
-                >
-                  {userName}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="small"
-                  onClick={() => setLogoutOpen(true)}
-                  className="gap-1.5 text-muted hover:text-danger"
-                >
-                  <Icon name="logout" className="text-base" />
-                  ออกจากระบบ
+              <>
+                <Button href={AppRoutes.bookings} size="small" className="gap-2">
+                  <Icon name="booking" className="text-lg" /> การจองของฉัน
                 </Button>
-              </div>
+                <details key={pathname} className="group relative">
+                  <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-3 py-2 font-medium hover:bg-wash [&::-webkit-details-marker]:hidden">
+                    <span className="max-w-24 truncate" title={userName}>{userName}</span>
+                    <Icon name="chevron" className="rotate-90 text-sm group-open:-rotate-90" />
+                  </summary>
+                  <div className="surface-panel absolute top-13 right-0 grid w-48 gap-1 p-2 shadow-lg">
+                    {isAdmin && <Button href={AdminRoutes.home} variant="ghost">จัดการระบบ</Button>}
+                    <Button variant="ghost" onClick={() => setLogoutOpen(true)} className="gap-2 text-danger">
+                      <Icon name="logout" /> ออกจากระบบ
+                    </Button>
+                  </div>
+                </details>
+              </>
             ) : (
-              <div className="flex items-center gap-2.5 border-l border-line pl-3">
-                <Button
-                  href={AppRoutes.login}
-                  variant="outline"
-                  size="small"
-                  className="gap-2"
-                >
-                  เข้าสู่ระบบ
-                  <Icon name="arrow" />
-                </Button>
-              </div>
+              <>
+                <Button href={AppRoutes.login} variant="ghost" className="text-ink">เข้าสู่ระบบ</Button>
+                <Button href={AppRoutes.register} className="gap-2">สมัครสมาชิก <Icon name="arrow" className="-rotate-45 text-lg" /></Button>
+              </>
             )}
           </div>
-
-          <details key={pathname} className="relative lg:hidden">
-            <summary
-              aria-label="เปิดเมนู"
-              className="grid size-11 cursor-pointer list-none place-items-center rounded-sm border border-line text-xl text-brand hover:border-brand [&::-webkit-details-marker]:hidden"
-            >
-              <Icon name="menu" />
-            </summary>
-            <nav
-              aria-label="เมนูบนมือถือ"
-              className="surface-panel absolute top-13 right-0 grid w-64 max-w-[calc(100vw-2.5rem)] gap-1 border-t-2 border-t-brand p-3 shadow-md"
-            >
-              <Link
-                href={AppRoutes.home}
-                className={`rounded-lg px-3 py-2 text-sm ${
-                  pathname === AppRoutes.home
-                    ? "bg-brand/8 font-semibold text-brand"
-                    : "font-medium text-ink hover:bg-canvas"
-                }`}
+          <div className="flex items-center gap-2 lg:hidden">
+            <Button href={userName ? AppRoutes.bookings : AppRoutes.login} size="small">
+              {userName ? "การจองของฉัน" : "เข้าสู่ระบบ"}
+            </Button>
+            <details key={pathname} className="relative">
+              <summary
+                aria-label="เปิดเมนู"
+                className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line text-xl text-brand [&::-webkit-details-marker]:hidden"
               >
-                หน้าแรก
-              </Link>
+                <Icon name="menu" />
+              </summary>
+              <nav
+                aria-label="เมนูบนมือถือ"
+                className="surface-panel absolute top-13 right-0 grid max-h-[calc(100dvh-5rem)] w-72 max-w-[calc(100vw-2rem)] gap-1 overflow-auto p-3 shadow-xl"
+              >
               {renderPrimaryLinks(true)}
-              {supportLinks.map(({ href, label }) => (
+              {supportLinks.filter(({ href }) => href !== AppRoutes.contact).map(({ href, label }) => (
                 <Link
                   key={href}
                   href={href}
@@ -181,7 +134,7 @@ export function Navbar({ userName, isAdmin }: NavbarProps) {
               <div className="mt-2 grid gap-2 border-t border-line pt-3">
                 {userName ? (
                   <>
-                    <div className="px-3 text-xs font-semibold text-ink">
+                    <div className="truncate px-3 text-sm font-semibold text-ink">
                       {userName}
                     </div>
                     {isAdmin && <Button href={AdminRoutes.home} variant="outline" size="small">จัดการระบบ</Button>}
@@ -204,13 +157,14 @@ export function Navbar({ userName, isAdmin }: NavbarProps) {
                     </Button>
                   </>
                 ) : (
-                  <Button href={AppRoutes.login} variant="primary" size="small">
-                    เข้าสู่ระบบ
+                  <Button href={AppRoutes.register} variant="primary" size="small">
+                    สมัครสมาชิก
                   </Button>
                 )}
               </div>
             </nav>
-          </details>
+            </details>
+          </div>
         </ContentContainer>
       </header>
 

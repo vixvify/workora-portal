@@ -22,7 +22,7 @@ export default async function PromotionsPage() {
       />
       <ContentContainer className="py-8 sm:py-10">
         {promotions.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5">
             {promotions.map((promotion) => (
               <PromotionCard key={promotion.id} promotion={promotion} />
             ))}

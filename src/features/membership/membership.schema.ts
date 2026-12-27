@@ -12,10 +12,16 @@ export const MembershipPlanSchema = z.object({
   allBranches: z.boolean(),
 });
 
-export const EnrollmentSchema = z.object({
-  plan: MembershipPlanSchema,
-  branchId: BranchIdSchema.nullable(),
-}).refine(({ plan, branchId }) => plan.allBranches === (branchId === null));
+export const EnrollmentSchema = z
+  .object({
+    plan: MembershipPlanSchema,
+    branchId: z
+      .string()
+      .min(1, "กรุณาเลือกสาขา")
+      .pipe(BranchIdSchema)
+      .nullable(),
+  })
+  .refine(({ plan, branchId }) => plan.allBranches === (branchId === null));
 
 export const MembershipSchema = z.object({
   id: PublicIdSchema,

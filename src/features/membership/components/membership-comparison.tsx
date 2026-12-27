@@ -35,47 +35,52 @@ export function MembershipComparison({ plans, signedIn, active, branches }: Memb
         {plans.map((plan) => (
           <article
             key={plan.id}
-            className="surface-panel flex min-w-0 flex-col wrap-anywhere border-t-4 border-t-brand p-6"
+            className="surface-panel flex min-w-0 flex-col wrap-anywhere p-6 sm:p-7"
           >
-            <h2 className="text-2xl font-medium text-brand">{plan.name}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-2xl font-semibold text-ink">{plan.name}</h2>
+              <span className={`feature-icon ${plan.deskDays === null ? "bg-accent" : ""}`}>
+                <Icon name={plan.deskDays === null ? "layers" : plan.allBranches ? "grid" : "location"} />
+              </span>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
               {plan.description}
             </p>
             <p className="mt-5 text-sm text-muted">
-              <strong className="text-4xl font-medium text-brand">
+              <strong className="text-4xl font-semibold text-brand">
                 ฿{formatNumber(plan.monthlyPrice)}
               </strong>{" "}
               / เดือน
             </p>
             <ul className="my-5 grid gap-2.5 border-t border-line pt-5 text-sm text-muted">
               <li className="flex items-center gap-2">
-                <Icon name="check" className="shrink-0 text-brand" />
+                <Icon name="check" className="shrink-0 rounded-full bg-accent/60 p-1 text-[1.45rem] text-brand" />
                 {plan.deskDays === null
                   ? "ใช้โต๊ะทำงานได้ไม่จำกัดวัน"
                   : `ใช้โต๊ะทำงาน ${plan.deskDays} วัน/เดือน`}
               </li>
               {plan.meetingHours > 0 && (
                 <li className="flex items-center gap-2">
-                  <Icon name="check" className="shrink-0 text-brand" />
+                  <Icon name="check" className="shrink-0 rounded-full bg-accent/60 p-1 text-[1.45rem] text-brand" />
                   ห้องประชุม {plan.meetingHours} ชม./เดือน
                 </li>
               )}
               <li className="flex items-center gap-2">
-                <Icon name="check" className="shrink-0 text-brand" />
+                <Icon name="check" className="shrink-0 rounded-full bg-accent/60 p-1 text-[1.45rem] text-brand" />
                 {plan.allBranches ? "ใช้ได้ทุกสาขา" : "ใช้ได้ที่สาขาที่เลือก"}
               </li>
             </ul>
             {!active && (signedIn ? (
               <EnrollmentForm plan={plan} branches={branches} />
             ) : (
-              <Button href={AppRoutes.loginFor(AppRoutes.membership)} variant="outline" className="mt-auto">
+              <Button href={AppRoutes.loginFor(AppRoutes.membership)} className="mt-auto">
                 เข้าสู่ระบบเพื่อสมัคร
               </Button>
             ))}
           </article>
         ))}
       </div>
-      <p className="mt-5 text-sm leading-relaxed text-muted">
+      <p className="mt-5 rounded-2xl bg-wash p-5 text-sm leading-relaxed text-muted">
         สิทธิ์เริ่มวันที่สมัคร มีอายุ 1 เดือนตามเวลาไทย ไม่ต่ออายุอัตโนมัติ
         จองโต๊ะหลายช่วงในวันเดียวกันนับเป็น 1 วัน ใช้สิทธิ์ได้ครั้งละ 1 โต๊ะ
         ห้องประชุมคิดเฉพาะชั่วโมงที่เกินสิทธิ์ ห้องส่วนตัวคิดราคาปกติ

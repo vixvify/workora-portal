@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
-import type { BookingActionState } from "../booking";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { CancelBookingSchema } from "../booking.schema";
 import { BOOKING_MESSAGES } from "../booking.constants";
 import { cancelBookingAction } from "../server/booking.actions";
 
@@ -19,45 +21,29 @@ export function CancelBookingForm({
   bookingNumber,
   spaceName,
 }: CancelBookingFormProps) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const confirmedRef = useRef(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const [, action, pending] = useActionState(
-    async (previous: BookingActionState, formData: FormData) => {
-      const next = await cancelBookingAction(previous, formData);
-      if (next.message) toast.error(next.message);
-      else toast.success(BOOKING_MESSAGES.cancelSuccess);
-      setConfirmOpen(false);
-      return next;
-    },
-    {},
-  );
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    if (confirmedRef.current) {
-      confirmedRef.current = false;
-      return;
-    }
-    event.preventDefault();
-    if (!pending) setConfirmOpen(true);
-  };
-
-  const handleConfirm = () => {
-    if (!formRef.current || pending) return;
-    confirmedRef.current = true;
-    formRef.current.requestSubmit();
-  };
+  const {
+    handleSubmit,
+    formState: { isSubmitting: pending },
+  } = useForm({
+    resolver: zodResolver(CancelBookingSchema),
+    mode: "onTouched",
+    defaultValues: { id },
+  });
+  const handleConfirm = handleSubmit(async (input) => {
+    const next = await cancelBookingAction(input);
+    if (next.message) toast.error(next.message);
+    else toast.success(BOOKING_MESSAGES.cancelSuccess);
+    setConfirmOpen(false);
+  });
 
   return (
     <>
       <form
-        ref={formRef}
-        action={action}
-        onSubmit={handleSubmit}
+        noValidate
+        onSubmit={handleSubmit(() => setConfirmOpen(true))}
         className="flex flex-col items-start gap-2 sm:items-end"
       >
-        <input type="hidden" name="id" value={id} />
         <Button
           type="submit"
           variant="outline"

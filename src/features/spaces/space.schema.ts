@@ -37,13 +37,40 @@ export const SpaceAvailabilitySchema = AvailabilitySlotSchema.array().refine(
   "Duplicate availability hour",
 );
 
+const PeopleSchema = integerText(z.number().int().min(1).max(1000));
+const PriceSchema = integerText(z.number().int().min(0).max(1000000));
+const HourSchema = integerText(StartHourSchema);
+
 export const SearchSpaceQuerySchema = z.object({
   branch: optionalSearchParam(BranchIdSchema),
   type: optionalSearchParam(SpaceTypeSchema),
   date: optionalSearchParam(SpaceDateSchema),
-  time: optionalSearchParam(integerText(StartHourSchema)),
-  people: optionalSearchParam(integerText(z.number().int().min(1).max(1000))),
-  maxPrice: optionalSearchParam(integerText(z.number().int().min(0).max(1000000))),
+  time: optionalSearchParam(HourSchema),
+  people: optionalSearchParam(PeopleSchema),
+  maxPrice: optionalSearchParam(PriceSchema),
 });
 
-export const SpaceAvailabilityQuerySchema = SearchSpaceQuerySchema.pick({ date: true });
+export const SpaceAvailabilityQuerySchema = SearchSpaceQuerySchema.pick({
+  date: true,
+});
+
+const visitDateSchema = (today: string) =>
+  SpaceDateSchema.refine(
+    (date) => date >= today,
+    "กรุณาเลือกวันนี้หรือวันที่ถัดไป",
+  );
+
+export const SpaceFilterSchema = (today: string) =>
+  z.object({
+    branch: z.literal("").or(BranchIdSchema),
+    type: z.literal("").or(SpaceTypeSchema),
+    date: z.literal("").or(visitDateSchema(today)),
+    time: z.literal("").or(HourSchema).optional(),
+    people: z.union([z.literal(""), PeopleSchema], "กรุณาระบุ 1–1,000 คน"),
+    maxPrice: z
+      .union([z.literal(""), PriceSchema], "กรุณาระบุราคา 0–1,000,000 บาท")
+      .optional(),
+  });
+
+export const AvailabilityDateSchema = (today: string) =>
+  z.object({ date: visitDateSchema(today) });

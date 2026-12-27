@@ -11,9 +11,9 @@ export function SectionHeading({
   link?: { href: string; label: string };
 }>) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 sm:mb-7">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:mb-6">
       <div>
-        <h2 className="text-2xl leading-tight font-medium tracking-tight text-brand sm:text-[2.15rem]">
+        <h2 className="text-[1.52rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2.05rem]">
           {title}
         </h2>
         {description && (
@@ -25,9 +25,9 @@ export function SectionHeading({
       {link && (
         <Link
           href={link.href}
-          className="editorial-link text-brand hover:text-muted"
+          className="editorial-link text-brand hover:text-brand-deep max-sm:text-sm"
         >
-          {link.label} <Icon name="arrow" className="text-sm" />
+          {link.label} <Icon name="arrow" className="text-lg" />
         </Link>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
-import { Select } from "@/shared/components/ui/input";
+import { SpaceFilters } from "./admin-filters";
 import { formatNumber } from "@/shared/lib/format";
 import {
   SPACE_STATUS_LABELS,
@@ -14,15 +14,15 @@ export function AdminBranchList({
   branches,
 }: Readonly<{ branches: readonly AdminBranch[] }>) {
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <h1 className="text-3xl font-medium text-brand">สาขา</h1>
+        <h1 className="text-3xl font-semibold text-ink">สาขา</h1>
         <Button href={AdminRoutes.branch("new")}>เพิ่มสาขา</Button>
       </div>
       {branches.length === 0 ? (
         <EmptyState title="ยังไม่มีสาขา" />
       ) : (
-        <div className="overflow-x-auto rounded-sm border border-line bg-surface">
+        <div className="admin-table">
           <table className="w-full min-w-140 text-left text-sm">
             <thead className="bg-wash text-ink">
               <tr>
@@ -85,31 +85,20 @@ export function AdminSpaceList({
   branch,
 }: AdminSpaceListProps) {
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <h1 className="text-3xl font-medium text-brand">พื้นที่</h1>
+        <h1 className="text-3xl font-semibold text-ink">พื้นที่</h1>
         <Button href={AdminRoutes.space("new")}>เพิ่มพื้นที่</Button>
       </div>
-      <form
-        action={AdminRoutes.spaces}
-        className="flex flex-wrap items-end gap-3"
-      >
-        <Select name="branch" label="สาขา" defaultValue={branch ?? ""}>
-          <option value="">ทุกสาขา</option>
-          {branches.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit" variant="outline">
-          แสดงผล
-        </Button>
-      </form>
+      <SpaceFilters
+        key={branch}
+        branch={branch}
+        branches={branches.map(({ id, name }) => ({ id, name }))}
+      />
       {spaces.length === 0 ? (
         <EmptyState title="ยังไม่มีพื้นที่" />
       ) : (
-        <div className="overflow-x-auto rounded-sm border border-line bg-surface">
+        <div className="admin-table">
           <table className="w-full min-w-155 text-left text-sm">
             <thead className="bg-wash text-ink">
               <tr>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
+import { z } from "zod";
+import { useAdminField } from "./use-admin-field";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
-import { Input, Select } from "@/shared/components/ui/input";
+import { Input, Select, Textarea } from "@/shared/components/ui/input";
 import { MediaImage } from "@/shared/components/ui/media-image";
 import {
   SPACE_STATUS_LABELS,
@@ -13,7 +16,11 @@ import {
   type AdminSpace,
 } from "../admin";
 import { AdminRoutes } from "../admin.routes";
-import { ADMIN_IMAGE_TYPES, AdminImageFormSchema } from "../admin.schema";
+import {
+  ADMIN_IMAGE_TYPES,
+  AdminCatalogSchema,
+  type CatalogFormValues,
+} from "../admin.schema";
 import { saveAdminRecord } from "../server/admin.actions";
 
 type AdminCatalogFormProps = Readonly<
@@ -23,36 +30,46 @@ type AdminCatalogFormProps = Readonly<
 
 export function AdminCatalogForm(props: AdminCatalogFormProps) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [fileSelected, setFileSelected] = useState(false);
-  const [removeImage, setRemoveImage] = useState(false);
-  const [imageError, setImageError] = useState<string>();
   const { kind, record } = props;
+  const form = useForm<CatalogFormValues>({
+    resolver: zodResolver(
+      AdminCatalogSchema,
+      { error: z.locales.th().localeError },
+      { raw: true },
+    ),
+    mode: "onTouched",
+    defaultValues: {
+      kind,
+      updatedAt: record?.updatedAt ?? "",
+      removeImage: false,
+    },
+  });
+  const {
+    control,
+    register,
+    setValue,
+    formState: { isSubmitting: pending, errors },
+  } = form;
+  const [image, removeImage] = useWatch({
+    control,
+    name: ["image", "removeImage"],
+  });
   const list = kind === "branches" ? AdminRoutes.branches : AdminRoutes.spaces;
   const subject = kind === "branches" ? "สาขา" : "พื้นที่";
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending || imageError) return;
-    const form = new FormData(event.currentTarget);
-    const image = form.get("image");
-    if (image instanceof File && image.name === "" && image.size === 0)
-      form.delete("image");
-
-    startTransition(async () => {
-      try {
-        const result = await saveAdminRecord(kind, record?.id, form);
-        if (!result.saved) {
-          toast.error(result.message ?? "บันทึกข้อมูลไม่สำเร็จ");
-          return;
-        }
-        toast.success(`บันทึก${subject}เรียบร้อยแล้ว`);
-        router.push(list);
-      } catch {
-        toast.error("บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง");
+  const submit = form.handleSubmit(async (input) => {
+    try {
+      const result = await saveAdminRecord(record?.id, input);
+      if (!result.saved) {
+        toast.error(result.message ?? "บันทึกข้อมูลไม่สำเร็จ");
+        return;
       }
-    });
-  }
+      toast.success(`บันทึก${subject}เรียบร้อยแล้ว`);
+      router.push(list);
+    } catch {
+      toast.error("บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง");
+    }
+  });
 
   return (
     <div className="grid gap-5">
@@ -65,28 +82,30 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
           กลับไปหน้ารายการ
         </Button>
       </div>
-      <form
-        onSubmit={submit}
-        className="admin-catalog-form rounded-sm border border-line bg-surface p-5 sm:p-6"
-      >
-        <input type="hidden" name="updatedAt" value={record?.updatedAt ?? ""} />
-        <fieldset disabled={pending} className="grid gap-5">
-          <Input
-            name="name"
-            label={`ชื่อ${subject}`}
-            defaultValue={record?.name}
-            required
-            maxLength={150}
-            placeholder={
-              kind === "branches"
-                ? "เช่น Workora อารีย์"
-                : "เช่น ห้องประชุม Studio A"
-            }
-          />
-          <label className="field-label">
-            รายละเอียด
-            <textarea
-              name="description"
+      <FormProvider {...form}>
+        <form
+          noValidate
+          onSubmit={submit}
+          className="admin-catalog-form surface-panel p-5 sm:p-6"
+        >
+          <fieldset disabled={pending} className="grid gap-5">
+            <Input
+              {...register("name")}
+              error={errors.name?.message}
+              label={`ชื่อ${subject}`}
+              defaultValue={record?.name}
+              required
+              maxLength={150}
+              placeholder={
+                kind === "branches"
+                  ? "เช่น Workora อารีย์"
+                  : "เช่น ห้องประชุม Studio A"
+              }
+            />
+            <Textarea
+              label="รายละเอียด"
+              {...register("description")}
+              error={errors.description?.message}
               defaultValue={record?.description ?? ""}
               maxLength={4000}
               placeholder={
@@ -95,90 +114,92 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
                   : "เช่น ห้องประชุมพร้อมจอสำหรับนำเสนอ"
               }
               rows={3}
-              className="field-control h-auto py-2"
             />
-          </label>
-          {props.kind === "branches" ? (
-            <BranchFields record={props.record} />
-          ) : (
-            <SpaceFields record={props.record} branches={props.branches} />
-          )}
-          <div className="grid gap-3 border-t border-line pt-4">
-            {record?.imageUrl && !removeImage && (
-              <div className="relative aspect-video w-full max-w-80 overflow-hidden rounded-sm bg-wash">
-                <MediaImage
-                  src={record.imageUrl}
-                  alt={record.imageAlt ?? record.name}
-                  fill
-                  sizes="320px"
-                  className="object-cover"
-                />
-              </div>
+            {props.kind === "branches" ? (
+              <BranchFields record={props.record} />
+            ) : (
+              <SpaceFields record={props.record} branches={props.branches} />
             )}
-            <Input
-              name="image"
-              type="file"
-              label="รูปภาพ"
-              accept={ADMIN_IMAGE_TYPES.join(",")}
-              error={imageError}
-              className="file:mr-3 file:border-0 file:bg-wash file:px-2 file:py-2 file:text-ink"
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                const parsed = file
-                  ? AdminImageFormSchema.safeParse(file)
-                  : undefined;
-                setFileSelected(Boolean(file));
-                if (file) setRemoveImage(false);
-                setImageError(
-                  parsed && !parsed.success
-                    ? parsed.error.issues[0]?.message
-                    : undefined,
-                );
-              }}
-            />
-            <p className="text-sm text-muted">
-              JPEG, PNG หรือ WebP ขนาดไม่เกิน 5 MB
-            </p>
-            {record?.imageUrl && (
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="removeImage"
-                  checked={removeImage}
-                  disabled={fileSelected}
-                  onChange={(event) => setRemoveImage(event.target.checked)}
-                />{" "}
-                นำรูปปัจจุบันออก
-              </label>
-            )}
-            <Input
-              name="imageAlt"
-              label="ข้อความอธิบายรูป"
-              defaultValue={record?.imageAlt ?? ""}
-              maxLength={150}
-              placeholder={
-                kind === "branches"
-                  ? "เช่น ทางเข้าสาขาอารีย์"
-                  : "เช่น ห้องประชุมพร้อมโต๊ะและจอทีวี"
-              }
-            />
-          </div>
-          <div className="flex justify-end border-t border-line pt-4">
-            <Button type="submit" disabled={pending || Boolean(imageError)}>
-              {pending ? "กำลังบันทึก…" : "บันทึก"}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
+            <div className="grid gap-3 border-t border-line pt-4">
+              {record?.imageUrl && !removeImage && (
+                <div className="relative aspect-video w-full max-w-80 overflow-hidden rounded-2xl bg-wash">
+                  <MediaImage
+                    src={record.imageUrl}
+                    alt={record.imageAlt ?? record.name}
+                    fill
+                    sizes="320px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <Controller
+                name="image"
+                control={control}
+                render={({ field: { name, ref, onBlur }, fieldState }) => (
+                  <Input
+                    type="file"
+                    name={name}
+                    ref={ref}
+                    onBlur={onBlur}
+                    label="รูปภาพ"
+                    accept={ADMIN_IMAGE_TYPES.join(",")}
+                    error={fieldState.error?.message}
+                    className="file:mr-3 file:border-0 file:bg-wash file:px-2 file:py-2 file:text-ink"
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      setValue("image", file, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                      if (file) setValue("removeImage", false);
+                    }}
+                  />
+                )}
+              />
+              <p className="text-sm text-muted">
+                JPEG, PNG หรือ WebP ขนาดไม่เกิน 5 MB
+              </p>
+              {record?.imageUrl && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    {...register("removeImage")}
+                    disabled={Boolean(image)}
+                  />{" "}
+                  นำรูปปัจจุบันออก
+                </label>
+              )}
+              <Input
+                {...register("imageAlt")}
+                error={errors.imageAlt?.message}
+                label="ข้อความอธิบายรูป"
+                defaultValue={record?.imageAlt ?? ""}
+                maxLength={150}
+                placeholder={
+                  kind === "branches"
+                    ? "เช่น ทางเข้าสาขาอารีย์"
+                    : "เช่น ห้องประชุมพร้อมโต๊ะและจอทีวี"
+                }
+              />
+            </div>
+            <div className="flex justify-end border-t border-line pt-4">
+              <Button type="submit" disabled={pending || Boolean(errors.image)}>
+                {pending ? "กำลังบันทึก…" : "บันทึก"}
+              </Button>
+            </div>
+          </fieldset>
+        </form>
+      </FormProvider>
     </div>
   );
 }
 
 function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
+  const field = useAdminField<CatalogFormValues>();
   return (
     <>
       <Input
-        name="address"
+        {...field("address")}
         label="ที่อยู่"
         placeholder="เช่น 123 ถนนพหลโยธิน กรุงเทพฯ"
         required
@@ -187,21 +208,21 @@ function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
       />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Input
-          name="district"
+          {...field("district")}
           label="ย่าน"
           placeholder="เช่น อารีย์"
           defaultValue={record?.district ?? ""}
           maxLength={150}
         />
         <Input
-          name="transit"
+          {...field("transit")}
           label="การเดินทาง"
           placeholder="เช่น BTS อารีย์ ทางออก 3"
           defaultValue={record?.transit ?? ""}
           maxLength={250}
         />
         <Input
-          name="latitude"
+          {...field("latitude")}
           type="number"
           step="any"
           min={-85}
@@ -211,7 +232,7 @@ function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
           defaultValue={record?.latitude ?? ""}
         />
         <Input
-          name="longitude"
+          {...field("longitude")}
           type="number"
           step="any"
           min={-180}
@@ -221,21 +242,21 @@ function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
           defaultValue={record?.longitude ?? ""}
         />
         <Input
-          name="openTime"
+          {...field("openTime", { deps: "closeTime" })}
           type="time"
           label="เวลาเปิด"
           required
           defaultValue={record?.openTime ?? "09:00"}
         />
         <Input
-          name="closeTime"
+          {...field("closeTime")}
           type="time"
           label="เวลาปิด"
           required
           defaultValue={record?.closeTime ?? "18:00"}
         />
         <Select
-          name="isActive"
+          {...field("isActive")}
           label="สถานะ"
           defaultValue={String(record?.isActive ?? false)}
         >
@@ -251,14 +272,12 @@ function SpaceFields({
   record,
   branches,
 }: Readonly<{ record?: AdminSpace; branches: readonly AdminBranch[] }>) {
+  const field = useAdminField<CatalogFormValues>();
   return (
     <>
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        {record && (
-          <input type="hidden" name="branchId" value={record.branchId} />
-        )}
         <Select
-          name="branchId"
+          {...field("branchId")}
           label="สาขา"
           required
           disabled={Boolean(record)}
@@ -274,7 +293,7 @@ function SpaceFields({
           ))}
         </Select>
         <Select
-          name="type"
+          {...field("type")}
           label="ประเภทพื้นที่"
           defaultValue={record?.type ?? "HotDesk"}
         >
@@ -285,7 +304,7 @@ function SpaceFields({
           ))}
         </Select>
         <Input
-          name="floor"
+          {...field("floor")}
           label="ชั้น"
           type="number"
           min={-20}
@@ -295,7 +314,7 @@ function SpaceFields({
           placeholder="เช่น 1"
         />
         <Input
-          name="capacity"
+          {...field("capacity")}
           label="ความจุ (คน)"
           type="number"
           min={1}
@@ -305,7 +324,7 @@ function SpaceFields({
           placeholder="เช่น 6"
         />
         <Input
-          name="hourlyRate"
+          {...field("hourlyRate")}
           label="ราคา (บาท/ชม.)"
           type="number"
           step="0.01"
@@ -316,7 +335,7 @@ function SpaceFields({
           placeholder="เช่น 250"
         />
         <Select
-          name="status"
+          {...field("status")}
           label="สถานะ"
           defaultValue={record?.status ?? "Inactive"}
         >
@@ -327,16 +346,13 @@ function SpaceFields({
           ))}
         </Select>
       </div>
-      <label className="field-label">
-        สิ่งอำนวยความสะดวก (บรรทัดละหนึ่งรายการ)
-        <textarea
-          name="amenities"
-          defaultValue={record?.amenities.join("\n")}
-          rows={3}
-          placeholder={"Wi-Fi\nจอทีวี\nปลั๊กไฟ"}
-          className="field-control h-auto py-2"
-        />
-      </label>
+      <Textarea
+        label="สิ่งอำนวยความสะดวก (บรรทัดละหนึ่งรายการ)"
+        {...field("amenities")}
+        defaultValue={record?.amenities.join("\n")}
+        rows={3}
+        placeholder={"Wi-Fi\nจอทีวี\nปลั๊กไฟ"}
+      />
     </>
   );
 }

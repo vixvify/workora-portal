@@ -1,19 +1,19 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useActionState, useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { Input } from "@/shared/components/ui/input";
-import type {
-  AuthField,
-  AuthFieldErrors,
-  AuthFormState,
-  AuthMode,
-} from "../auth";
-import { AUTH_NOTICES, PASSWORD_MAX_LENGTH } from "../auth.constants";
-import { authFieldErrors, LoginSchema, RegisterSchema } from "../auth.schema";
+import type { AuthField, AuthMode } from "../auth";
+import {
+  AUTH_MESSAGES,
+  AUTH_NOTICES,
+  PASSWORD_MAX_LENGTH,
+} from "../auth.constants";
+import { LoginSchema, RegisterSchema } from "../auth.schema";
 import { loginAction, registerAction } from "../server/auth.actions";
 
 type CredentialsFormProps = {
@@ -22,160 +22,123 @@ type CredentialsFormProps = {
   next?: string;
 };
 
-type FormValues = Record<AuthField, string>;
-
-function validateValues(mode: AuthMode, values: FormValues): AuthFieldErrors {
-  const parsed =
-    mode === "register"
-      ? RegisterSchema.safeParse(values)
-      : LoginSchema.safeParse(values);
-
-  return parsed.success ? {} : authFieldErrors(parsed.error);
-}
-
 export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
   const router = useRouter();
-  const register = mode === "register";
-  const [serverErrorsCleared, setServerErrorsCleared] = useState(false);
-
-  const [state, action, pending] = useActionState(
-    async (previous: AuthFormState, formData: FormData) => {
-      setServerErrorsCleared(false);
-      const next = register
-        ? await registerAction(previous, formData)
-        : await loginAction(previous, formData);
-      if (next.redirectTo) {
-        toast.success(AUTH_NOTICES[register ? "registered" : "logged-in"]);
-        router.replace(next.redirectTo);
-        router.refresh();
-        return next;
-      }
-
-      const message = next.message ?? Object.values(next.fieldErrors ?? {})[0];
-      if (message) toast.error(message);
-      return next;
-    },
-    {},
-  );
-
-  const [values, setValues] = useState<FormValues>({
-    name: state.name ?? "",
-    email: state.email ?? "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [touched, setTouched] = useState<Partial<Record<AuthField, boolean>>>(
-    {},
-  );
-
-  const clientErrors = validateValues(mode, values);
-  const isValid = Object.keys(clientErrors).length === 0;
-  const serverFieldErrors = serverErrorsCleared ? undefined : state.fieldErrors;
-
-  const getFieldError = (field: AuthField) =>
-    (touched[field] ? clientErrors[field] : undefined) ??
-    serverFieldErrors?.[field];
-
-  const handleFieldChange = (field: AuthField, nextValue: string) => {
-    setServerErrorsCleared(true);
-    setValues((prev) => ({ ...prev, [field]: nextValue }));
-  };
-
-  const handleFieldBlur = (field: AuthField) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    setTouched({
-      name: true,
-      email: true,
-      password: true,
-      confirmPassword: true,
+  const isRegister = mode === "register";
+  const schema = isRegister ? RegisterSchema : LoginSchema;
+  const { register, handleSubmit, setError, getFieldState, formState } =
+    useForm({
+      resolver: zodResolver(schema),
+      mode: "onTouched",
+      defaultValues: isRegister
+        ? { name: "", email: "", password: "", confirmPassword: "" }
+        : { email: "", password: "" },
     });
-    if (!isValid) event.preventDefault();
-  };
+  const { errors, isSubmitting, isValid } = formState;
+
+  const onSubmit = handleSubmit(async (input) => {
+    try {
+      const submit = isRegister ? registerAction : loginAction;
+      const result = await submit(input, next);
+      if (result.redirectTo) {
+        toast.success(AUTH_NOTICES[isRegister ? "registered" : "logged-in"]);
+        router.replace(result.redirectTo);
+        router.refresh();
+        return;
+      }
+      for (const [name, message] of Object.entries(result.fieldErrors ?? {})) {
+        setError(name as AuthField, { type: "server", message });
+      }
+      toast.error(result.message ?? Object.values(result.fieldErrors ?? {})[0]);
+    } catch {
+      toast.error(
+        isRegister
+          ? AUTH_MESSAGES.submit.registerFailed
+          : AUTH_MESSAGES.submit.loginFailed,
+      );
+    }
+  });
 
   return (
-    <form noValidate action={action} onSubmit={handleSubmit} className="grid gap-3.5">
-      {next && <input type="hidden" name="next" value={next} />}
-      <fieldset disabled={!enabled || pending} className="grid min-w-0 gap-3.5">
-        {register && (
+    <form noValidate onSubmit={onSubmit} className="grid gap-3.5">
+      <fieldset
+        disabled={!enabled || isSubmitting}
+        className="grid min-w-0 gap-3.5"
+      >
+        {isRegister && (
           <Input
             id="register-name"
             label="ชื่อ"
-            name="name"
+            {...register("name", {
+              deps: formState.touchedFields.password ? "password" : undefined,
+            })}
             placeholder="กรอกชื่อของคุณ"
             autoComplete="name"
             maxLength={100}
             icon={<Icon name="user" />}
-            value={values.name}
-            onChange={(event) => handleFieldChange("name", event.target.value)}
-            onBlur={() => handleFieldBlur("name")}
-            error={getFieldError("name")}
+            error={getFieldState("name", formState).error?.message}
             required
           />
         )}
         <Input
-          id={register ? "register-email" : "login-email"}
+          id={isRegister ? "register-email" : "login-email"}
           label="อีเมล"
-          name="email"
+          {...register("email", {
+            deps:
+              isRegister && formState.touchedFields.password
+                ? "password"
+                : undefined,
+          })}
           type="email"
-          placeholder={register ? "กรอกอีเมล" : "กรอกอีเมลของคุณ"}
-          autoComplete={register ? "email" : "username"}
+          placeholder={isRegister ? "กรอกอีเมล" : "กรอกอีเมลของคุณ"}
+          autoComplete={isRegister ? "email" : "username"}
           maxLength={254}
           icon={<Icon name="email" />}
-          value={values.email}
-          onChange={(event) => handleFieldChange("email", event.target.value)}
-          onBlur={() => handleFieldBlur("email")}
-          error={getFieldError("email")}
+          error={errors.email?.message}
           required
         />
         <Input
-          id={register ? "register-password" : "login-password"}
+          id={isRegister ? "register-password" : "login-password"}
           label="รหัสผ่าน"
-          name="password"
+          {...register("password", {
+            deps:
+              isRegister &&
+              getFieldState("confirmPassword", formState).isTouched
+                ? "confirmPassword"
+                : undefined,
+          })}
           type="password"
           placeholder="กรอกรหัสผ่าน"
-          autoComplete={register ? "new-password" : "current-password"}
+          autoComplete={isRegister ? "new-password" : "current-password"}
           maxLength={PASSWORD_MAX_LENGTH * 2}
           icon={<Icon name="lock" />}
-          value={values.password}
-          onChange={(event) =>
-            handleFieldChange("password", event.target.value)
-          }
-          onBlur={() => handleFieldBlur("password")}
-          error={getFieldError("password")}
+          error={errors.password?.message}
           required
         />
-        {register && (
+        {isRegister && (
           <Input
             id="register-confirm-password"
             label="ยืนยันรหัสผ่าน"
-            name="confirmPassword"
+            {...register("confirmPassword")}
             placeholder="กรอกรหัสผ่านอีกครั้ง"
             type="password"
             autoComplete="new-password"
             maxLength={PASSWORD_MAX_LENGTH * 2}
             icon={<Icon name="lock" />}
-            value={values.confirmPassword}
-            onChange={(event) =>
-              handleFieldChange("confirmPassword", event.target.value)
-            }
-            onBlur={() => handleFieldBlur("confirmPassword")}
-            error={getFieldError("confirmPassword")}
+            error={getFieldState("confirmPassword", formState).error?.message}
             required
           />
         )}
         <Button
           type="submit"
-          disabled={!isValid || pending || !enabled}
+          disabled={!isValid || isSubmitting || !enabled}
           className="mt-2 w-full"
         >
-          {pending
-            ? register
+          {isSubmitting
+            ? isRegister
               ? "กำลังสมัครสมาชิก…"
               : "กำลังเข้าสู่ระบบ…"
-            : register
+            : isRegister
               ? "สมัครสมาชิก"
               : "เข้าสู่ระบบ"}
         </Button>

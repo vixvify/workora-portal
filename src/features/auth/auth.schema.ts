@@ -73,6 +73,7 @@ export function authFieldErrors(error: z.ZodError): AuthFieldErrors {
 }
 
 export const AuthModeSchema = z.enum(["login", "register"]);
+export const GoogleSignInFormSchema = z.object({ mode: AuthModeSchema, next: z.string().optional() });
 export const GoogleSignInNoticeSchema = z.enum(["success", "failed"]);
 
 export const AuthTokenSchema = z
@@ -154,7 +155,7 @@ export const GoogleFlowCookieSchema = z.object({
 });
 
 export function getAuthDestination(value: unknown) {
-  if (value === AppRoutes.bookings || value === AdminRoutes.home) return value;
+  if (value === AppRoutes.membership || value === AppRoutes.bookings || value === AdminRoutes.home) return value;
   if (
     typeof value !== "string" ||
     value.length > 128 ||
