@@ -1,3 +1,9 @@
+import Table from "@mui/material/Table";
+import TableHead from "@mui/material/TableHead";
+import TableBody from "@mui/material/TableBody";
+import TableRow from "@mui/material/TableRow";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { SpaceFilters } from "./admin-filters";
@@ -22,38 +28,38 @@ export function AdminBranchList({
       {branches.length === 0 ? (
         <EmptyState title="ยังไม่มีสาขา" />
       ) : (
-        <div className="admin-table">
-          <table className="w-full min-w-140 text-left text-sm">
-            <thead className="bg-wash text-ink">
-              <tr>
-                <th scope="col" className="p-3">
+        <TableContainer className="admin-table">
+          <Table className="w-full min-w-140 text-left text-sm">
+            <TableHead className="bg-wash text-ink">
+              <TableRow>
+                <TableCell scope="col" className="p-3">
                   สาขา
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   เวลาเปิด–ปิด
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   สถานะ
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   จัดการ
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {branches.map((branch) => (
-                <tr key={branch.id} className="border-t border-line">
-                  <td className="p-3">
+                <TableRow key={branch.id} className="border-t border-line">
+                  <TableCell className="p-3">
                     <p className="font-semibold">{branch.name}</p>
                     <p className="text-muted">{branch.address}</p>
-                  </td>
-                  <td className="whitespace-nowrap p-3">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap p-3">
                     {branch.openTime}–{branch.closeTime} น.
-                  </td>
-                  <td className="whitespace-nowrap p-3">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap p-3">
                     {branch.isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}
-                  </td>
-                  <td className="p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
                     <Button
                       href={AdminRoutes.branch(branch.id)}
                       variant="outline"
@@ -62,12 +68,12 @@ export function AdminBranchList({
                     >
                       แก้ไข
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </div>
   );
@@ -98,42 +104,44 @@ export function AdminSpaceList({
       {spaces.length === 0 ? (
         <EmptyState title="ยังไม่มีพื้นที่" />
       ) : (
-        <div className="admin-table">
-          <table className="w-full min-w-155 text-left text-sm">
-            <thead className="bg-wash text-ink">
-              <tr>
-                <th scope="col" className="p-3">
+        <TableContainer className="admin-table">
+          <Table className="w-full min-w-155 text-left text-sm">
+            <TableHead className="bg-wash text-ink">
+              <TableRow>
+                <TableCell scope="col" className="p-3">
                   พื้นที่
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   ราคา/ชม.
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   ความจุ
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   สถานะ
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   จัดการ
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {spaces.map((space) => (
-                <tr key={space.id} className="border-t border-line">
-                  <td className="p-3">
+                <TableRow key={space.id} className="border-t border-line">
+                  <TableCell className="p-3">
                     <p className="font-semibold">{space.name}</p>
                     <p className="text-muted">
                       {space.branchName} · {SPACE_TYPE_LABELS[space.type]}
                     </p>
-                  </td>
-                  <td className="p-3">฿{formatNumber(space.hourlyRate)}</td>
-                  <td className="p-3">{space.capacity} คน</td>
-                  <td className="whitespace-nowrap p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
+                    ฿{formatNumber(space.hourlyRate)}
+                  </TableCell>
+                  <TableCell className="p-3">{space.capacity} คน</TableCell>
+                  <TableCell className="whitespace-nowrap p-3">
                     {SPACE_STATUS_LABELS[space.status]}
-                  </td>
-                  <td className="p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
                     <Button
                       href={AdminRoutes.space(space.id)}
                       variant="outline"
@@ -142,12 +150,12 @@ export function AdminSpaceList({
                     >
                       แก้ไข
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </div>
   );

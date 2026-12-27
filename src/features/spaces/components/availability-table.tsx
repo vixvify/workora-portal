@@ -1,3 +1,4 @@
+import Chip from "@mui/material/Chip";
 import { formatHour } from "@/shared/lib/format";
 import type { AvailabilitySlot } from "../space";
 
@@ -16,7 +17,10 @@ export function AvailabilityTable({
       aria-labelledby="availability-heading"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="availability-heading" className="text-lg font-semibold text-ink">
+        <h2
+          id="availability-heading"
+          className="text-lg font-semibold text-ink"
+        >
           ตารางเวลาว่าง
         </h2>
         <span className="text-xs text-muted">ช่วงละ 1 ชั่วโมง</span>
@@ -28,7 +32,10 @@ export function AvailabilityTable({
             : "ไม่มีช่วงเวลาที่แสดงสำหรับวันที่เลือก"}
         </p>
       ) : (
-        <ul aria-label="สถานะช่วงเวลา" className="mt-4 grid gap-2 min-[410px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <ul
+          aria-label="สถานะช่วงเวลา"
+          className="mt-4 grid gap-2 min-[410px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
+        >
           {slots.map(({ hour, available, status }) => {
             const label = available
               ? "ว่าง"
@@ -50,15 +57,15 @@ export function AvailabilityTable({
                 <span className="font-medium tabular-nums">
                   {formatHour(hour)}–{formatHour(hour + 1)}
                 </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                <Chip
+                  size="small"
+                  label={label}
+                  className={`h-5 text-[11px] font-semibold ${
                     available
                       ? "bg-success/15 text-success"
                       : "bg-line/50 text-muted"
                   }`}
-                >
-                  {label}
-                </span>
+                />
               </li>
             );
           })}

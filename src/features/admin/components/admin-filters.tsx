@@ -1,10 +1,13 @@
 "use client";
 
+import { Picker } from "@/shared/components/ui/picker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { bookingFilters } from "@/features/bookings/booking";
 import { Button } from "@/shared/components/ui/button";
-import { Input, Select } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
+import { Input } from "@/shared/components/ui/input";
 import { useFilterSubmit } from "@/shared/hooks/use-filter-submit";
 import type { AdminBookingQuery, AdminBranch, MemberQuery } from "../admin";
 import { AdminRoutes } from "../admin.routes";
@@ -23,7 +26,7 @@ export function BookingFilters({
   branches: BranchOptions;
 }) {
   const { submit, pending } = useFilterSubmit(AdminRoutes.bookings);
-  const { register, handleSubmit } = useForm({
+  const { control, register, handleSubmit } = useForm({
     resolver: zodResolver(BookingFilterFormSchema),
     mode: "onTouched",
     defaultValues: {
@@ -45,23 +48,23 @@ export function BookingFilters({
         placeholder="รหัสจอง ชื่อพื้นที่ หรืออีเมล"
         maxLength={150}
       />
-      <Select {...register("filter")} label="สถานะ">
-        <option value="">ทุกสถานะ</option>
+      <Select name="filter" control={control} label="สถานะ">
+        <MenuItem value="">ทุกสถานะ</MenuItem>
         {Object.entries(bookingFilters).map(([key, label]) => (
-          <option key={key} value={key}>
+          <MenuItem key={key} value={key}>
             {label}
-          </option>
+          </MenuItem>
         ))}
       </Select>
-      <Select {...register("branch")} label="สาขา">
-        <option value="">ทุกสาขา</option>
+      <Select name="branch" control={control} label="สาขา">
+        <MenuItem value="">ทุกสาขา</MenuItem>
         {branches.map((item) => (
-          <option key={item.id} value={item.id}>
+          <MenuItem key={item.id} value={item.id}>
             {item.name}
-          </option>
+          </MenuItem>
         ))}
       </Select>
-      <Input {...register("date")} label="วันที่เข้าใช้งาน" type="date" />
+      <Picker control={control} name="date" label="วันที่เข้าใช้งาน" />
       <Button type="submit" disabled={pending} variant="outline">
         แสดงผล
       </Button>
@@ -76,7 +79,7 @@ export function BookingFilters({
 
 export function MemberFilters({ search, expired }: MemberQuery) {
   const { submit, pending } = useFilterSubmit(AdminRoutes.memberships);
-  const { register, handleSubmit } = useForm({
+  const { control, register, handleSubmit } = useForm({
     resolver: zodResolver(MemberFilterFormSchema),
     mode: "onTouched",
     defaultValues: { search: search ?? "", expired: expired ?? "false" },
@@ -93,9 +96,9 @@ export function MemberFilters({ search, expired }: MemberQuery) {
         placeholder="อีเมลหรือชื่อแพ็กเกจ"
         maxLength={150}
       />
-      <Select {...register("expired")} label="สถานะ">
-        <option value="false">ใช้งานอยู่</option>
-        <option value="true">หมดอายุ</option>
+      <Select name="expired" control={control} label="สถานะ">
+        <MenuItem value="false">ใช้งานอยู่</MenuItem>
+        <MenuItem value="true">หมดอายุ</MenuItem>
       </Select>
       <Button type="submit" disabled={pending}>
         แสดงผล
@@ -117,7 +120,7 @@ export function SpaceFilters({
   branches: BranchOptions;
 }) {
   const { submit, pending } = useFilterSubmit(AdminRoutes.spaces);
-  const { register, handleSubmit } = useForm({
+  const { control, handleSubmit } = useForm({
     resolver: zodResolver(SpaceFilterSchema),
     mode: "onTouched",
     defaultValues: { branch: branch ?? "" },
@@ -126,14 +129,14 @@ export function SpaceFilters({
     <form
       noValidate
       onSubmit={handleSubmit(submit)}
-      className="flex flex-wrap items-end gap-3"
+      className="grid items-end gap-3 sm:grid-cols-[minmax(16rem,22rem)_auto] sm:justify-start"
     >
-      <Select {...register("branch")} label="สาขา">
-        <option value="">ทุกสาขา</option>
+      <Select name="branch" control={control} label="สาขา">
+        <MenuItem value="">ทุกสาขา</MenuItem>
         {branches.map((item) => (
-          <option key={item.id} value={item.id}>
+          <MenuItem key={item.id} value={item.id}>
             {item.name}
-          </option>
+          </MenuItem>
         ))}
       </Select>
       <Button type="submit" disabled={pending} variant="outline">

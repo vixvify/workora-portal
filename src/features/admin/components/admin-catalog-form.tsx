@@ -1,5 +1,9 @@
 "use client";
 
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import { ImageInput } from "@/shared/components/ui/image-input";
+import { Picker } from "@/shared/components/ui/picker";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
@@ -7,7 +11,9 @@ import { z } from "zod";
 import { useAdminField } from "./use-admin-field";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
-import { Input, Select, Textarea } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
+import { Input, Textarea } from "@/shared/components/ui/input";
 import { MediaImage } from "@/shared/components/ui/media-image";
 import {
   SPACE_STATUS_LABELS,
@@ -136,17 +142,15 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
                 name="image"
                 control={control}
                 render={({ field: { name, ref, onBlur }, fieldState }) => (
-                  <Input
-                    type="file"
+                  <ImageInput
                     name={name}
                     ref={ref}
                     onBlur={onBlur}
                     label="รูปภาพ"
                     accept={ADMIN_IMAGE_TYPES.join(",")}
                     error={fieldState.error?.message}
-                    className="file:mr-3 file:border-0 file:bg-wash file:px-2 file:py-2 file:text-ink"
-                    onChange={(event) => {
-                      const file = event.currentTarget.files?.[0];
+                    value={image}
+                    onChange={(file) => {
                       setValue("image", file, {
                         shouldValidate: true,
                         shouldDirty: true,
@@ -160,14 +164,23 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
                 JPEG, PNG หรือ WebP ขนาดไม่เกิน 5 MB
               </p>
               {record?.imageUrl && (
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    {...register("removeImage")}
-                    disabled={Boolean(image)}
-                  />{" "}
-                  นำรูปปัจจุบันออก
-                </label>
+                <Controller
+                  name="removeImage"
+                  control={control}
+                  render={({ field: { ref, value, ...input } }) => (
+                    <FormControlLabel
+                      label="นำรูปปัจจุบันออก"
+                      control={
+                        <Checkbox
+                          {...input}
+                          checked={value}
+                          disabled={Boolean(image)}
+                          slotProps={{ input: { ref } }}
+                        />
+                      }
+                    />
+                  )}
+                />
               )}
               <Input
                 {...register("imageAlt")}
@@ -195,7 +208,7 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
 }
 
 function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
-  const field = useAdminField<CatalogFormValues>();
+  const { field, control } = useAdminField<CatalogFormValues>();
   return (
     <>
       <Input
@@ -241,27 +254,31 @@ function BranchFields({ record }: Readonly<{ record?: AdminBranch }>) {
           placeholder="เช่น 100.5449"
           defaultValue={record?.longitude ?? ""}
         />
-        <Input
-          {...field("openTime", { deps: "closeTime" })}
-          type="time"
+        <Picker
+          kind="time"
+          control={control}
+          name="openTime"
+          rules={{ deps: "closeTime" }}
           label="เวลาเปิด"
           required
           defaultValue={record?.openTime ?? "09:00"}
         />
-        <Input
-          {...field("closeTime")}
-          type="time"
+        <Picker
+          kind="time"
+          control={control}
+          name="closeTime"
           label="เวลาปิด"
           required
           defaultValue={record?.closeTime ?? "18:00"}
         />
         <Select
-          {...field("isActive")}
+          name="isActive"
+          control={control}
           label="สถานะ"
-          defaultValue={String(record?.isActive ?? false)}
+          defaultValue={record?.isActive ? "true" : "false"}
         >
-          <option value="true">เปิดใช้งาน</option>
-          <option value="false">ปิดใช้งาน</option>
+          <MenuItem value="true">เปิดใช้งาน</MenuItem>
+          <MenuItem value="false">ปิดใช้งาน</MenuItem>
         </Select>
       </div>
     </>
@@ -272,35 +289,37 @@ function SpaceFields({
   record,
   branches,
 }: Readonly<{ record?: AdminSpace; branches: readonly AdminBranch[] }>) {
-  const field = useAdminField<CatalogFormValues>();
+  const { field, control } = useAdminField<CatalogFormValues>();
   return (
     <>
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Select
-          {...field("branchId")}
+          name="branchId"
+          control={control}
           label="สาขา"
           required
           disabled={Boolean(record)}
           defaultValue={record?.branchId ?? ""}
         >
-          <option value="" disabled>
+          <MenuItem value="" disabled sx={{ display: "none" }}>
             เลือกสาขา
-          </option>
+          </MenuItem>
           {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
+            <MenuItem key={branch.id} value={branch.id}>
               {branch.name}
-            </option>
+            </MenuItem>
           ))}
         </Select>
         <Select
-          {...field("type")}
+          name="type"
+          control={control}
           label="ประเภทพื้นที่"
           defaultValue={record?.type ?? "HotDesk"}
         >
           {Object.entries(SPACE_TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
+            <MenuItem key={value} value={value}>
               {label}
-            </option>
+            </MenuItem>
           ))}
         </Select>
         <Input
@@ -335,14 +354,15 @@ function SpaceFields({
           placeholder="เช่น 250"
         />
         <Select
-          {...field("status")}
+          name="status"
+          control={control}
           label="สถานะ"
           defaultValue={record?.status ?? "Inactive"}
         >
           {Object.entries(SPACE_STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
+            <MenuItem key={value} value={value}>
               {label}
-            </option>
+            </MenuItem>
           ))}
         </Select>
       </div>
