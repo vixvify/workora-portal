@@ -42,115 +42,15 @@
     @apply fixed top-3 left-3 z-50 -translate-y-24 rounded-lg bg-surface px-4 py-2 text-ink shadow-md focus:translate-y-0;
   }
 
-  .field-label {
-    @apply grid min-w-0 gap-1.5 text-sm leading-5 font-semibold text-ink;
+  .workora-field { @apply min-w-0 gap-1.5; }
+  .workora-field .MuiSelect-icon { @apply right-3 text-brand; }
+  .picker-trigger {
+    @apply flex min-h-[46px] w-full min-w-0 justify-between gap-2 rounded-xl border border-[#cad7d0] bg-surface px-3.5 text-base text-ink transition-colors hover:border-brand;
   }
-
-  .field-control {
-    @apply h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 text-[0.9375rem] leading-6 font-normal text-ink transition-[border-color,box-shadow,background-color] duration-150;
-  }
-
-  .field-control:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--color-brand) 38%, var(--color-line));
-  }
-
-  .field-control:focus,
-  .field-control:focus-visible {
-    border-color: var(--color-brand);
-    outline: none;
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, var(--color-brand) 14%, transparent);
-  }
-
-  .field-control[aria-invalid="true"] {
-    border-color: var(--color-danger);
-  }
-
-  .field-control[aria-invalid="true"]:focus,
-  .field-control[aria-invalid="true"]:focus-visible {
-    border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, var(--color-danger) 14%, transparent);
-  }
-
-  .field-control::placeholder {
-    color: var(--color-placeholder);
-    opacity: 1;
-  }
-
-  select.field-control:has(option[value=""][disabled]:checked),
-  select.field-control option:disabled {
-    color: var(--color-muted);
-  }
-
-  select.field-control option:enabled {
-    color: var(--color-ink);
-  }
-
-  .field-control:disabled {
-    @apply bg-canvas text-muted opacity-75;
-  }
-
-  select.field-control:disabled {
-    opacity: 1;
-  }
-
-  .field-control:not(:focus, :disabled, [aria-invalid="true"]) {
-    border-color: #cdd8d1;
-  }
-
-  .space-filters .field-control::placeholder,
-  .admin-catalog-form .field-control::placeholder {
-    color: var(--color-muted);
-  }
-
-  .space-filters .field-control::-webkit-datetime-edit {
-    color: var(--color-ink);
-  }
-
-  .space-filters .field-control::-webkit-calendar-picker-indicator {
-    opacity: 1;
-  }
-
-  .select-control {
-    @apply relative min-w-0;
-  }
-
-  .select-control::after {
-    content: "";
-    @apply pointer-events-none absolute top-1/2 right-4 size-2 -translate-y-3/4 rotate-45 border-r-[1.5px] border-b-[1.5px] border-current text-muted;
-  }
-
-  .select-control select {
-    @apply appearance-none pr-10;
-  }
-
-  @media (forced-colors: active) {
-    .select-control::after {
-      display: none;
-    }
-    .select-control select {
-      appearance: auto;
-    }
-  }
-
+  .picker-trigger[aria-invalid="true"] { @apply border-danger; }
+  .picker-trigger[aria-expanded="true"] { @apply border-brand ring-2 ring-brand/10; }
   .search-field { @apply min-w-0; }
   .search-symbol { @apply hidden; }
-
-  .search-date { @apply relative; }
-  .search-date > span {
-    @apply pointer-events-none absolute top-[1.625rem] left-3.5 flex h-11 items-center text-[0.9375rem] text-ink;
-  }
-
-  .search-date:focus-within > span { display: none; }
-
-  .search-date:not(:focus-within) input {
-    color: transparent;
-  }
-
-  .space-filters .search-date:not(:focus-within) input::-webkit-datetime-edit {
-    visibility: hidden;
-  }
 
   .quick-search {
     @apply rounded-[1.35rem] border border-line/65 bg-surface px-4 py-4 sm:px-6 lg:py-5;
@@ -172,25 +72,17 @@
     @apply hidden size-11 place-items-center rounded-full bg-wash text-[1.35rem] text-brand sm:grid lg:size-10 xl:size-12;
   }
 
-  .quick-search .search-field label {
-    @apply cursor-pointer text-[0.8rem] font-normal text-muted sm:text-sm;
+  .quick-search .MuiFormLabel-root { @apply cursor-pointer text-[0.8rem] font-semibold text-ink sm:text-sm; }
+  .quick-search .workora-field { @apply gap-0.5; }
+  .quick-search .MuiOutlinedInput-root, .quick-search .picker-trigger {
+    @apply h-8 min-h-8 min-w-0 rounded-md border-0 bg-transparent p-0 text-[0.94rem] font-medium sm:text-base;
   }
-
-  .quick-search .search-field :is(.search-date > div, .search-symbol + div) { @apply gap-0.5; }
-
-  .quick-search .field-control, .quick-search .search-date > span {
-    @apply h-7 min-w-0 rounded-md border-0 bg-transparent p-0 text-[0.94rem] font-medium sm:text-base;
-  }
-
-  .quick-search .search-date > span { top: 1.375rem; left: 0; }
-  .quick-search .select-control select { @apply cursor-pointer truncate pr-5; }
-  .quick-search .select-control::after { @apply right-1 size-1.5 text-ink; }
-  .quick-search .field-control::placeholder { @apply text-ink; }
-  .quick-search input[type=date] { @apply cursor-pointer; }
-  .quick-search .search-date:not(:focus-within) input::-webkit-calendar-picker-indicator {
-    @apply absolute inset-0 size-full cursor-pointer opacity-0;
-  }
-
+  .quick-search .MuiOutlinedInput-notchedOutline { @apply border-0; }
+  .quick-search .MuiOutlinedInput-input { @apply p-0; }
+  .quick-search .MuiSelect-select { padding-right: 1.4rem; }
+  .quick-search .MuiSelect-icon { @apply right-0 text-ink; }
+  .quick-search .picker-trigger svg { @apply sm:hidden; }
+  .quick-search .MuiInputBase-input::placeholder { @apply text-ink; }
   .editorial-link {
     @apply inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold transition-colors hover:underline hover:underline-offset-4;
   }
@@ -229,7 +121,7 @@
     @apply bg-wash/50;
   }
 
-  .admin-catalog-form fieldset {
+  .admin-catalog-form fieldset:not(.MuiOutlinedInput-notchedOutline) {
     @apply min-w-0;
   }
 }

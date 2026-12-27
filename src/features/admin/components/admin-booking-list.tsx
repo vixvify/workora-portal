@@ -1,3 +1,9 @@
+import Table from "@mui/material/Table";
+import TableHead from "@mui/material/TableHead";
+import TableBody from "@mui/material/TableBody";
+import TableRow from "@mui/material/TableRow";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { BookingFilters } from "./admin-filters";
 import { ListPagination } from "@/shared/components/ui/list-pagination";
@@ -41,41 +47,41 @@ export function AdminBookingList({
       {result.items.length === 0 ? (
         <EmptyState title="ไม่พบรายการจอง" />
       ) : (
-        <div className="admin-table">
-          <table className="w-full min-w-195 text-left text-sm">
-            <thead className="bg-wash text-ink">
-              <tr>
-                <th scope="col" className="p-3">
+        <TableContainer className="admin-table">
+          <Table className="w-full min-w-195 text-left text-sm">
+            <TableHead className="bg-wash text-ink">
+              <TableRow>
+                <TableCell scope="col" className="p-3">
                   รายการ
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   ผู้จอง
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   เวลาเข้าใช้งาน
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   ยอดรวม
-                </th>
-                <th scope="col" className="p-3">
+                </TableCell>
+                <TableCell scope="col" className="p-3">
                   สถานะ
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {result.items.map((booking) => (
-                <tr key={booking.id} className="border-t border-line">
-                  <td className="p-3">
+                <TableRow key={booking.id} className="border-t border-line">
+                  <TableCell className="p-3">
                     <p className="font-semibold">{booking.spaceName}</p>
                     <p className="text-muted">{booking.branchName}</p>
                     <p className="font-mono text-xs text-muted">
                       {booking.bookingNumber}
                     </p>
-                  </td>
-                  <td className="max-w-52 wrap-anywhere p-3">
+                  </TableCell>
+                  <TableCell className="max-w-52 wrap-anywhere p-3">
                     {booking.customerEmail}
-                  </td>
-                  <td className="whitespace-nowrap p-3">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap p-3">
                     <time dateTime={booking.startAt}>
                       {formatBangkokDateTime(booking.startAt)}
                     </time>
@@ -83,16 +89,18 @@ export function AdminBookingList({
                     <time dateTime={booking.endAt}>
                       {formatBangkokDateTime(booking.endAt)}
                     </time>
-                  </td>
-                  <td className="p-3">฿{formatNumber(booking.totalAmount)}</td>
-                  <td className="whitespace-nowrap p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
+                    ฿{formatNumber(booking.totalAmount)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap p-3">
                     {BOOKING_STATUS_LABELS[booking.status]}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
       <ListPagination
         pagination={result.pagination}

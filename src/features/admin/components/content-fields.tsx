@@ -1,4 +1,6 @@
-import { Input, Select, Textarea } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
+import { Input, Textarea } from "@/shared/components/ui/input";
 import { useAdminField } from "./use-admin-field";
 import type {
   ContentFormValues,
@@ -13,7 +15,7 @@ type ContentFieldsProps = {
 };
 
 export function ContentFields({ content, section, id }: ContentFieldsProps) {
-  const field = useAdminField<ContentFormValues>();
+  const { field, control } = useAdminField<ContentFormValues>();
   switch (section) {
     case "plans": {
       const plan = content.plans.find((item) => item.id === id);
@@ -58,11 +60,12 @@ export function ContentFields({ content, section, id }: ContentFieldsProps) {
           />
           <Select
             label="สาขาที่ใช้สิทธิ์ได้"
-            {...field("fields.allBranches")}
+            name="fields.allBranches"
+            control={control}
             defaultValue={plan?.allBranches === false ? "one" : "all"}
           >
-            <option value="all">ทุกสาขา</option>
-            <option value="one">เลือกหนึ่งสาขาเมื่อสมัคร</option>
+            <MenuItem value="all">ทุกสาขา</MenuItem>
+            <MenuItem value="one">เลือกหนึ่งสาขาเมื่อสมัคร</MenuItem>
           </Select>
           <Textarea
             className="sm:col-span-2"

@@ -2,15 +2,17 @@
 
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useFilterSubmit } from "@/shared/hooks/use-filter-submit";
 import { SpaceFilterSchema } from "../space.schema";
 import type { Branch } from "@/features/branches/branch";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
-import { Input, Select } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
+import { Input } from "@/shared/components/ui/input";
 import { formatHour } from "@/shared/lib/format";
-import { SearchDate } from "./search-date";
+import { Picker } from "@/shared/components/ui/picker";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { ReactNode } from "react";
 import { spaceTypes, type SpaceFilters } from "../space";
@@ -64,7 +66,6 @@ export function SpaceSearchForm({
       }),
     },
   });
-  const date = useWatch({ control, name: "date" });
   const hours = Array.from(
     new Set(
       branches.flatMap((branch) =>
@@ -94,52 +95,40 @@ export function SpaceSearchForm({
         className={`grid ${compact ? "quick-fields" : "items-start gap-4 sm:grid-cols-2 lg:grid-cols-3"}`}
       >
         <SearchField icon="location">
-          <Select
-            label="สาขา"
-            {...register("branch")}
-            error={errors.branch?.message}
-          >
-            <option value="">ทุกสาขา</option>
+          <Select label="สาขา" name="branch" control={control}>
+            <MenuItem value="">ทุกสาขา</MenuItem>
             {branches.map((branch) => (
-              <option key={branch.id} value={branch.id}>
+              <MenuItem key={branch.id} value={branch.id}>
                 {branch.name}
-              </option>
+              </MenuItem>
             ))}
           </Select>
         </SearchField>
         <SearchField icon="grid">
-          <Select
-            label="ประเภทพื้นที่"
-            {...register("type")}
-            error={errors.type?.message}
-          >
-            <option value="">ทุกประเภท</option>
+          <Select label="ประเภทพื้นที่" name="type" control={control}>
+            <MenuItem value="">ทุกประเภท</MenuItem>
             {Object.entries(spaceTypes).map(([value, type]) => (
-              <option key={value} value={value}>
+              <MenuItem key={value} value={value}>
                 {type.label}
-              </option>
+              </MenuItem>
             ))}
           </Select>
         </SearchField>
         <SearchField icon="calendar">
-          <SearchDate
+          <Picker
+            control={control}
+            name="date"
+            label="วันที่เข้าใช้งาน"
             min={today}
-            registration={register("date")}
-            date={date}
-            error={errors.date?.message}
           />
         </SearchField>
         {!compact && (
-          <Select
-            label="เวลาเริ่ม"
-            {...register("time")}
-            error={errors.time?.message}
-          >
-            <option value="">ทุกช่วงเวลา</option>
+          <Select label="เวลาเริ่ม" name="time" control={control}>
+            <MenuItem value="">ทุกช่วงเวลา</MenuItem>
             {hours.map((hour) => (
-              <option key={hour} value={hour}>
+              <MenuItem key={hour} value={String(hour)}>
                 {formatHour(hour)} น.
-              </option>
+              </MenuItem>
             ))}
           </Select>
         )}

@@ -1,7 +1,15 @@
 "use client";
 
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { thTH } from "@mui/x-date-pickers/locales";
+import dayjs from "dayjs";
+import buddhistEra from "dayjs/plugin/buddhistEra";
+import "dayjs/locale/th";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import type { ReactNode } from "react";
+
+dayjs.extend(buddhistEra);
 
 const theme = createTheme({
   cssVariables: true,
@@ -20,6 +28,83 @@ const theme = createTheme({
   },
   shape: { borderRadius: 14 },
   components: {
+    MuiFormLabel: {
+      styleOverrides: {
+        root: {
+          fontSize: "0.875rem",
+          lineHeight: "20px",
+          fontWeight: 600,
+          color: "#152d27",
+          "&.Mui-disabled": { color: "#586b65" },
+        },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: { margin: 0, lineHeight: 1.45, fontSize: "0.8rem" },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: "#fff",
+          minHeight: 46,
+          borderRadius: 12,
+          fontSize: "1rem",
+          "&.Mui-disabled": { backgroundColor: "#f4f7f4" },
+          "&.Mui-disabled .MuiInputBase-input": {
+            WebkitTextFillColor: "#586b65",
+          },
+          "&.Mui-focused": { boxShadow: "0 0 0 3px #10574413" },
+          "&.Mui-error.Mui-focused": { boxShadow: "0 0 0 3px #b43c3214" },
+          "&:hover:not(.Mui-disabled,.Mui-error,.Mui-focused) .MuiOutlinedInput-notchedOutline":
+            { borderColor: "#77a08e" },
+        },
+        notchedOutline: { borderColor: "#cad7d0" },
+        input: {
+          "&:focus-visible": { outline: "none" },
+          "&::placeholder": { color: "#65766f", opacity: 1 },
+        },
+      },
+    },
+    MuiMenu: {
+      defaultProps: { elevation: 0 },
+      styleOverrides: {
+        paper: {
+          borderRadius: 16,
+          border: "1px solid #dfe6e1",
+          boxShadow: "0 12px 34px #0c352d22",
+        },
+        list: { padding: 6 },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          minHeight: 42,
+          borderRadius: 10,
+          paddingInline: 14,
+          fontSize: "0.96rem",
+          color: "#152d27",
+          "&:hover": { backgroundColor: "#f2f7f3" },
+          "&.Mui-selected": {
+            backgroundColor: "#e4f2e8",
+            color: "#105744",
+            fontWeight: 600,
+          },
+          "&.Mui-disabled": { color: "#586b65", opacity: 1 },
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: { paper: { borderRadius: 22 } },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: { borderColor: "#dfe6e1", fontSize: "0.93rem" },
+        head: { backgroundColor: "#eff4ef", fontWeight: 600, color: "#105744" },
+      },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
@@ -52,5 +137,18 @@ const theme = createTheme({
 export function WorkoraThemeProvider({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+  return (
+    <ThemeProvider theme={theme}>
+      <LocalizationProvider
+        dateAdapter={AdapterDayjs}
+        adapterLocale="th"
+        dateFormats={{ year: "BBBB" }}
+        localeText={
+          thTH.components.MuiLocalizationProvider.defaultProps.localeText
+        }
+      >
+        {children}
+      </LocalizationProvider>
+    </ThemeProvider>
+  );
 }

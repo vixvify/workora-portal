@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import type { Branch } from "@/features/branches/branch";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
-import { Select } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
 import { formatNumber } from "@/shared/lib/format";
 import type { MembershipPlan } from "../membership";
 import { enrollAction } from "../server/membership.actions";
@@ -22,9 +23,8 @@ export function EnrollmentForm({ plan, branches }: EnrollmentProps) {
   const [open, setOpen] = useState(false);
   const {
     control,
-    register,
     handleSubmit,
-    formState: { isSubmitting: pending, errors },
+    formState: { isSubmitting: pending },
   } = useForm({
     resolver: zodResolver(EnrollmentSchema),
     mode: "onTouched",
@@ -49,17 +49,17 @@ export function EnrollmentForm({ plan, branches }: EnrollmentProps) {
       {!plan.allBranches && (
         <Select
           label="สาขาที่ต้องการใช้สิทธิ์"
-          {...register("branchId")}
-          error={errors.branchId?.message}
+          name="branchId"
+          control={control}
           disabled={pending || !branches.length}
         >
-          <option value="">
+          <MenuItem value="">
             {branches.length ? "เลือกสาขา" : "ยังไม่มีสาขาที่เปิดให้บริการ"}
-          </option>
+          </MenuItem>
           {branches.map(({ id, name }) => (
-            <option key={id} value={id}>
+            <MenuItem key={id} value={id}>
               {name}
-            </option>
+            </MenuItem>
           ))}
         </Select>
       )}

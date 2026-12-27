@@ -8,7 +8,8 @@ import { QuoteRequestSchema } from "../booking.schema";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
-import { Select } from "@/shared/components/ui/input";
+import MenuItem from "@mui/material/MenuItem";
+import { Select } from "@/shared/components/ui/select";
 import {
   formatCalendarDate,
   formatHour,
@@ -42,10 +43,9 @@ export function BookingForm({
   const [quote, setQuote] = useState<BookingQuote>();
   const {
     control,
-    register,
     resetField,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm({
     resolver: zodResolver(QuoteRequestSchema, undefined, { raw: true }),
     mode: "onTouched",
@@ -94,37 +94,36 @@ export function BookingForm({
         <div className="grid items-start gap-3 min-[390px]:grid-cols-2">
           <Select
             label="เวลาเริ่ม"
-            {...register("startHour", {
-              onChange: () => resetField("durationHours"),
-            })}
+            name="startHour"
+            control={control}
+            onValueChange={() => resetField("durationHours")}
             disabled={isSubmitting}
             required
-            error={errors.startHour?.message}
           >
-            <option value="" disabled>
+            <MenuItem value="" disabled sx={{ display: "none" }}>
               เลือกเวลาเริ่ม
-            </option>
+            </MenuItem>
             {hours.map((hour) => (
-              <option key={hour} value={hour}>
+              <MenuItem key={hour} value={String(hour)}>
                 {formatHour(hour)} น.
-              </option>
+              </MenuItem>
             ))}
           </Select>
           <Select
             label="ระยะเวลา"
-            {...register("durationHours")}
+            name="durationHours"
+            control={control}
             disabled={!start || isSubmitting}
             required
-            error={errors.durationHours?.message}
           >
-            <option value="" disabled>
-              เลือกจำนวนชั่วโมง
-            </option>
+            <MenuItem value="" disabled sx={{ display: "none" }}>
+              เลือกชั่วโมง
+            </MenuItem>
             {Array.from({ length: maxDuration }, (_, index) => index + 1).map(
               (hour) => (
-                <option key={hour} value={hour}>
+                <MenuItem key={hour} value={String(hour)}>
                   {hour} ชั่วโมง
-                </option>
+                </MenuItem>
               ),
             )}
           </Select>

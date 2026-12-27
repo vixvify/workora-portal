@@ -1,3 +1,4 @@
+import Chip from "@mui/material/Chip";
 import Link from "next/link";
 import { Icon } from "@/shared/components/ui/icon";
 import { MediaImage } from "@/shared/components/ui/media-image";
@@ -27,10 +28,13 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 95vw"
             className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.035]"
           />
-          <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-brand-deep shadow-sm">
-            <Icon name={spaceTypes[space.type].icon} className="text-base" />
-            {spaceTypes[space.type].label}
-          </span>
+          <Chip
+            className="absolute top-4 left-4 bg-white/95 text-xs font-medium text-brand-deep shadow-sm"
+            icon={
+              <Icon name={spaceTypes[space.type].icon} className="text-base" />
+            }
+            label={spaceTypes[space.type].label}
+          />
         </div>
         <div className="flex flex-1 flex-col p-5">
           <h3 className="text-[1.4rem] leading-tight font-semibold text-ink group-hover:text-brand">
@@ -39,11 +43,13 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
           <p className="mt-2 mb-5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
             {branchName && (
               <>
-                <Icon name="location" className="text-base" /><span>{branchName}</span>
+                <Icon name="location" className="text-base" />
+                <span>{branchName}</span>
                 <span aria-hidden="true">·</span>
               </>
             )}
-            <Icon name="people" className="text-base" /><span>{formatNumber(space.capacity)} คน</span>
+            <Icon name="people" className="text-base" />
+            <span>{formatNumber(space.capacity)} คน</span>
           </p>
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-brand">
             <p className="text-sm text-muted">
@@ -52,7 +58,9 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
               </strong>{" "}
               / ชม.
             </p>
-            <span className="round-link"><Icon name="arrow" className="-rotate-45" /></span>
+            <span className="round-link">
+              <Icon name="arrow" className="-rotate-45" />
+            </span>
           </div>
         </div>
       </Link>

@@ -1,12 +1,13 @@
 "use client";
 
+import Alert from "@mui/material/Alert";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { AvailabilityDateSchema } from "@/features/spaces/space.schema";
 import { useFilterSubmit } from "@/shared/hooks/use-filter-submit";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
-import { Input } from "@/shared/components/ui/input";
+import { Picker } from "@/shared/components/ui/picker";
 import { AppRoutes } from "@/shared/routes/routes";
 import { BookingForm } from "./booking-form";
 
@@ -31,9 +32,9 @@ export function BookingPanel({
 }: BookingPanelProps) {
   const { submit, pending } = useFilterSubmit(AppRoutes.space(spaceId));
   const {
-    register,
+    control,
     handleSubmit,
-    formState: { errors },
+    formState: { isDirty },
   } = useForm({
     resolver: zodResolver(AvailabilityDateSchema(today)),
     mode: "onTouched",
@@ -61,27 +62,34 @@ export function BookingPanel({
         onSubmit={handleSubmit(submit)}
         className="mt-4 grid items-start gap-2.5 min-[390px]:grid-cols-[minmax(0,1fr)_auto]"
       >
-        <Input
+        <Picker
           label="วันที่ต้องการเข้าใช้งาน"
-          type="date"
-          {...register("date")}
-          error={errors.date?.message}
+          control={control}
+          name="date"
           min={today}
-
-          icon={<Icon name="calendar" />}
           required
         />
         <Button
           type="submit"
           disabled={pending}
           variant="outline"
-          className="gap-1.5 min-[390px]:mt-[1.625rem]"
+          className="h-[46px] gap-1.5 min-[390px]:mt-[1.625rem]"
         >
           <Icon name="search" /> ตรวจสอบ
         </Button>
       </form>
 
-      {hours.length === 0 ? (
+      {isDirty || pending ? (
+        <Alert
+          role="status"
+          severity="info"
+          className="mt-4 bg-wash text-brand"
+        >
+          {pending
+            ? "กำลังตรวจสอบช่วงเวลาว่าง…"
+            : "กดตรวจสอบเพื่อดูช่วงเวลาว่างของวันที่เลือก"}
+        </Alert>
+      ) : hours.length === 0 ? (
         <p className="mt-4 rounded-xl bg-wash p-3.5 text-sm text-muted">
           ไม่มีช่วงเวลาว่างในวันที่เลือก กรุณาเลือกวันอื่น
         </p>
