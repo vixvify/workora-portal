@@ -19,10 +19,8 @@ export function integerText(schema: z.ZodNumber) {
 }
 
 export function optionalSearchParam<T extends z.ZodType>(schema: T) {
-  return z.unknown().transform((value) => schema.safeParse(firstSearchParam(value)).data).optional();
-}
-
-export function parseForm<T extends z.ZodObject>(schema: T, form: FormData) {
-  const fields = Object.keys(schema.shape).map((key) => [key, form.get(key)]);
-  return schema.safeParse(Object.fromEntries(fields));
+  return z
+    .unknown()
+    .transform((value) => schema.safeParse(firstSearchParam(value)).data)
+    .optional();
 }

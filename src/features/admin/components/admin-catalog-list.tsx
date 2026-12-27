@@ -1,6 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
-import { Select } from "@/shared/components/ui/input";
+import { SpaceFilters } from "./admin-filters";
 import { formatNumber } from "@/shared/lib/format";
 import {
   SPACE_STATUS_LABELS,
@@ -90,22 +90,11 @@ export function AdminSpaceList({
         <h1 className="text-3xl font-semibold text-ink">พื้นที่</h1>
         <Button href={AdminRoutes.space("new")}>เพิ่มพื้นที่</Button>
       </div>
-      <form
-        action={AdminRoutes.spaces}
-        className="flex flex-wrap items-end gap-3"
-      >
-        <Select name="branch" label="สาขา" defaultValue={branch ?? ""}>
-          <option value="">ทุกสาขา</option>
-          {branches.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </Select>
-        <Button type="submit" variant="outline">
-          แสดงผล
-        </Button>
-      </form>
+      <SpaceFilters
+        key={branch}
+        branch={branch}
+        branches={branches.map(({ id, name }) => ({ id, name }))}
+      />
       {spaces.length === 0 ? (
         <EmptyState title="ยังไม่มีพื้นที่" />
       ) : (

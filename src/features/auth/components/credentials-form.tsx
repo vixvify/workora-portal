@@ -8,7 +8,11 @@ import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { Input } from "@/shared/components/ui/input";
 import type { AuthField, AuthMode } from "../auth";
-import { AUTH_MESSAGES, AUTH_NOTICES, PASSWORD_MAX_LENGTH } from "../auth.constants";
+import {
+  AUTH_MESSAGES,
+  AUTH_NOTICES,
+  PASSWORD_MAX_LENGTH,
+} from "../auth.constants";
 import { LoginSchema, RegisterSchema } from "../auth.schema";
 import { loginAction, registerAction } from "../server/auth.actions";
 
@@ -22,13 +26,14 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
   const router = useRouter();
   const isRegister = mode === "register";
   const schema = isRegister ? RegisterSchema : LoginSchema;
-  const { register, handleSubmit, setError, getFieldState, formState } = useForm({
-    resolver: zodResolver(schema),
-    mode: "onTouched",
-    defaultValues: isRegister
-      ? { name: "", email: "", password: "", confirmPassword: "" }
-      : { email: "", password: "" },
-  });
+  const { register, handleSubmit, setError, getFieldState, formState } =
+    useForm({
+      resolver: zodResolver(schema),
+      mode: "onTouched",
+      defaultValues: isRegister
+        ? { name: "", email: "", password: "", confirmPassword: "" }
+        : { email: "", password: "" },
+    });
   const { errors, isSubmitting, isValid } = formState;
 
   const onSubmit = handleSubmit(async (input) => {
@@ -46,18 +51,27 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
       }
       toast.error(result.message ?? Object.values(result.fieldErrors ?? {})[0]);
     } catch {
-      toast.error(isRegister ? AUTH_MESSAGES.submit.registerFailed : AUTH_MESSAGES.submit.loginFailed);
+      toast.error(
+        isRegister
+          ? AUTH_MESSAGES.submit.registerFailed
+          : AUTH_MESSAGES.submit.loginFailed,
+      );
     }
   });
 
   return (
     <form noValidate onSubmit={onSubmit} className="grid gap-3.5">
-      <fieldset disabled={!enabled || isSubmitting} className="grid min-w-0 gap-3.5">
+      <fieldset
+        disabled={!enabled || isSubmitting}
+        className="grid min-w-0 gap-3.5"
+      >
         {isRegister && (
           <Input
             id="register-name"
             label="ชื่อ"
-            {...register("name", { deps: "password" })}
+            {...register("name", {
+              deps: formState.touchedFields.password ? "password" : undefined,
+            })}
             placeholder="กรอกชื่อของคุณ"
             autoComplete="name"
             maxLength={100}
@@ -69,19 +83,30 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
         <Input
           id={isRegister ? "register-email" : "login-email"}
           label="อีเมล"
-          {...register("email", { deps: isRegister ? "password" : undefined })}
+          {...register("email", {
+            deps:
+              isRegister && formState.touchedFields.password
+                ? "password"
+                : undefined,
+          })}
           type="email"
           placeholder={isRegister ? "กรอกอีเมล" : "กรอกอีเมลของคุณ"}
           autoComplete={isRegister ? "email" : "username"}
           maxLength={254}
-          icon={<Icon {...register("email")} />}
+          icon={<Icon name="email" />}
           error={errors.email?.message}
           required
         />
         <Input
           id={isRegister ? "register-password" : "login-password"}
           label="รหัสผ่าน"
-          {...register("password", { deps: isRegister ? "confirmPassword" : undefined })}
+          {...register("password", {
+            deps:
+              isRegister &&
+              getFieldState("confirmPassword", formState).isTouched
+                ? "confirmPassword"
+                : undefined,
+          })}
           type="password"
           placeholder="กรอกรหัสผ่าน"
           autoComplete={isRegister ? "new-password" : "current-password"}

@@ -1,7 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { QuoteRequestSchema } from "../booking.schema";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmModal } from "@/shared/components/ui/confirm-modal";
@@ -13,7 +16,7 @@ import {
 } from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
 import { consecutiveBookingHours } from "../booking-hours";
-import type { BookingActionState, BookingQuote } from "../booking";
+import type { BookingQuote } from "../booking";
 import { BOOKING_MESSAGES } from "../booking.constants";
 import {
   createBookingAction,
@@ -36,103 +39,67 @@ export function BookingForm({
   hourlyPrice,
 }: BookingFormProps) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
-  const confirmedRef = useRef(false);
   const [quote, setQuote] = useState<BookingQuote>();
-  const [quoting, startQuote] = useTransition();
-  const [touched, setTouched] = useState<{
-    start?: boolean;
-    duration?: boolean;
-  }>({});
-
-  const [, action, pending] = useActionState(
-    async (previous: BookingActionState, formData: FormData) => {
-      const next = await createBookingAction(previous, formData);
-      setQuote(undefined);
-      if (next.created) {
-        toast.success(BOOKING_MESSAGES.createSuccess);
-        router.push(AppRoutes.bookings);
-      } else if (next.message) {
-        toast.error(next.message);
-      }
-      return next;
-    },
-    {},
-  );
-  const [selection, setSelection] = useState({ start: "", duration: "" });
-  const start =
-    hours.includes(Number(selection.start)) && selection.start !== ""
-      ? selection.start
-      : "";
+  const {
+    control,
+    register,
+    resetField,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(QuoteRequestSchema, undefined, { raw: true }),
+    mode: "onTouched",
+    defaultValues: { spaceId, date, startHour: "", durationHours: "" },
+  });
+  const [start, duration] = useWatch({
+    control,
+    name: ["startHour", "durationHours"],
+  });
+  const pending = isSubmitting && !!quote;
+  const quoting = isSubmitting && !quote;
   const maxDuration =
     start === "" ? 0 : consecutiveBookingHours(hours, Number(start));
-  const duration =
-    Number(selection.duration) <= maxDuration ? selection.duration : "";
   const total = duration ? formatNumber(hourlyPrice * Number(duration)) : null;
-
-  const startError =
-    touched.start && !start ? "กรุณาเลือกเวลาเริ่ม" : undefined;
-  const durationError =
-    touched.duration && start && !duration
-      ? "กรุณาเลือกจำนวนชั่วโมง"
-      : undefined;
 
   const timeRangeLabel = duration
     ? `${formatHour(Number(start))}–${formatHour(Number(start) + Number(duration))} น.`
     : "";
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    if (confirmedRef.current) {
-      confirmedRef.current = false;
-      return;
-    }
-    event.preventDefault();
-    setTouched({ start: true, duration: true });
-    if (!start || !duration || pending) return;
-    if (quoting) return;
-    const form = new FormData(event.currentTarget);
-    startQuote(async () => {
-      const result = await quoteBookingAction(form);
-      if (result.quote) setQuote(result.quote);
-      else toast.error(result.message);
-    });
-  };
+  const onSubmit = handleSubmit(async (input) => {
+    const result = await quoteBookingAction(input);
+    if (result.quote) setQuote(result.quote);
+    else toast.error(result.message);
+  });
 
-  const handleConfirm = () => {
-    if (!formRef.current || pending || !quote) return;
-    confirmedRef.current = true;
-    formRef.current.requestSubmit();
-  };
+  const handleConfirm = handleSubmit(async (input) => {
+    if (!quote) return;
+    const next = await createBookingAction({
+      ...input,
+      expectedTotal: String(quote.totalAmount),
+    });
+    setQuote(undefined);
+    if (next.created) {
+      toast.success(BOOKING_MESSAGES.createSuccess);
+      router.push(AppRoutes.bookings);
+    } else if (next.message) toast.error(next.message);
+  });
 
   return (
     <>
       <form
-        ref={formRef}
         noValidate
-        action={action}
-        onSubmit={handleSubmit}
+        onSubmit={onSubmit}
         className="mt-5 grid gap-4 border-t border-line pt-5"
       >
-        <input type="hidden" name="spaceId" value={spaceId} />
-        <input
-          type="hidden"
-          name="expectedTotal"
-          value={quote?.totalAmount ?? ""}
-        />
-        <input type="hidden" name="date" value={date} />
         <div className="grid items-start gap-3 min-[390px]:grid-cols-2">
           <Select
             label="เวลาเริ่ม"
-            name="startHour"
-            disabled={quoting}
+            {...register("startHour", {
+              onChange: () => resetField("durationHours"),
+            })}
+            disabled={isSubmitting}
             required
-            value={start}
-            error={startError}
-            onBlur={() => setTouched((prev) => ({ ...prev, start: true }))}
-            onChange={(event) => {
-              setSelection({ start: event.target.value, duration: "" });
-              setTouched((prev) => ({ ...prev, start: true, duration: false }));
-            }}
+            error={errors.startHour?.message}
           >
             <option value="" disabled>
               เลือกเวลาเริ่ม
@@ -145,16 +112,10 @@ export function BookingForm({
           </Select>
           <Select
             label="ระยะเวลา"
-            name="durationHours"
+            {...register("durationHours")}
+            disabled={!start || isSubmitting}
             required
-            disabled={!start || quoting}
-            value={duration}
-            error={durationError}
-            onBlur={() => setTouched((prev) => ({ ...prev, duration: true }))}
-            onChange={(event) => {
-              setSelection({ start, duration: event.target.value });
-              setTouched((prev) => ({ ...prev, duration: true }));
-            }}
+            error={errors.durationHours?.message}
           >
             <option value="" disabled>
               เลือกจำนวนชั่วโมง
@@ -190,8 +151,8 @@ export function BookingForm({
 
         <Button
           type="submit"
-          disabled={pending || quoting || !start || !duration}
-          aria-busy={pending || quoting}
+          disabled={isSubmitting || !start || !duration}
+          aria-busy={isSubmitting}
           className="w-full"
         >
           {pending

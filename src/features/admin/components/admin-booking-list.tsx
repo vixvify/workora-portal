@@ -1,7 +1,5 @@
-import { bookingFilters } from "@/features/bookings/booking";
-import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
-import { Input, Select } from "@/shared/components/ui/input";
+import { BookingFilters } from "./admin-filters";
 import { ListPagination } from "@/shared/components/ui/list-pagination";
 import { formatBangkokDateTime, formatNumber } from "@/shared/lib/format";
 import {
@@ -23,46 +21,23 @@ export function AdminBookingList({
   branches,
   filters: { branch, date, filter, search },
 }: AdminBookingListProps) {
-  const query = { ...(filter ? { filter } : {}), ...(search ? { search } : {}), ...(branch ? { branch } : {}), ...(date ? { date } : {}) };
+  const query = {
+    ...(filter ? { filter } : {}),
+    ...(search ? { search } : {}),
+    ...(branch ? { branch } : {}),
+    ...(date ? { date } : {}),
+  };
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
       <h1 className="border-b border-line pb-4 text-3xl font-medium text-brand">
         รายการจอง
       </h1>
-      <form
-        action={AdminRoutes.bookings}
+      <BookingFilters
         key={JSON.stringify(query)}
-        className="admin-catalog-form surface-panel grid items-end p-5 gap-3 sm:grid-cols-2 xl:grid-cols-3"
-      >
-        <Input name="search" label="ค้นหารายการ" placeholder="รหัสจอง ชื่อพื้นที่ หรืออีเมล" defaultValue={search} maxLength={150} />
-        <Select name="filter" label="สถานะ" defaultValue={filter ?? ""}>
-          <option value="">ทุกสถานะ</option>
-          {Object.entries(bookingFilters).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </Select>
-        <Select name="branch" label="สาขา" defaultValue={branch ?? ""}>
-          <option value="">ทุกสาขา</option>
-          {branches.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </Select>
-        <Input
-          name="date"
-          label="วันที่เข้าใช้งาน"
-          type="date"
-          defaultValue={date}
-        />
-        <Button type="submit" variant="outline">
-          แสดงผล
-        </Button>
-        {(branch || date || filter || search) && (
-          <Button href={AdminRoutes.bookings} variant="ghost">
-            ล้างตัวกรอง
-          </Button>
-        )}
-      </form>
+        filters={query}
+        branches={branches.map(({ id, name }) => ({ id, name }))}
+      />
       {result.items.length === 0 ? (
         <EmptyState title="ไม่พบรายการจอง" />
       ) : (
