@@ -3,7 +3,7 @@
 import {
   useId,
   useState,
-  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from "react";
 import { Icon } from "@/shared/components/ui/icon";
@@ -14,9 +14,24 @@ type FieldProps = {
   icon?: ReactNode;
 };
 
-type InputProps = FieldProps & ComponentPropsWithoutRef<"input">;
+type InputProps = FieldProps & ComponentPropsWithRef<"input">;
+type TextareaProps = Omit<FieldProps, "icon"> & ComponentPropsWithRef<"textarea">;
+
+export function Textarea({ label, error, id, className, ...props }: TextareaProps) {
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
+  return (
+    <div className={`field-label ${className ?? ""}`}>
+      <label htmlFor={fieldId}>{label}</label>
+      <textarea {...props} id={fieldId} rows={props.rows ?? 3} aria-invalid={Boolean(error)}
+        aria-describedby={error ? fieldId + "-error" : undefined} className="field-control h-auto py-2" />
+      {error && <p role="alert" id={fieldId + "-error"} className="text-xs font-medium text-danger">{error}</p>}
+    </div>
+  );
+}
+
 type SelectProps = Omit<FieldProps, "icon"> &
-  ComponentPropsWithoutRef<"select">;
+  ComponentPropsWithRef<"select">;
 
 export function Input({
   id,

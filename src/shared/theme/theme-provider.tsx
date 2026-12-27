@@ -6,11 +6,11 @@ import type { ReactNode } from "react";
 const theme = createTheme({
   cssVariables: true,
   palette: {
-    primary: { main: "#282846", dark: "#1b1b32", contrastText: "#ffffff" },
-    secondary: { main: "#e8edaa", dark: "#d3db7d", contrastText: "#282846" },
-    background: { default: "#f7f6f0", paper: "#fffefa" },
-    text: { primary: "#242435", secondary: "#60606e" },
-    divider: "#dddcd3",
+    primary: { main: "#105744", dark: "#0c352d", contrastText: "#ffffff" },
+    secondary: { main: "#D7F782", dark: "#c1e958", contrastText: "#102F26" },
+    background: { default: "#fafbf8", paper: "#ffffff" },
+    text: { primary: "#152d27", secondary: "#586b65" },
+    divider: "#dfe6e1",
     success: { main: "#2f6b4a" },
     error: { main: "#b43c32", contrastText: "#ffffff" },
   },
@@ -18,15 +18,17 @@ const theme = createTheme({
     fontFamily: "var(--workora-font)",
     button: { textTransform: "none", fontWeight: 600 },
   },
-  shape: { borderRadius: 5 },
+  shape: { borderRadius: 14 },
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 4,
+          borderRadius: 999,
           minHeight: 44,
-          paddingInline: 18,
+          paddingInline: 22,
+          fontSize: "0.96rem",
+          transition: "background-color .2s, color .2s, border-color .2s",
           lineHeight: 1.4,
           "&.Mui-focusVisible, &:focus-visible": {
             outline: "2px solid var(--mui-palette-primary-main)",
@@ -38,8 +40,8 @@ const theme = createTheme({
           },
         },
         sizeSmall: {
-          minHeight: 36,
-          paddingInline: 14,
+          minHeight: 39,
+          paddingInline: 16,
           fontSize: "0.875rem",
         },
       },

@@ -6,12 +6,12 @@
   --color-surface: var(--mui-palette-background-paper);
   --color-ink: var(--mui-palette-text-primary);
   --color-muted: var(--mui-palette-text-secondary);
-  --color-placeholder: #a2ada7;
+  --color-placeholder: #65766f;
   --color-line: var(--mui-palette-divider);
   --color-brand: var(--mui-palette-primary-main);
   --color-brand-deep: var(--mui-palette-primary-dark);
   --color-accent: var(--mui-palette-secondary-main);
-  --color-wash: #eeede6;
+  --color-wash: #eff4ef;
   --color-accent-deep: var(--mui-palette-secondary-dark);
   --color-success: var(--mui-palette-success-main);
   --color-danger: var(--mui-palette-error-main);
@@ -25,6 +25,10 @@
 @layer base {
   body {
     @apply bg-canvas font-sans text-ink;
+  }
+
+  h1, h2, h3, p {
+    overflow-wrap: anywhere;
   }
 
   :focus-visible {
@@ -43,7 +47,7 @@
   }
 
   .field-control {
-    @apply h-11 w-full min-w-0 rounded-sm border border-line bg-surface px-3.5 text-[0.9375rem] leading-6 font-normal text-ink transition-[border-color,box-shadow,background-color] duration-150;
+    @apply h-11 w-full min-w-0 rounded-xl border border-line bg-surface px-3.5 text-[0.9375rem] leading-6 font-normal text-ink transition-[border-color,box-shadow,background-color] duration-150;
   }
 
   .field-control:hover:not(:disabled) {
@@ -91,8 +95,8 @@
     opacity: 1;
   }
 
-  .space-filters .field-control:not(:focus, :disabled, [aria-invalid="true"]) {
-    border-color: var(--color-muted);
+  .field-control:not(:focus, :disabled, [aria-invalid="true"]) {
+    border-color: #cdd8d1;
   }
 
   .space-filters .field-control::placeholder,
@@ -130,11 +134,102 @@
     }
   }
 
+  .search-field { @apply min-w-0; }
+  .search-symbol { @apply hidden; }
+
+  .search-date { @apply relative; }
+  .search-date > span {
+    @apply pointer-events-none absolute bottom-0 left-3.5 flex h-11 items-center text-[0.9375rem] text-ink;
+  }
+
+  .search-date:focus-within > span { display: none; }
+
+  .search-date:not(:focus-within) input {
+    color: transparent;
+  }
+
+  .space-filters .search-date:not(:focus-within) input::-webkit-datetime-edit {
+    visibility: hidden;
+  }
+
+  .quick-search {
+    @apply rounded-[1.35rem] border border-line/65 bg-surface px-4 py-4 sm:px-6 lg:py-5;
+    box-shadow: 0 14px 42px -14px #183d2e30, 0 2px 8px #243c3106;
+  }
+
+  .quick-fields {
+    @apply grid-cols-2 items-center gap-x-3 gap-y-4 lg:grid-cols-[1.12fr_1fr_1fr_1fr_auto] lg:gap-0;
+  }
+
+  .quick-search .search-field {
+    @apply relative grid min-w-0 items-center gap-1 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-3 lg:px-5 xl:px-7;
+  }
+
+  .quick-search .search-field:first-child { @apply lg:pl-2; }
+  .quick-search .search-field + .search-field { @apply lg:border-l lg:border-line; }
+
+  .quick-search .search-symbol {
+    @apply hidden size-11 place-items-center rounded-full bg-wash text-[1.35rem] text-brand sm:grid lg:size-10 xl:size-12;
+  }
+
+  .quick-search .search-field label {
+    @apply cursor-pointer text-[0.8rem] font-normal text-muted sm:text-sm;
+  }
+
+  .quick-search .search-field :is(.search-date > div, .search-symbol + div) { @apply gap-0.5; }
+
+  .quick-search .field-control, .quick-search .search-date > span {
+    @apply h-7 min-w-0 rounded-md border-0 bg-transparent p-0 text-[0.94rem] font-medium sm:text-base;
+  }
+
+  .quick-search .search-date > span { left: 0; }
+  .quick-search .select-control select { @apply cursor-pointer truncate pr-5; }
+  .quick-search .select-control::after { @apply right-1 size-1.5 text-ink; }
+  .quick-search input::placeholder { @apply text-ink; }
+  .quick-search input[type=date] { @apply cursor-pointer; }
+  .quick-search .search-date:not(:focus-within) input::-webkit-calendar-picker-indicator {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+
   .editorial-link {
-    @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 transition-colors;
+    @apply inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-semibold transition-colors hover:underline hover:underline-offset-4;
   }
 
   .surface-panel {
-    @apply rounded-sm border border-line bg-surface;
+    @apply rounded-[1.35rem] border border-line bg-surface;
+    box-shadow: 0 5px 24px -12px rgb(21 54 43 / 12%);
+  }
+
+  .catalog-card {
+    @apply flex h-full min-w-0 flex-col overflow-hidden rounded-[1.35rem] border border-line bg-surface transition-all duration-300;
+  }
+
+  .catalog-card:hover {
+    @apply border-brand/25;
+    box-shadow: 0 12px 36px -15px rgb(21 54 43 / 22%);
+  }
+
+  .round-link {
+    @apply grid size-10 shrink-0 place-items-center rounded-full bg-wash text-xl text-brand transition-colors group-hover:bg-accent;
+  }
+
+  .feature-icon {
+    @apply grid size-11 shrink-0 place-items-center rounded-2xl bg-wash text-[1.35rem] text-brand;
+  }
+
+  .admin-table {
+    @apply overflow-x-auto rounded-2xl border border-line bg-surface;
+  }
+
+  .admin-table :is(td, th) {
+    @apply px-4 py-3.5;
+  }
+
+  .admin-table tbody tr:hover {
+    @apply bg-wash/50;
+  }
+
+  .admin-catalog-form fieldset {
+    @apply min-w-0;
   }
 }

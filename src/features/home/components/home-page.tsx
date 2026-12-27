@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatNumber } from "@/shared/lib/format";
+import { WorkspaceGallery } from "./workspace-gallery";
 import { BranchCard } from "@/features/branches/components/branch-card";
 import type { Branch } from "@/features/branches/branch";
 import type { Promotion } from "@/features/promotions/promotion";
@@ -36,48 +38,28 @@ export function HomePage({
   return (
     <>
       <section aria-labelledby="home-title">
-        <ContentContainer className="pt-7 sm:pt-10 lg:pt-12">
-          <div className="grid items-stretch gap-5 md:grid-cols-[0.88fr_1.12fr] md:gap-0">
-            <div className="flex flex-col items-start justify-center py-3 md:pr-7 lg:pr-12">
-              <p className="mb-5 flex items-center gap-2.5 text-sm font-medium text-brand lg:mb-7">
-                <span aria-hidden="true" className="h-2 w-6 bg-accent" />
-                Co-working space ในกรุงเทพฯ
+        <ContentContainer>
+          <div className="relative isolate flex min-h-95 items-center overflow-hidden rounded-[1.6rem] bg-brand-deep px-6 pt-8 pb-28 text-white sm:min-h-[clamp(27rem,37vw,32rem)] sm:rounded-[2rem] sm:px-[5%] sm:pt-12 sm:pb-24">
+            <WorkspaceGallery />
+            <div className="relative max-w-xl">
+              <p className="mb-4 flex items-center gap-2 text-xs font-medium tracking-[0.15em] sm:mb-5 sm:text-sm">
+                <Icon name="location" className="text-lg text-accent" /> BANGKOK, THAILAND
               </p>
-              <h1
-                id="home-title"
-                className="text-[clamp(2.7rem,4.65vw,4.4rem)] leading-[1.16] font-medium tracking-[-0.04em] text-brand"
-              >
-                จองพื้นที่ทำงาน
-                <br className="hidden min-[365px]:block" />
-                ตามสไตล์ของคุณ
+              <h1 id="home-title" className="text-[clamp(2.25rem,9vw,3.5rem)] leading-[1.16] font-semibold tracking-[-0.025em] sm:text-[clamp(3.4rem,5vw,4.6rem)]">
+                จองพื้นที่ทำงาน<br />
+                <span className="relative inline-block text-accent">
+                  ในแบบของคุณ
+                  <svg aria-hidden="true" className="absolute -top-[12%] -right-[12%] w-[12%]" viewBox="0 0 54 53" fill="none">
+                    <path d="M6 23Q11 12 14 4M20 31L43 12M28 44L50 40" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                  </svg>
+                </span>
               </h1>
-              <p className="mt-4 max-w-sm text-base leading-relaxed text-muted lg:mt-6">
-                เลือกโต๊ะทำงาน ห้องประชุม หรือห้องส่วนตัว
-                แล้วจองตามเวลาที่คุณต้องการ
+              <p className="mt-4 max-w-[28rem] text-[0.98rem] leading-relaxed text-white/95 sm:mt-5 sm:text-lg">
+                เลือกโต๊ะทำงาน ห้องประชุม หรือห้องส่วนตัว<br className="hidden sm:block" /> แล้วจองตามเวลาที่คุณต้องการ
               </p>
-              <a
-                href="#find-a-space"
-                className="editorial-link mt-4 text-brand hover:text-muted lg:mt-6"
-              >
-                เช็กพื้นที่ว่าง <Icon name="arrow" className="rotate-90" />
-              </a>
-            </div>
-            <div className="relative aspect-[3/2] overflow-hidden bg-wash md:aspect-auto md:min-h-93 lg:min-h-112">
-              <Image
-                src="/images/workora/hero-editorial.webp"
-                alt="คนทำงานและพูดคุยในโคเวิร์กกิ้งสเปซริมหน้าต่าง"
-                fill
-                preload
-                sizes="(min-width: 768px) 56vw, 100vw"
-                className="object-cover"
-              />
             </div>
           </div>
-
-          <div
-            id="find-a-space"
-            className="mt-5 scroll-mt-20 border-t-2 border-brand bg-wash sm:mt-7"
-          >
+          <div id="find-a-space" className="relative z-10 mx-3 -mt-9 scroll-mt-24 sm:mx-[4.5%] sm:-mt-13">
             <h2 className="sr-only">ค้นหาพื้นที่ว่าง</h2>
             <SpaceSearchForm branches={branches} today={today} compact />
           </div>
@@ -85,41 +67,33 @@ export function HomePage({
       </section>
 
       <section>
-        <ContentContainer className="pt-12 pb-12 sm:pt-16 sm:pb-16">
-          <SectionHeading
-            title="เลือกประเภทพื้นที่"
-            link={{ href: AppRoutes.spaces, label: "ดูพื้นที่ทั้งหมด" }}
-          />
-          <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
-            {spaceCategories.map(({ type, image }) => (
-              <Link
-                key={type}
-                href={AppRoutes.spacesByType(type)}
-                className="group grid grid-cols-[5.5rem_1fr] items-center gap-3 border-y border-line text-brand outline-offset-4 hover:bg-wash sm:block sm:border-t-0"
-              >
-                <div className="relative aspect-[5/4] overflow-hidden bg-wash sm:aspect-[16/9]">
-                  <Image
-                    src={image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 640px) 33vw, 88px"
-                    className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 py-3 pr-3 sm:py-4">
-                  <span className="text-lg font-medium sm:text-xl">
-                    {spaceTypes[type].label}
+        <ContentContainer className="py-11 sm:py-15">
+          <SectionHeading title="เลือกประเภทพื้นที่" link={{ href: AppRoutes.spaces, label: "ดูพื้นที่ทั้งหมด" }} />
+          <div className="grid gap-4 sm:grid-cols-3 lg:gap-6">
+            {spaceCategories.map(({ type, image }) => {
+              const rates = spaces.filter((space) => space.type === type).map((space) => space.hourlyPrice);
+              return (
+                <Link key={type} href={AppRoutes.spacesByType(type)}
+                  className="group relative flex aspect-[2.1] items-end justify-between overflow-hidden rounded-[1.35rem] bg-brand-deep p-5 text-white sm:aspect-[1.3] sm:p-4 lg:aspect-[1.58] lg:p-6">
+                  <Image src={image} alt="" fill sizes="(min-width: 640px) 33vw, 95vw"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-linear-to-t from-black/80 via-black/15 to-transparent" />
+                  <div className="relative">
+                    <h3 className="text-2xl font-semibold sm:text-xl lg:text-[1.7rem]">{spaceTypes[type].label}</h3>
+                    {rates.length > 0 && <p className="mt-1 text-sm text-white/95 lg:text-base">เริ่มต้น ฿{formatNumber(Math.min(...rates))} / ชม.</p>}
+                  </div>
+                  <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-white text-xl text-brand transition-colors group-hover:bg-accent lg:size-11">
+                    <Icon name="arrow" className="-rotate-45" />
                   </span>
-                  <Icon name="arrow" className="text-lg" />
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </ContentContainer>
       </section>
 
       {spaces.length > 0 && (
-        <section className="border-y border-line bg-wash">
+        <section className="bg-wash">
           <ContentContainer className="py-12 sm:py-16">
             <SectionHeading
               title="พื้นที่แนะนำ"
@@ -157,7 +131,7 @@ export function HomePage({
       {promotion && (
         <section>
           <ContentContainer className="pb-12 sm:pb-16">
-            <div className="grid items-center gap-5 bg-accent px-6 py-7 text-brand sm:grid-cols-[1fr_auto] sm:px-9">
+            <div className="grid items-center gap-5 rounded-3xl bg-accent px-6 py-7 text-brand-deep sm:grid-cols-[1fr_auto] sm:px-9">
               <div>
                 <p className="text-sm font-semibold">{promotion.offer}</p>
                 <h2 className="mt-1 text-2xl font-medium">{promotion.title}</h2>

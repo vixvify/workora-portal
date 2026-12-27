@@ -23,8 +23,8 @@ export default async function ContactPage() {
         {contact ? (
           <ContactDetails contact={contact} />
         ) : (
-          <section className="surface-panel grid justify-items-start gap-3 p-5 sm:p-6">
-            <h2 className="text-xl font-bold">ยังไม่มีข้อมูลติดต่อส่วนกลาง</h2>
+          <section className="surface-panel grid justify-items-start gap-3 p-6 sm:p-9">
+            <h2 className="text-xl font-bold">ติดต่อสาขาใกล้คุณ</h2>
             <p className="text-muted">ดูที่อยู่ เวลาเปิดทำการ และเส้นทางได้จากหน้าสาขา</p>
             <Button href={AppRoutes.branches} variant="outline">ดูสาขา</Button>
           </section>

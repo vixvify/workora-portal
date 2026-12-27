@@ -13,7 +13,7 @@ export function BranchCard({ branch }: BranchCardProps) {
       <Link
         href={AppRoutes.branch(branch.id)}
         aria-label={`ดูรายละเอียด ${branch.name}`}
-        className="group flex h-full flex-col border-b border-line transition-colors hover:border-brand"
+        className="group catalog-card"
       >
         <div className="relative aspect-[16/10] overflow-hidden bg-wash">
           <MediaImage
@@ -24,21 +24,21 @@ export function BranchCard({ branch }: BranchCardProps) {
             className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.035]"
           />
         </div>
-        <div className="flex flex-1 flex-col pt-4 pb-3">
+        <div className="flex flex-1 flex-col p-5">
           {branch.district && (
-            <p className="text-xs font-medium text-muted">{branch.district}</p>
+            <p className="flex items-center gap-1 text-sm font-medium text-brand"><Icon name="location" /> {branch.district}</p>
           )}
-          <h3 className="mt-1 text-xl leading-tight font-medium text-brand group-hover:underline group-hover:underline-offset-4">
+          <h3 className="mt-2 text-[1.4rem] leading-tight font-semibold text-ink group-hover:text-brand">
             {branch.name}
           </h3>
           {branch.transit && (
-            <p className="mt-1.5 text-sm text-muted">{branch.transit}</p>
+            <p className="mt-1.5 mb-3 text-sm text-muted">{branch.transit}</p>
           )}
           <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-            <p className="text-sm text-muted">
-              {formatHour(branch.openHour)}–{formatHour(branch.closeHour)} น.
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Icon name="clock" className="text-lg" />{formatHour(branch.openHour)}–{formatHour(branch.closeHour)} น.
             </p>
-            <Icon name="arrow" className="text-xl text-brand" />
+            <span className="round-link"><Icon name="arrow" className="-rotate-45" /></span>
           </div>
         </div>
       </Link>

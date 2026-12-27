@@ -33,7 +33,7 @@ export function AdminBookingList({
       <form
         action={AdminRoutes.bookings}
         key={JSON.stringify(query)}
-        className="admin-catalog-form grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        className="admin-catalog-form surface-panel grid items-end p-5 gap-3 sm:grid-cols-2 xl:grid-cols-3"
       >
         <Input name="search" label="ค้นหารายการ" placeholder="รหัสจอง ชื่อพื้นที่ หรืออีเมล" defaultValue={search} maxLength={150} />
         <Select name="filter" label="สถานะ" defaultValue={filter ?? ""}>
@@ -66,7 +66,7 @@ export function AdminBookingList({
       {result.items.length === 0 ? (
         <EmptyState title="ไม่พบรายการจอง" />
       ) : (
-        <div className="overflow-x-auto rounded-sm border border-line bg-surface">
+        <div className="admin-table">
           <table className="w-full min-w-195 text-left text-sm">
             <thead className="bg-wash text-ink">
               <tr>

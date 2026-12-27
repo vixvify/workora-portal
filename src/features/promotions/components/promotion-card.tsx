@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { AppRoutes } from "@/shared/routes/routes";
@@ -7,11 +8,15 @@ export function PromotionCard({
   promotion,
 }: Readonly<{ promotion: Promotion }>) {
   return (
-    <article className="flex h-full flex-col border-y border-line bg-surface px-5 py-6 sm:px-7">
-      <p className="mb-4 w-fit bg-accent px-2 py-1 text-base font-semibold text-brand">
+    <article className="surface-panel grid overflow-hidden md:grid-cols-[.85fr_1.15fr]">
+      <div className="relative min-h-52">
+        <Image src="/images/workora/lounge.webp" alt="" fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
+      </div>
+      <div className="p-6 sm:p-9">
+      <p className="mb-4 w-fit rounded-full bg-accent px-2 py-1 text-base font-semibold text-brand">
         {promotion.offer}
       </p>
-      <h2 className="text-2xl font-medium text-brand">{promotion.title}</h2>
+      <h2 className="text-3xl font-semibold text-ink">{promotion.title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         {promotion.description}
       </p>
@@ -31,6 +36,7 @@ export function PromotionCard({
       >
         สอบถามโปรโมชั่น
       </Button>
+      </div>
     </article>
   );
 }

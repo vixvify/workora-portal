@@ -17,9 +17,9 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
       <Link
         href={AppRoutes.space(space.id, date)}
         aria-label={`ดูรายละเอียด ${space.name}`}
-        className="group flex h-full flex-col border-b border-line transition-colors hover:border-brand"
+        className="group catalog-card"
       >
-        <div className="relative aspect-[16/10] overflow-hidden bg-wash">
+        <div className="relative aspect-[16/9] overflow-hidden bg-wash">
           <MediaImage
             src={space.image}
             alt={space.imageAlt}
@@ -27,31 +27,32 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 95vw"
             className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.035]"
           />
-        </div>
-        <div className="flex flex-1 flex-col pt-4 pb-3">
-          <p className="text-xs font-medium text-muted">
+          <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-brand-deep shadow-sm">
+            <Icon name={spaceTypes[space.type].icon} className="text-base" />
             {spaceTypes[space.type].label}
-          </p>
-          <h3 className="mt-1 text-xl leading-tight font-medium text-brand group-hover:underline group-hover:underline-offset-4">
+          </span>
+        </div>
+        <div className="flex flex-1 flex-col p-5">
+          <h3 className="text-[1.4rem] leading-tight font-semibold text-ink group-hover:text-brand">
             {space.name}
           </h3>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+          <p className="mt-2 mb-5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
             {branchName && (
               <>
-                <span>{branchName}</span>
+                <Icon name="location" className="text-base" /><span>{branchName}</span>
                 <span aria-hidden="true">·</span>
               </>
             )}
-            <span>{formatNumber(space.capacity)} คน</span>
+            <Icon name="people" className="text-base" /><span>{formatNumber(space.capacity)} คน</span>
           </p>
-          <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-brand">
+          <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-brand">
             <p className="text-sm text-muted">
-              <strong className="text-lg font-semibold text-brand">
+              <strong className="text-xl font-semibold text-brand">
                 ฿{formatNumber(space.hourlyPrice)}
               </strong>{" "}
               / ชม.
             </p>
-            <Icon name="arrow" className="text-xl" />
+            <span className="round-link"><Icon name="arrow" className="-rotate-45" /></span>
           </div>
         </div>
       </Link>

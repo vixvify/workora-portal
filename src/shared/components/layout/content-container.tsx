@@ -6,7 +6,7 @@ type ContentContainerProps = ComponentPropsWithoutRef<"div"> & {
 
 const widthClasses = {
   narrow: "max-w-4xl",
-  wide: "max-w-[82rem]",
+  wide: "max-w-[85rem]",
   full: "max-w-none",
 } as const;
 
@@ -17,7 +17,7 @@ export function ContentContainer({
 }: ContentContainerProps) {
   return (
     <div
-      className={`mx-auto w-full px-5 sm:px-8 lg:px-10 ${widthClasses[contentWidth]} ${className ?? ""}`}
+      className={`mx-auto w-full px-4 sm:px-7 lg:px-10 ${widthClasses[contentWidth]} ${className ?? ""}`}
       {...props}
     />
   );

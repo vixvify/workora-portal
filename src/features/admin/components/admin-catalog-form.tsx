@@ -67,7 +67,7 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
       </div>
       <form
         onSubmit={submit}
-        className="admin-catalog-form rounded-sm border border-line bg-surface p-5 sm:p-6"
+        className="admin-catalog-form surface-panel p-5 sm:p-6"
       >
         <input type="hidden" name="updatedAt" value={record?.updatedAt ?? ""} />
         <fieldset disabled={pending} className="grid gap-5">
@@ -105,7 +105,7 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
           )}
           <div className="grid gap-3 border-t border-line pt-4">
             {record?.imageUrl && !removeImage && (
-              <div className="relative aspect-video w-full max-w-80 overflow-hidden rounded-sm bg-wash">
+              <div className="relative aspect-video w-full max-w-80 overflow-hidden rounded-2xl bg-wash">
                 <MediaImage
                   src={record.imageUrl}
                   alt={record.imageAlt ?? record.name}
