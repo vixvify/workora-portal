@@ -11,10 +11,17 @@ type SpaceListProps = {
   spaces: readonly Space[];
   branches: readonly Branch[];
   date?: string;
+  durationHours?: number;
   today: string;
 };
 
-export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
+export function SpaceList({
+  spaces,
+  branches,
+  date,
+  durationHours,
+  today,
+}: SpaceListProps) {
   const branchNames = new Map(branches.map(({ id, name }) => [id, name]));
 
   return (
@@ -38,6 +45,7 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
               space={space}
               branchName={branchNames.get(space.branchId)}
               date={date}
+              durationHours={durationHours}
             />
           ))}
         </div>
@@ -47,7 +55,7 @@ export function SpaceList({ spaces, branches, date, today }: SpaceListProps) {
           title="ไม่พบพื้นที่ที่ตรงกับเงื่อนไข"
           description={
             date && date < today
-              ? "กรุณาเลือกวันที่วันนี้หรือวันถัดไปเพื่อดูช่วงเวลาที่ว่าง"
+              ? "กรุณาเลือกวันนี้หรือวันถัดไปเพื่อดูช่วงเวลาที่ว่าง"
               : "ลองปรับตัวกรองสาขา ประเภท หรือช่วงเวลาเพื่อดูพื้นที่เพิ่มเติม"
           }
           action={

@@ -1,4 +1,5 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -50,7 +51,8 @@ export function CredentialsForm({ mode, enabled, next }: CredentialsFormProps) {
         setError(name as AuthField, { type: "server", message });
       }
       toast.error(result.message ?? Object.values(result.fieldErrors ?? {})[0]);
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       toast.error(
         isRegister
           ? AUTH_MESSAGES.submit.registerFailed

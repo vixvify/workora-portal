@@ -2,7 +2,11 @@ import Chip from "@mui/material/Chip";
 import Link from "next/link";
 import { Icon } from "@/shared/components/ui/icon";
 import { MediaImage } from "@/shared/components/ui/media-image";
-import { formatNumber } from "@/shared/lib/format";
+import {
+  formatCalendarDate,
+  formatHour,
+  formatNumber,
+} from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
 import { spaceTypes, type Space } from "../space";
 
@@ -10,13 +14,26 @@ type SpaceCardProps = {
   space: Space;
   branchName?: string;
   date?: string;
+  durationHours?: number;
 };
 
-export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
+export function SpaceCard({
+  space,
+  branchName,
+  date,
+  durationHours,
+}: SpaceCardProps) {
+  const start = space.matchingStartHour ?? undefined;
+  const hours = durationHours ?? 1;
   return (
     <article>
       <Link
-        href={AppRoutes.space(space.id, date)}
+        href={AppRoutes.space(
+          space.id,
+          date,
+          start,
+          start === undefined ? undefined : hours,
+        )}
         aria-label={`ดูรายละเอียด ${space.name}`}
         className="group catalog-card"
       >
@@ -51,12 +68,26 @@ export function SpaceCard({ space, branchName, date }: SpaceCardProps) {
             <Icon name="people" className="text-base" />
             <span>{formatNumber(space.capacity)} คน</span>
           </p>
+          {date && start !== undefined && (
+            <div className="mb-4 grid gap-1 rounded-xl bg-wash px-3.5 py-3 text-sm text-brand">
+              <span className="flex items-center gap-2">
+                <Icon name="calendar" />
+                {formatCalendarDate(date)}
+              </span>
+              <strong className="font-semibold">
+                {formatHour(start)}–{formatHour(start + hours)} น. · {hours} ชม.
+              </strong>
+            </div>
+          )}
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-brand">
             <p className="text-sm text-muted">
               <strong className="text-xl font-semibold text-brand">
-                ฿{formatNumber(space.hourlyPrice)}
+                ฿
+                {formatNumber(
+                  space.hourlyPrice * (start === undefined ? 1 : hours),
+                )}
               </strong>{" "}
-              / ชม.
+              {start === undefined ? "/ ชม." : "ก่อนหักสิทธิ์"}
             </p>
             <span className="round-link">
               <Icon name="arrow" className="-rotate-45" />

@@ -61,6 +61,7 @@ export function SpaceSearchForm({
       date: filters.date ?? "",
       people: filters.people?.toString() ?? "",
       ...(!compact && {
+        durationHours: filters.durationHours?.toString() ?? "",
         time: filters.time?.toString() ?? "",
         maxPrice: filters.maxPrice?.toString() ?? "",
       }),
@@ -82,6 +83,12 @@ export function SpaceSearchForm({
     hours.sort((left, right) => left - right);
   }
 
+  const longestDay = Math.max(
+    1,
+    filters.durationHours ?? 1,
+    ...branches.map((branch) => branch.closeHour - branch.openHour),
+  );
+
   return (
     <form
       noValidate
@@ -92,7 +99,7 @@ export function SpaceSearchForm({
       }`}
     >
       <div
-        className={`grid ${compact ? "quick-fields" : "items-start gap-4 sm:grid-cols-2 lg:grid-cols-3"}`}
+        className={`grid ${compact ? "quick-fields" : "items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"}`}
       >
         <SearchField icon="location">
           <Select label="สาขา" name="branch" control={control}>
@@ -130,6 +137,22 @@ export function SpaceSearchForm({
                 {formatHour(hour)} น.
               </MenuItem>
             ))}
+          </Select>
+        )}
+        {!compact && (
+          <Select
+            label="ระยะเวลาที่ต้องการ"
+            name="durationHours"
+            control={control}
+          >
+            <MenuItem value="">ไม่ระบุ</MenuItem>
+            {Array.from({ length: longestDay }, (_, i) => i + 1).map(
+              (hours) => (
+                <MenuItem key={hours} value={String(hours)}>
+                  {hours} ชั่วโมง
+                </MenuItem>
+              ),
+            )}
           </Select>
         )}
         <SearchField icon="people">
@@ -172,6 +195,9 @@ export function SpaceSearchForm({
           <Button href={AppRoutes.spaces} variant="ghost" size="small">
             ล้างตัวกรอง
           </Button>
+          <p className="text-sm text-muted sm:ml-auto">
+            ถ้าเลือกเวลาหรือระยะเวลาโดยไม่ระบุวัน ระบบจะค้นหาสำหรับวันนี้
+          </p>
         </div>
       )}
     </form>

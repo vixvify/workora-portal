@@ -1,3 +1,5 @@
+import { adminLines } from "./admin-lines.schema";
+import { ADMIN_MESSAGES } from "./admin.constants";
 import { integerText } from "@/shared/lib/validation";
 import { z } from "zod";
 import { ContactInfoSchema } from "@/features/contact/contact.schema";
@@ -30,19 +32,7 @@ const PromotionFormSchema = PromotionSchema.extend({
   title: z.string().trim().min(1).max(150),
   offer: z.string().trim().min(1).max(250),
   description: z.string().trim().max(2000),
-  terms: z
-    .string()
-    .transform((value) =>
-      value
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
-    )
-    .refine(
-      (lines) => lines.every((line) => line.length <= 500),
-      "กรุณากรอกไม่เกิน 500 ตัวอักษรต่อบรรทัด",
-    )
-    .pipe(z.array(z.string()).max(30)),
+  terms: adminLines(500),
 });
 
 const QuestionFormSchema = FaqSchema.extend({
@@ -55,7 +45,7 @@ const ContactFormSchema = ContactInfoSchema.extend({
   address: ContactInfoSchema.shape.address.max(1000),
   phone: z.union(
     [z.literal("").transform(() => null), z.e164()],
-    "กรุณาใส่รหัสประเทศ เช่น +6621234567",
+    ADMIN_MESSAGES.phone,
   ),
 });
 

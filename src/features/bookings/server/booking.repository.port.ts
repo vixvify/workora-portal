@@ -1,7 +1,14 @@
 import type { PaginatedResponse } from "@/shared/types/response";
-import type { Booking, BookingFilter, BookingQuote, CreateBooking, QuoteRequest } from "../booking";
+import type {
+  Booking,
+  BookingFilter,
+  BookingQuote,
+  CreateBooking,
+  QuoteRequest,
+} from "../booking";
 
 export interface BookingRepository {
+  downloadCalendar(token: string, id: string): Promise<string>;
   findMany(
     token: string,
     page: number,

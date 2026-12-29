@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { authService } from "@/container";
-import { appErrorMessage, isAppError } from "@/shared/errors/app.error";
+import { registrationFailure } from "./auth.errors";
+import { appErrorMessage } from "@/shared/errors/app.error";
 import { AppRoutes } from "@/shared/routes/routes";
 import type { AuthFormState, AuthMode } from "../auth";
 import { AUTH_MESSAGES, AUTH_NOTICES } from "../auth.constants";
@@ -22,9 +23,11 @@ import {
 import { authConfig } from "./auth.config";
 import { startGoogleFlow } from "./google-flow";
 
-export async function loginAction(input: unknown, next?: string): Promise<AuthFormState> {
-  if (!authService)
-    return { message: AUTH_MESSAGES.submit.unavailable };
+export async function loginAction(
+  input: unknown,
+  next?: string,
+): Promise<AuthFormState> {
+  if (!authService) return { message: AUTH_MESSAGES.submit.unavailable };
 
   const result = LoginSchema.safeParse(input);
   if (!result.success) {
@@ -34,15 +37,19 @@ export async function loginAction(input: unknown, next?: string): Promise<AuthFo
   try {
     await setAuthSession(await authService.login(result.data));
   } catch (error) {
-    return { message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed) };
+    return {
+      message: appErrorMessage(error, AUTH_MESSAGES.submit.loginFailed),
+    };
   }
 
   return { redirectTo: getAuthDestination(next) ?? AppRoutes.home };
 }
 
-export async function registerAction(input: unknown, next?: string): Promise<AuthFormState> {
-  if (!authService)
-    return { message: AUTH_MESSAGES.submit.unavailable };
+export async function registerAction(
+  input: unknown,
+  next?: string,
+): Promise<AuthFormState> {
+  if (!authService) return { message: AUTH_MESSAGES.submit.unavailable };
 
   const result = RegisterSchema.safeParse(input);
   if (!result.success) {
@@ -53,24 +60,30 @@ export async function registerAction(input: unknown, next?: string): Promise<Aut
   try {
     await authService.register({ name, email, password });
   } catch (error) {
-    const message = appErrorMessage(error, AUTH_MESSAGES.submit.registerFailed);
-    if (isAppError(error, 409)) return { fieldErrors: { email: message } };
-    if (isAppError(error, 400) && error.code === "WEAK_PASSWORD")
-      return { fieldErrors: { password: message } };
-    return { message };
+    return registrationFailure(error);
   }
 
   const destination = getAuthDestination(next);
-  return { redirectTo: destination ? AppRoutes.loginFor(destination) : AppRoutes.login };
+  return {
+    redirectTo: destination ? AppRoutes.loginFor(destination) : AppRoutes.login,
+  };
 }
 
-export async function startGoogleAction(requestedMode: string, destination?: string) {
+export async function startGoogleAction(
+  requestedMode: string,
+  destination?: string,
+) {
   const mode = AuthModeSchema.safeParse(requestedMode).data ?? "login";
   const next = getAuthDestination(destination);
   const failed = AuthRoutes.googleSignInFailure(mode, next);
   if (!authService || !authConfig.googleRedirectUri) redirect(failed);
 
-  const authorizationUrl = await prepareGoogleSignIn(authService, authConfig.googleRedirectUri, { mode, next }, failed);
+  const authorizationUrl = await prepareGoogleSignIn(
+    authService,
+    authConfig.googleRedirectUri,
+    { mode, next },
+    failed,
+  );
   redirect(authorizationUrl);
 }
 
@@ -81,7 +94,8 @@ async function prepareGoogleSignIn(
   failed: string,
 ) {
   try {
-    const { authorizationUrl, transaction, state } = await service.startGoogle(redirectUri);
+    const { authorizationUrl, transaction, state } =
+      await service.startGoogle(redirectUri);
     await startGoogleFlow({ ...destination, transaction, state });
     return authorizationUrl;
   } catch {

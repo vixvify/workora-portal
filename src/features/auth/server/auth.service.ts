@@ -1,72 +1,70 @@
 import "server-only";
+import { createServiceRequest } from "@/shared/lib/service-request";
+import { handleAuthError } from "./auth.errors";
 import { isWorkoraHttpError } from "@/shared/errors/workora.error";
 import { AUTH_MESSAGES, AUTH_NOTICES } from "../auth.constants";
 import type { GoogleCallback, LoginInput, RegisterInput } from "../auth";
-import { GoogleAuthorizationSchema, GoogleCallbackRequestSchema } from "../auth.schema";
-import { handleAuthError } from "./auth.errors";
+import {
+  GoogleAuthorizationSchema,
+  GoogleCallbackRequestSchema,
+} from "../auth.schema";
 import type { AuthRepository } from "./auth.repository.port";
+
+const request = createServiceRequest(handleAuthError);
 
 export class AuthService {
   constructor(private readonly repository: AuthRepository) {}
 
-  async register(input: RegisterInput) {
-    try {
-      await this.repository.register(input);
-    } catch (error) {
-      return handleAuthError(error, AUTH_MESSAGES.submit.registerFailed);
-    }
+  register(input: RegisterInput) {
+    return request(AUTH_MESSAGES.submit.registerFailed, () =>
+      this.repository.register(input),
+    );
   }
 
-  async login(input: LoginInput) {
-    try {
-      return await this.repository.login(input);
-    } catch (error) {
-      return handleAuthError(error, AUTH_MESSAGES.submit.loginFailed);
-    }
+  login(input: LoginInput) {
+    return request(AUTH_MESSAGES.submit.loginFailed, () =>
+      this.repository.login(input),
+    );
   }
 
-  async getSessionUser(token: string) {
-    try {
-      return await this.repository.findSessionUser(token);
-    } catch (error) {
-      if (isWorkoraHttpError(error, 401)) return undefined;
-      return handleAuthError(error, AUTH_MESSAGES.submit.loginFailed);
-    }
+  getSessionUser(token: string) {
+    return request(
+      AUTH_MESSAGES.submit.loginFailed,
+      () => this.repository.findSessionUser(token),
+      (error) => isWorkoraHttpError(error, 401),
+    );
   }
 
-  async logout(token: string) {
-    try {
-      await this.repository.logout(token);
-    } catch (error) {
-      if (!isWorkoraHttpError(error, 401))
-        return handleAuthError(error, AUTH_NOTICES["logout-failed"]);
-    }
+  logout(token: string) {
+    return request(
+      AUTH_NOTICES["logout-failed"],
+      () => this.repository.logout(token),
+      (error) => isWorkoraHttpError(error, 401),
+    );
   }
 
-  async startGoogle(redirectUri: string) {
-    try {
+  startGoogle(redirectUri: string) {
+    return request(AUTH_NOTICES["google-failed"], async () => {
       const start = await this.repository.startGoogle(redirectUri);
-      const authorization = GoogleAuthorizationSchema(redirectUri).parse(start.authorizationUrl);
+      const authorization = GoogleAuthorizationSchema(redirectUri).parse(
+        start.authorizationUrl,
+      );
       return { ...authorization, transaction: start.transaction };
-    } catch (error) {
-      return handleAuthError(error, AUTH_NOTICES["google-failed"]);
-    }
+    });
   }
 
-  async completeGoogle(
+  completeGoogle(
     input: GoogleCallback,
     flow: { transaction: string; state: string },
     redirectUri: string,
   ) {
-    const request = GoogleCallbackRequestSchema(flow.state).parse({
+    const payload = GoogleCallbackRequestSchema(flow.state).parse({
       ...input,
       transaction: flow.transaction,
       redirectUri,
     });
-    try {
-      return await this.repository.completeGoogle(request);
-    } catch (error) {
-      return handleAuthError(error, AUTH_NOTICES["google-failed"]);
-    }
+    return request(AUTH_NOTICES["google-failed"], () =>
+      this.repository.completeGoogle(payload),
+    );
   }
 }

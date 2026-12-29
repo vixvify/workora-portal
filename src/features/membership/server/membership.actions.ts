@@ -1,4 +1,5 @@
 "use server";
+import { MEMBERSHIP_MESSAGES } from "../membership.constants";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -12,13 +13,16 @@ export async function enrollAction(input: unknown) {
   const token = await readAuthToken();
   if (!token) redirect(AppRoutes.loginFor(AppRoutes.membership));
   const parsed = EnrollmentSchema.safeParse(input);
-  if (!parsed.success) return { message: "กรุณาตรวจสอบแพ็กเกจและสาขา" };
+  if (!parsed.success) return { message: MEMBERSHIP_MESSAGES.invalid };
   try {
     await membershipService.enroll(token, parsed.data);
   } catch (error) {
-    if (isAppError(error, 401)) redirect(AppRoutes.loginFor(AppRoutes.membership));
+    if (isAppError(error, 401))
+      redirect(AppRoutes.loginFor(AppRoutes.membership));
     revalidatePath(AppRoutes.membership);
-    return { message: appErrorMessage(error, "สมัครสมาชิกไม่สำเร็จ") };
+    return {
+      message: appErrorMessage(error, MEMBERSHIP_MESSAGES.enrollFailed),
+    };
   }
   revalidatePath(AppRoutes.membership);
   return { message: null };

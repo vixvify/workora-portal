@@ -1,7 +1,9 @@
+import { SPACE_MESSAGES } from "./space.constants";
 import { z } from "zod";
 import { BranchIdSchema } from "@/features/branches/branch.schema";
 import { PublicImageSchema } from "@/shared/lib/public-image.schema";
 import {
+  DurationHoursSchema,
   integerText,
   optionalSearchParam,
   PublicIdSchema,
@@ -24,6 +26,7 @@ export const SpaceSchema = z.object({
   capacity: z.number().int().positive(),
   hourlyPrice: z.number().int().nonnegative(),
   amenities: z.array(z.string()),
+  matchingStartHour: StartHourSchema.nullish(),
 });
 
 export const AvailabilitySlotSchema = z.object({
@@ -39,6 +42,7 @@ export const SpaceAvailabilitySchema = AvailabilitySlotSchema.array().refine(
 
 const PeopleSchema = integerText(z.number().int().min(1).max(1000));
 const PriceSchema = integerText(z.number().int().min(0).max(1000000));
+const DurationSchema = integerText(DurationHoursSchema);
 const HourSchema = integerText(StartHourSchema);
 
 export const SearchSpaceQuerySchema = z.object({
@@ -46,19 +50,19 @@ export const SearchSpaceQuerySchema = z.object({
   type: optionalSearchParam(SpaceTypeSchema),
   date: optionalSearchParam(SpaceDateSchema),
   time: optionalSearchParam(HourSchema),
+  durationHours: optionalSearchParam(DurationSchema),
   people: optionalSearchParam(PeopleSchema),
   maxPrice: optionalSearchParam(PriceSchema),
 });
 
 export const SpaceAvailabilityQuerySchema = SearchSpaceQuerySchema.pick({
   date: true,
+  time: true,
+  durationHours: true,
 });
 
 const visitDateSchema = (today: string) =>
-  SpaceDateSchema.refine(
-    (date) => date >= today,
-    "กรุณาเลือกวันนี้หรือวันที่ถัดไป",
-  );
+  SpaceDateSchema.refine((date) => date >= today, SPACE_MESSAGES.date);
 
 export const SpaceFilterSchema = (today: string) =>
   z.object({
@@ -66,9 +70,10 @@ export const SpaceFilterSchema = (today: string) =>
     type: z.literal("").or(SpaceTypeSchema),
     date: z.literal("").or(visitDateSchema(today)),
     time: z.literal("").or(HourSchema).optional(),
-    people: z.union([z.literal(""), PeopleSchema], "กรุณาระบุ 1–1,000 คน"),
+    durationHours: z.literal("").or(DurationSchema).optional(),
+    people: z.union([z.literal(""), PeopleSchema], SPACE_MESSAGES.people),
     maxPrice: z
-      .union([z.literal(""), PriceSchema], "กรุณาระบุราคา 0–1,000,000 บาท")
+      .union([z.literal(""), PriceSchema], SPACE_MESSAGES.price)
       .optional(),
   });
 

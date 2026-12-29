@@ -1,7 +1,14 @@
 import "server-only";
-import { WorkoraHttpError } from "@/shared/errors/workora.error";
-
+import {
+  createFeatureErrorHandler,
+  isWorkoraHttpError,
+} from "@/shared/errors/workora.error";
+import { CONTACT_MESSAGES } from "../contact.constants";
 export function isContactUnavailable(error: unknown) {
-  return error instanceof WorkoraHttpError
-    && (error.statusCode === "CONTACT_UNAVAILABLE" || error.status === 503);
+  return (
+    isWorkoraHttpError(error, 503) && error.statusCode === "CONTACT_UNAVAILABLE"
+  );
 }
+export const handleContactError = createFeatureErrorHandler({
+  CONTENT_UNAVAILABLE: CONTACT_MESSAGES.loadFailed,
+});

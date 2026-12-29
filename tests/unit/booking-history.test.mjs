@@ -1,23 +1,6 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import path from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
-
-const srcRoot = path.resolve(import.meta.dirname, "../../src");
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@/")) {
-      const target = path.join(srcRoot, specifier.slice(2));
-      return nextResolve(`${pathToFileURL(target).href}.ts`, context);
-    }
-    if (specifier === "../booking" && context.parentURL?.endsWith("/booking.factory.ts")) {
-      return nextResolve("../booking.ts", context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
+import "./register-source.mjs";
 
 const { createBookingHistory } = await import(
   "../../src/features/bookings/server/booking.factory.ts"

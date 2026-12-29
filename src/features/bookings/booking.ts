@@ -1,5 +1,11 @@
 import type { z } from "zod";
-import type { BookingSchema, BookingFilterSchema, BookingQuoteSchema, QuoteRequestSchema, CreateBookingSchema } from "./booking.schema";
+import type {
+  BookingSchema,
+  BookingFilterSchema,
+  BookingQuoteSchema,
+  QuoteRequestSchema,
+  CreateBookingSchema,
+} from "./booking.schema";
 
 export type Booking = z.infer<typeof BookingSchema>;
 export type BookingFilter = z.infer<typeof BookingFilterSchema>;
@@ -15,9 +21,15 @@ export type QuoteRequest = z.infer<typeof QuoteRequestSchema>;
 export type CreateBooking = z.infer<typeof CreateBookingSchema>;
 export type BookingActionState = { message?: string; created?: boolean };
 
+export function canExportBooking(booking: Booking, now: number) {
+  return booking.status === "Confirmed" && Date.parse(booking.endAt) > now;
+}
+
 export function canCancelBooking(booking: Booking, now: number) {
-  return (booking.status === "Confirmed" || booking.status === "PendingPayment")
-    && Date.parse(booking.startAt) > now;
+  return (
+    (booking.status === "Confirmed" || booking.status === "PendingPayment") &&
+    Date.parse(booking.startAt) > now
+  );
 }
 
 export type BookingHistoryItem = {
@@ -35,4 +47,5 @@ export type BookingHistoryItem = {
   isPaid: boolean;
   covered: boolean;
   canCancel: boolean;
+  canExport: boolean;
 };

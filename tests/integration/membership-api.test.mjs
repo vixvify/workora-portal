@@ -76,7 +76,9 @@ test("publish, enroll, protect benefits under concurrent bookings, and release o
   const created = attempts.find((x) => x.status === 201).data;
   assert.equal(created.memberDiscount, price.memberDiscount);
   assert.equal((await account()).usedHours, 1);
-  assert.equal((await quote(booking)).memberDiscount, 0);
+  // Request a free interval whichever concurrent booking won.
+  const freeHour = attempts[0].status === 201 ? 14 : 10;
+  assert.equal((await quote({ ...booking, startHour: freeHour })).memberDiscount, 0);
   const cancel = async (id) => call("bookings/" + id + "/cancel", token, {});
   await cancel(created.id);
   assert.equal((await account()).usedHours, 0);

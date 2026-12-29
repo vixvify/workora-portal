@@ -1,80 +1,95 @@
 import "server-only";
+import { createServiceRequest } from "@/shared/lib/service-request";
+import { handleAdminError } from "./admin.errors";
+import { ADMIN_MESSAGES } from "../admin.constants";
 import type { PortalContent } from "../content.schema";
 import { isWorkoraHttpError } from "@/shared/errors/workora.error";
-import type { MemberQuery, AdminBookingQuery, BranchInput, SpaceInput } from "../admin";
-import { handleAdminError } from "./admin.errors";
+import type {
+  MemberQuery,
+  AdminBookingQuery,
+  BranchInput,
+  SpaceInput,
+} from "../admin";
 import type { AdminRepository } from "./admin.repository.port";
+
+const request = createServiceRequest(handleAdminError);
 
 export class AdminService {
   constructor(private readonly repository: AdminRepository) {}
 
   getMembers(token: string, filters: MemberQuery) {
-    return this.read(() => this.repository.findMembers(token, filters));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findMembers(token, filters),
+    );
   }
 
   getOverview(token: string) {
-    return this.read(() => this.repository.findOverview(token));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findOverview(token),
+    );
   }
 
   getContent(token: string) {
-    return this.read(() => this.repository.findContent(token));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findContent(token),
+    );
   }
 
-  async publish(token: string, data: PortalContent) {
-    try {
-      return await this.repository.publish(token, data);
-    } catch (error) {
-      return handleAdminError(error, "เผยแพร่ข้อมูลไม่สำเร็จ");
-    }
+  publish(token: string, data: PortalContent) {
+    return request(ADMIN_MESSAGES.publishFailed, () =>
+      this.repository.publish(token, data),
+    );
   }
 
   getBranches(token: string) {
-    return this.read(() => this.repository.findBranches(token));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findBranches(token),
+    );
   }
-  async getBranch(token: string, id: string) {
-    try {
-      return await this.repository.findBranch(token, id);
-    } catch (error) {
-      if (isWorkoraHttpError(error, 404)) return undefined;
-      return handleAdminError(error, "โหลดข้อมูลหลังบ้านไม่สำเร็จ");
-    }
+  getBranch(token: string, id: string) {
+    return request(
+      ADMIN_MESSAGES.loadFailed,
+      () => this.repository.findBranch(token, id),
+      (error) => isWorkoraHttpError(error, 404),
+    );
   }
   getSpaces(token: string, branch?: string) {
-    return this.read(() => this.repository.findSpaces(token, branch));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findSpaces(token, branch),
+    );
   }
-  async getSpace(token: string, id: string) {
-    try {
-      return await this.repository.findSpace(token, id);
-    } catch (error) {
-      if (isWorkoraHttpError(error, 404)) return undefined;
-      return handleAdminError(error, "โหลดข้อมูลหลังบ้านไม่สำเร็จ");
-    }
+  getSpace(token: string, id: string) {
+    return request(
+      ADMIN_MESSAGES.loadFailed,
+      () => this.repository.findSpace(token, id),
+      (error) => isWorkoraHttpError(error, 404),
+    );
   }
   getBookings(token: string, query: AdminBookingQuery) {
-    return this.read(() => this.repository.findBookings(token, query));
+    return request(ADMIN_MESSAGES.loadFailed, () =>
+      this.repository.findBookings(token, query),
+    );
   }
 
-  async saveBranch(token: string, id: string | undefined, input: BranchInput, image?: File) {
-    try {
-      return await this.repository.saveBranch(token, id, input, image);
-    } catch (error) {
-      return handleAdminError(error, "บันทึกสาขาไม่สำเร็จ");
-    }
+  saveBranch(
+    token: string,
+    id: string | undefined,
+    input: BranchInput,
+    image?: File,
+  ) {
+    return request(ADMIN_MESSAGES.saveBranchFailed, () =>
+      this.repository.saveBranch(token, id, input, image),
+    );
   }
 
-  async saveSpace(token: string, id: string | undefined, input: SpaceInput, image?: File) {
-    try {
-      return await this.repository.saveSpace(token, id, input, image);
-    } catch (error) {
-      return handleAdminError(error, "บันทึกพื้นที่ไม่สำเร็จ");
-    }
-  }
-
-  private async read<T>(operation: () => Promise<T>) {
-    try {
-      return await operation();
-    } catch (error) {
-      return handleAdminError(error, "โหลดข้อมูลหลังบ้านไม่สำเร็จ");
-    }
+  saveSpace(
+    token: string,
+    id: string | undefined,
+    input: SpaceInput,
+    image?: File,
+  ) {
+    return request(ADMIN_MESSAGES.saveSpaceFailed, () =>
+      this.repository.saveSpace(token, id, input, image),
+    );
   }
 }

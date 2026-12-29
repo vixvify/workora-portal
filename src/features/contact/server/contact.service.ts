@@ -1,16 +1,19 @@
 import "server-only";
-import { isContactUnavailable } from "./contact.errors";
+import { createServiceRequest } from "@/shared/lib/service-request";
+import { handleContactError, isContactUnavailable } from "./contact.errors";
+import { CONTACT_MESSAGES } from "../contact.constants";
 import type { ContactRepository } from "./contact.repository.port";
+
+const request = createServiceRequest(handleContactError);
 
 export class ContactService {
   constructor(private readonly repository: ContactRepository) {}
 
-  async getContactInfo() {
-    try {
-      return await this.repository.findContactInfo();
-    } catch (error) {
-      if (isContactUnavailable(error)) return undefined;
-      throw error;
-    }
+  getContactInfo() {
+    return request(
+      CONTACT_MESSAGES.loadFailed,
+      () => this.repository.findContactInfo(),
+      isContactUnavailable,
+    );
   }
 }

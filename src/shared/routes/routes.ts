@@ -2,8 +2,15 @@ export const AppRoutes = {
   home: "/",
   spaces: "/spaces",
   spacesByType: (type: string) => `/spaces?${new URLSearchParams({ type })}`,
-  space: (id: string, date?: string) =>
-    `/spaces/${encodeURIComponent(id)}${date ? `?${new URLSearchParams({ date })}` : ""}`,
+  space: (id: string, date?: string, time?: number, durationHours?: number) => {
+    const query = new URLSearchParams();
+    if (date) query.set("date", date);
+    if (time !== undefined) query.set("time", String(time));
+    if (durationHours !== undefined)
+      query.set("durationHours", String(durationHours));
+    const path = "/spaces/" + encodeURIComponent(id);
+    return query.size ? path + "?" + query : path;
+  },
   branches: "/branches",
   branch: (id: string) => `/branches/${encodeURIComponent(id)}`,
   membership: "/membership",

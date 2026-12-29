@@ -1,4 +1,5 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,10 +32,15 @@ export function CancelBookingForm({
     defaultValues: { id },
   });
   const handleConfirm = handleSubmit(async (input) => {
-    const next = await cancelBookingAction(input);
-    if (next.message) toast.error(next.message);
-    else toast.success(BOOKING_MESSAGES.cancelSuccess);
-    setConfirmOpen(false);
+    try {
+      const next = await cancelBookingAction(input);
+      if (next.message) toast.error(next.message);
+      else toast.success(BOOKING_MESSAGES.cancelSuccess);
+      setConfirmOpen(false);
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error(BOOKING_MESSAGES.cancelFailed);
+    }
   });
 
   return (

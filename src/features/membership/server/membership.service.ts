@@ -1,34 +1,33 @@
 import "server-only";
+import { createServiceRequest } from "@/shared/lib/service-request";
+import { handleMembershipError } from "./membership.errors";
+import { MEMBERSHIP_MESSAGES } from "../membership.constants";
 import { isWorkoraHttpError } from "@/shared/errors/workora.error";
 import type { Enrollment } from "../membership";
-import { handleMembershipError } from "./membership.errors";
 import type { MembershipRepository } from "./membership.repository.port";
+
+const request = createServiceRequest(handleMembershipError);
 
 export class MembershipService {
   constructor(private readonly repository: MembershipRepository) {}
 
-  async getPlans() {
-    try {
-      return await this.repository.findMany();
-    } catch (error) {
-      return handleMembershipError(error, "โหลดแพ็กเกจไม่สำเร็จ");
-    }
+  getPlans() {
+    return request(MEMBERSHIP_MESSAGES.plansFailed, () =>
+      this.repository.findMany(),
+    );
   }
 
-  async getAccount(token: string) {
-    try {
-      return await this.repository.findAccount(token);
-    } catch (error) {
-      if (isWorkoraHttpError(error, 401)) return undefined;
-      return handleMembershipError(error, "โหลดสิทธิ์สมาชิกไม่สำเร็จ");
-    }
+  getAccount(token: string) {
+    return request(
+      MEMBERSHIP_MESSAGES.accountFailed,
+      () => this.repository.findAccount(token),
+      (error) => isWorkoraHttpError(error, 401),
+    );
   }
 
-  async enroll(token: string, request: Enrollment) {
-    try {
-      return await this.repository.enroll(token, request);
-    } catch (error) {
-      return handleMembershipError(error, "สมัครสมาชิกไม่สำเร็จ");
-    }
+  enroll(token: string, request: Enrollment) {
+    return request(MEMBERSHIP_MESSAGES.enrollFailed, () =>
+      this.repository.enroll(token, request),
+    );
   }
 }
