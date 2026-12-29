@@ -1,3 +1,4 @@
+import { BOOKING_MESSAGES } from "./booking.constants";
 import { z } from "zod";
 import { SpaceDateSchema, SpaceIdSchema } from "@/features/spaces/space.schema";
 import { PaginatedResponseSchema } from "@/shared/lib/api-response";
@@ -36,11 +37,11 @@ export const QuoteRequestSchema = z.object({
   date: SpaceDateSchema,
   startHour: z
     .string()
-    .min(1, "กรุณาเลือกเวลาเริ่ม")
+    .min(1, BOOKING_MESSAGES.start)
     .pipe(integerText(StartHourSchema)),
   durationHours: z
     .string()
-    .min(1, "กรุณาเลือกจำนวนชั่วโมง")
+    .min(1, BOOKING_MESSAGES.duration)
     .pipe(integerText(DurationHoursSchema)),
 });
 

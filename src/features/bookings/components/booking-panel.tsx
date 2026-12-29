@@ -9,6 +9,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Icon } from "@/shared/components/ui/icon";
 import { Picker } from "@/shared/components/ui/picker";
 import { AppRoutes } from "@/shared/routes/routes";
+import type { AvailabilitySlot } from "@/features/spaces/space";
+import { AvailabilityTable } from "@/features/spaces/components/availability-table";
 import { BookingForm } from "./booking-form";
 
 type BookingPanelProps = {
@@ -17,7 +19,9 @@ type BookingPanelProps = {
   hourlyPrice: number;
   date: string;
   today: string;
-  hours: readonly number[];
+  slots: readonly AvailabilitySlot[];
+  time?: number;
+  durationHours?: number;
   signedIn: boolean;
 };
 
@@ -27,9 +31,12 @@ export function BookingPanel({
   hourlyPrice,
   date,
   today,
-  hours,
+  slots,
+  time,
+  durationHours,
   signedIn,
 }: BookingPanelProps) {
+  const hours = slots.filter((slot) => slot.available).map((slot) => slot.hour);
   const { submit, pending } = useFilterSubmit(AppRoutes.space(spaceId));
   const {
     control,
@@ -90,27 +97,21 @@ export function BookingPanel({
             : "กดตรวจสอบเพื่อดูช่วงเวลาว่างของวันที่เลือก"}
         </Alert>
       ) : hours.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-wash p-3.5 text-sm text-muted">
-          ไม่มีช่วงเวลาว่างในวันที่เลือก กรุณาเลือกวันอื่น
-        </p>
-      ) : signedIn ? (
+        <AvailabilityTable slots={slots} date={date} today={today} />
+      ) : (
         <BookingForm
           key={[spaceId, date, ...hours].join("/")}
           spaceId={spaceId}
           spaceName={spaceName}
-          date={date}
-          hours={hours}
           hourlyPrice={hourlyPrice}
+          date={date}
+          today={today}
+          slots={slots}
+          hours={hours}
+          signedIn={signedIn}
+          time={time}
+          durationHours={durationHours}
         />
-      ) : (
-        <div className="mt-5 border-t border-line pt-5">
-          <Button
-            href={AppRoutes.loginFor(AppRoutes.space(spaceId, date))}
-            className="w-full"
-          >
-            เข้าสู่ระบบเพื่อจองพื้นที่
-          </Button>
-        </div>
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 "use server";
+import { ADMIN_MESSAGES } from "../admin.constants";
 
 import { revalidatePath } from "next/cache";
 import { adminService } from "@/container";
@@ -16,11 +17,10 @@ export async function saveAdminRecord(
 ): Promise<AdminFormResult> {
   const { token } = await requireAdmin();
   if (id !== undefined && !PublicIdSchema.safeParse(id).success)
-    return { message: "ไม่พบรายการที่ต้องการ" };
+    return { message: ADMIN_MESSAGES.notFound };
 
   const result = AdminCatalogSchema.safeParse(input);
-  if (!result.success)
-    return { message: result.error.issues[0]?.message ?? "กรุณาตรวจสอบข้อมูล" };
+  if (!result.success) return { message: ADMIN_MESSAGES.invalid };
   try {
     if (result.data.kind === "branches") {
       const { kind, image, ...data } = result.data;
@@ -36,7 +36,7 @@ export async function saveAdminRecord(
     }
   } catch (error) {
     return {
-      message: appErrorMessage(error, "บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง"),
+      message: appErrorMessage(error, ADMIN_MESSAGES.saveFailed),
     };
   }
 

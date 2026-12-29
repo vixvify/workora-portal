@@ -8,7 +8,11 @@ export class WorkoraHttpError extends Error {
   readonly apiError?: ApiErrorResponse;
 
   constructor(status: number, apiError?: ApiErrorResponse) {
-    super(apiError?.message ?? apiError?.error ?? `Workora API returned HTTP ${status}`);
+    super(
+      apiError?.message ??
+        apiError?.error ??
+        `Workora API returned HTTP ${status}`,
+    );
     this.name = "WorkoraHttpError";
     this.status = status;
     this.statusCode = apiError?.statusCode;
@@ -16,20 +20,24 @@ export class WorkoraHttpError extends Error {
   }
 }
 
-export function isWorkoraHttpError(error: unknown, status: number): error is WorkoraHttpError {
+export function isWorkoraHttpError(
+  error: unknown,
+  status: number,
+): error is WorkoraHttpError {
   return error instanceof WorkoraHttpError && error.status === status;
 }
 
-export function handleWorkoraError(
-  error: unknown,
-  fallback: string,
+export function createFeatureErrorHandler(
   messages: Readonly<Record<string, string>>,
-): never {
-  if (error instanceof WorkoraHttpError) {
-    const code = error.statusCode;
-    const key = code && Object.hasOwn(messages, code) ? code : String(error.status);
-    const message = Object.hasOwn(messages, key) ? messages[key] : fallback;
-    throw new AppError(message, error.status, code, { cause: error });
-  }
-  throw error;
+) {
+  return (error: unknown, fallback: string): never => {
+    if (error instanceof WorkoraHttpError) {
+      const code = error.statusCode;
+      const key =
+        code && Object.hasOwn(messages, code) ? code : String(error.status);
+      const message = Object.hasOwn(messages, key) ? messages[key] : fallback;
+      throw new AppError(message, error.status, code, { cause: error });
+    }
+    throw error;
+  };
 }

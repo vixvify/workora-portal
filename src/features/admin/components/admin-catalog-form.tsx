@@ -1,4 +1,6 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
+import { ADMIN_MESSAGES } from "../admin.constants";
 
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -8,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useWatch, Controller } from "react-hook-form";
 import { z } from "zod";
-import { useAdminField } from "./use-admin-field";
+import { useAdminField } from "../hooks/use-admin-field";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import MenuItem from "@mui/material/MenuItem";
@@ -67,13 +69,14 @@ export function AdminCatalogForm(props: AdminCatalogFormProps) {
     try {
       const result = await saveAdminRecord(record?.id, input);
       if (!result.saved) {
-        toast.error(result.message ?? "บันทึกข้อมูลไม่สำเร็จ");
+        toast.error(result.message ?? ADMIN_MESSAGES.saveFailed);
         return;
       }
-      toast.success(`บันทึก${subject}เรียบร้อยแล้ว`);
+      toast.success(ADMIN_MESSAGES.saveSuccess(subject));
       router.push(list);
-    } catch {
-      toast.error("บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง");
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error(ADMIN_MESSAGES.saveFailed);
     }
   });
 

@@ -20,6 +20,7 @@ export interface Space {
   imageAlt: string;
   capacity: number;
   hourlyPrice: number;
+  matchingStartHour?: number | null;
   amenities: readonly string[];
 }
 

@@ -1,3 +1,4 @@
+import { MEMBERSHIP_MESSAGES } from "./membership.constants";
 import { z } from "zod";
 import { BranchIdSchema } from "@/features/branches/branch.schema";
 import { CalendarDateSchema, PublicIdSchema } from "@/shared/lib/validation";
@@ -17,7 +18,7 @@ export const EnrollmentSchema = z
     plan: MembershipPlanSchema,
     branchId: z
       .string()
-      .min(1, "กรุณาเลือกสาขา")
+      .min(1, MEMBERSHIP_MESSAGES.branch)
       .pipe(BranchIdSchema)
       .nullable(),
   })

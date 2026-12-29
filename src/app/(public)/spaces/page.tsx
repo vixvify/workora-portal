@@ -37,6 +37,7 @@ export default async function SpacesPage({
           spaces={spaces}
           branches={branches}
           date={filters.date}
+          durationHours={filters.durationHours}
           today={today}
         />
       </ContentContainer>

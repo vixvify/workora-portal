@@ -8,6 +8,17 @@ import type {
   ApiSuccessResponse,
 } from "@/shared/types/response";
 
+async function readApiError(
+  response: Response,
+): Promise<ApiErrorResponse | undefined> {
+  if (!response.headers.get("content-type")?.includes("json")) return;
+  try {
+    return parseApiError(await response.json(), response.status);
+  } catch {
+    return undefined;
+  }
+}
+
 export class WorkoraHttp {
   private readonly baseUrl?: URL;
 
@@ -15,11 +26,22 @@ export class WorkoraHttp {
     if (!baseUrl) return;
     const result = HttpBaseUrlSchema.safeParse(baseUrl);
     if (!result.success) {
-      throw new Error("WORKORA_API_URL must be an HTTP(S) base URL without credentials, query, or fragment");
+      throw new Error(
+        "WORKORA_API_URL must be an HTTP(S) base URL without credentials, query, or fragment",
+      );
     }
     const url = result.data;
     if (!url.pathname.endsWith("/")) url.pathname += "/";
     this.baseUrl = url;
+  }
+
+  async readText(path: string, token: string, mediaType: string) {
+    const response = await this.request(path, {
+      headers: { Authorization: "Bearer " + token, Accept: mediaType },
+    });
+    if (response.headers.get("content-type")?.split(";")[0] !== mediaType)
+      throw new WorkoraHttpError(502);
+    return response.text();
   }
 
   async read<T>(
@@ -68,8 +90,19 @@ export class WorkoraHttp {
     await this.write(path, body, token);
   }
 
-  async sendForm<T>(path: string, method: "POST" | "PUT", body: FormData, schema: ZodType<T>, token: string): Promise<T> {
-    const response = await this.request(path, { method, body, headers: { Authorization: `Bearer ${token}` } }, undefined, 25000);
+  async sendForm<T>(
+    path: string,
+    method: "POST" | "PUT",
+    body: FormData,
+    schema: ZodType<T>,
+    token: string,
+  ): Promise<T> {
+    const response = await this.request(
+      path,
+      { method, body, headers: { Authorization: `Bearer ${token}` } },
+      undefined,
+      25000,
+    );
     return parseApiSuccess(await response.json(), schema, response.status).data;
   }
 
@@ -103,15 +136,7 @@ export class WorkoraHttp {
     });
 
     if (!response.ok) {
-      let apiError: ApiErrorResponse | undefined;
-      if (response.headers.get("content-type")?.includes("json")) {
-        try {
-          apiError = parseApiError(await response.json(), response.status);
-        } catch {
-          apiError = undefined;
-        }
-      }
-      throw new WorkoraHttpError(response.status, apiError);
+      throw new WorkoraHttpError(response.status, await readApiError(response));
     }
 
     return response;

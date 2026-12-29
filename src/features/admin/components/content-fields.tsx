@@ -1,7 +1,7 @@
 import MenuItem from "@mui/material/MenuItem";
 import { Select } from "@/shared/components/ui/select";
 import { Input, Textarea } from "@/shared/components/ui/input";
-import { useAdminField } from "./use-admin-field";
+import { useAdminField } from "../hooks/use-admin-field";
 import type {
   ContentFormValues,
   ContentSection,

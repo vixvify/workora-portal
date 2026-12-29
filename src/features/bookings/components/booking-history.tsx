@@ -1,3 +1,4 @@
+import { CalendarButton } from "./calendar-button";
 import Chip from "@mui/material/Chip";
 import { Button } from "@/shared/components/ui/button";
 import Link from "next/link";
@@ -105,6 +106,7 @@ export function BookingHistory({
                   จองอีกครั้ง
                 </Button>
               )}
+              {booking.canExport && <CalendarButton id={booking.id} />}
               {booking.canCancel && (
                 <CancelBookingForm
                   id={booking.id}

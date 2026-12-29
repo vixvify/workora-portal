@@ -1,4 +1,5 @@
 "use server";
+import { ADMIN_MESSAGES } from "../admin.constants";
 
 import { revalidatePath } from "next/cache";
 import { adminService } from "@/container";
@@ -11,13 +12,20 @@ import { requireAdmin } from "./admin-session";
 export async function publishContent(input: unknown) {
   const { token } = await requireAdmin();
   const result = PortalContentSchema.safeParse(input);
-  if (!result.success) return { message: "ข้อมูลไม่ครบหรือเกินจำนวนที่กำหนด" };
+  if (!result.success) return { message: ADMIN_MESSAGES.invalidContent };
   try {
     const content = await adminService.publish(token, result.data);
-    for (const path of [AdminRoutes.content, AppRoutes.home, AppRoutes.contact, AppRoutes.faq,
-      AppRoutes.membership, AppRoutes.promotions]) revalidatePath(path);
+    for (const path of [
+      AdminRoutes.content,
+      AppRoutes.home,
+      AppRoutes.contact,
+      AppRoutes.faq,
+      AppRoutes.membership,
+      AppRoutes.promotions,
+    ])
+      revalidatePath(path);
     return { content };
   } catch (error) {
-    return { message: appErrorMessage(error, "เผยแพร่ข้อมูลไม่สำเร็จ") };
+    return { message: appErrorMessage(error, ADMIN_MESSAGES.publishFailed) };
   }
 }

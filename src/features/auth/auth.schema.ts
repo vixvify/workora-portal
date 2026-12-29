@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { CalendarDateSchema, optionalSearchParam, PublicIdSchema } from "@/shared/lib/validation";
+import { SpaceAvailabilityQuerySchema } from "@/features/spaces/space.schema";
+import { optionalSearchParam, PublicIdSchema } from "@/shared/lib/validation";
 import type { AuthField, AuthFieldErrors } from "./auth";
 import { AdminRoutes } from "@/features/admin/admin.routes";
 import { AppRoutes } from "@/shared/routes/routes";
@@ -52,11 +53,18 @@ export const RegisterSchema = z
     password: RegisterPasswordSchema,
     confirmPassword: z.string().min(1, AUTH_MESSAGES.confirmPassword.required),
   })
-  .refine(({ name, email, password }) => {
-    const localPart = email.slice(0, email.lastIndexOf("@"));
-    const candidate = password.toLowerCase();
-    return candidate !== name.toLowerCase() && candidate !== email && candidate !== localPart;
-  }, { message: AUTH_MESSAGES.password.accountIdentifier, path: ["password"] })
+  .refine(
+    ({ name, email, password }) => {
+      const localPart = email.slice(0, email.lastIndexOf("@"));
+      const candidate = password.toLowerCase();
+      return (
+        candidate !== name.toLowerCase() &&
+        candidate !== email &&
+        candidate !== localPart
+      );
+    },
+    { message: AUTH_MESSAGES.password.accountIdentifier, path: ["password"] },
+  )
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: AUTH_MESSAGES.confirmPassword.mismatch,
     path: ["confirmPassword"],
@@ -73,7 +81,10 @@ export function authFieldErrors(error: z.ZodError): AuthFieldErrors {
 }
 
 export const AuthModeSchema = z.enum(["login", "register"]);
-export const GoogleSignInFormSchema = z.object({ mode: AuthModeSchema, next: z.string().optional() });
+export const GoogleSignInFormSchema = z.object({
+  mode: AuthModeSchema,
+  next: z.string().optional(),
+});
 export const GoogleSignInNoticeSchema = z.enum(["success", "failed"]);
 
 export const AuthTokenSchema = z
@@ -119,7 +130,10 @@ export function GoogleAuthorizationSchema(redirectUri: string) {
       params.get("code_challenge_method") !== "S256" ||
       !params.get("code_challenge")
     ) {
-      ctx.addIssue({ code: "custom", message: "Invalid Google authorization URL." });
+      ctx.addIssue({
+        code: "custom",
+        message: "Invalid Google authorization URL.",
+      });
       return z.NEVER;
     }
 
@@ -155,7 +169,12 @@ export const GoogleFlowCookieSchema = z.object({
 });
 
 export function getAuthDestination(value: unknown) {
-  if (value === AppRoutes.membership || value === AppRoutes.bookings || value === AdminRoutes.home) return value;
+  if (
+    value === AppRoutes.membership ||
+    value === AppRoutes.bookings ||
+    value === AdminRoutes.home
+  )
+    return value;
   if (
     typeof value !== "string" ||
     value.length > 128 ||
@@ -165,8 +184,10 @@ export function getAuthDestination(value: unknown) {
   const [pathname, search] = value.split("?", 2);
   const id = PublicIdSchema.safeParse(pathname.slice("/spaces/".length)).data;
   if (!id) return undefined;
-  const date = CalendarDateSchema.safeParse(new URLSearchParams(search).get("date")).data;
-  return AppRoutes.space(id, date);
+  const { date, time, durationHours } = SpaceAvailabilityQuerySchema.parse(
+    Object.fromEntries(new URLSearchParams(search)),
+  );
+  return AppRoutes.space(id, date, time, durationHours);
 }
 
 const AuthDestinationSchema = z.unknown().transform(getAuthDestination);

@@ -1,3 +1,5 @@
+import { adminLines } from "./admin-lines.schema";
+import { ADMIN_MESSAGES } from "./admin.constants";
 import { BookingFilterSchema } from "@/features/bookings/booking.schema";
 import { z } from "zod";
 import { PaginatedResponseSchema } from "@/shared/lib/api-response";
@@ -134,8 +136,8 @@ const RecordImageFormSchema = z.object({
 });
 
 export const BranchFormSchema = RecordImageFormSchema.extend({
-  name: z.string().trim().min(1, "กรุณากรอกชื่อสาขา").max(150),
-  address: z.string().trim().min(1, "กรุณากรอกที่อยู่").max(1000),
+  name: z.string().trim().min(1, ADMIN_MESSAGES.branchName).max(150),
+  address: z.string().trim().min(1, ADMIN_MESSAGES.address).max(1000),
   district: textField(150),
   transit: textField(250),
   description: textField(4000),
@@ -144,14 +146,33 @@ export const BranchFormSchema = RecordImageFormSchema.extend({
   openTime: TimeInputSchema,
   closeTime: TimeInputSchema,
   isActive: z.enum(["true", "false"]).transform((value) => value === "true"),
-}).refine(({ openTime, closeTime }) => openTime < closeTime, {
-  message: "เวลาปิดต้องอยู่หลังเวลาเปิด",
-  path: ["closeTime"],
-});
+})
+  .refine(({ openTime, closeTime }) => openTime < closeTime, {
+    message: ADMIN_MESSAGES.hours,
+    path: ["closeTime"],
+  })
+  .refine(
+    ({ openTime, closeTime, isActive }) => {
+      const firstHour =
+        Number(openTime.slice(0, 2)) + (openTime.slice(3, 5) === "00" ? 0 : 1);
+      return (
+        !isActive ||
+        openTime >= closeTime ||
+        firstHour < Number(closeTime.slice(0, 2))
+      );
+    },
+    { message: ADMIN_MESSAGES.fullHour, path: ["closeTime"] },
+  )
+  .refine(
+    ({ latitude, longitude, isActive }) =>
+      (latitude !== null && longitude !== null) ||
+      (!isActive && latitude === null && longitude === null),
+    { message: ADMIN_MESSAGES.coordinates, path: ["latitude"] },
+  );
 
 export const SpaceFormSchema = RecordImageFormSchema.extend({
-  branchId: z.string().min(1, "กรุณาเลือกสาขา").pipe(PublicIdSchema),
-  name: z.string().trim().min(1, "กรุณากรอกชื่อพื้นที่").max(150),
+  branchId: z.string().min(1, ADMIN_MESSAGES.branch).pipe(PublicIdSchema),
+  name: z.string().trim().min(1, ADMIN_MESSAGES.spaceName).max(150),
   description: textField(4000),
   type: SpaceTypeSchema,
   floor: z
@@ -165,19 +186,7 @@ export const SpaceFormSchema = RecordImageFormSchema.extend({
     .regex(/^\d+(?:\.\d{1,2})?$/)
     .transform(Number)
     .pipe(z.number().min(0).max(1000000)),
-  amenities: z
-    .string()
-    .transform((value) =>
-      value
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
-    )
-    .refine(
-      (lines) => lines.every((line) => line.length <= 80),
-      "กรุณากรอกไม่เกิน 80 ตัวอักษรต่อบรรทัด",
-    )
-    .pipe(z.array(z.string()).max(30)),
+  amenities: adminLines(80),
   status: SpaceStatusSchema,
 });
 
@@ -190,9 +199,9 @@ export const ADMIN_IMAGE_TYPES = [
 
 export const AdminImageFormSchema = z
   .file()
-  .min(1, "ไฟล์รูปภาพว่างเปล่า")
-  .max(MAX_ADMIN_IMAGE_BYTES, "รูปภาพต้องมีขนาดไม่เกิน 5 MB")
-  .mime([...ADMIN_IMAGE_TYPES], "รองรับ JPEG, PNG และ WebP");
+  .min(1, ADMIN_MESSAGES.imageEmpty)
+  .max(MAX_ADMIN_IMAGE_BYTES, ADMIN_MESSAGES.imageSize)
+  .mime([...ADMIN_IMAGE_TYPES], ADMIN_MESSAGES.imageType);
 
 export const AdminCatalogSchema = z.discriminatedUnion("kind", [
   BranchFormSchema.safeExtend({

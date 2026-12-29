@@ -4,19 +4,22 @@ import { notFound } from "next/navigation";
 import { branchService, spaceService } from "@/container";
 import { readAuthToken } from "@/features/auth/server/auth-session";
 import { BookingPanel } from "@/features/bookings/components/booking-panel";
-import { AvailabilityTable } from "@/features/spaces/components/availability-table";
+import type { SearchParams } from "@/shared/types/search-params";
 import { SpaceDetails } from "@/features/spaces/components/space-details";
 import { spaceTypes } from "@/features/spaces/space";
 import { PageHeading } from "@/shared/components/ui/page-heading";
 import { bangkokToday } from "@/shared/lib/format";
-import { SpaceAvailabilityQuerySchema, SpaceIdSchema } from "@/features/spaces/space.schema";
+import {
+  SpaceAvailabilityQuerySchema,
+  SpaceIdSchema,
+} from "@/features/spaces/space.schema";
 import { AppRoutes } from "@/shared/routes/routes";
 
 export const metadata: Metadata = { title: "รายละเอียดพื้นที่" };
 
 type SpaceDetailsPageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ date?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 };
 
 export default async function SpaceDetailsPage({
@@ -31,15 +34,16 @@ export default async function SpaceDetailsPage({
   if (!space) notFound();
 
   const today = bangkokToday();
-  const { date: requestedDate } = SpaceAvailabilityQuerySchema.parse(query);
+  const {
+    date: requestedDate,
+    time,
+    durationHours,
+  } = SpaceAvailabilityQuerySchema.parse(query);
   const [branch, { date, slots }, token] = await Promise.all([
     branchService.getBranchById(space.branchId),
     spaceService.getAvailability(space.id, requestedDate, today),
     readAuthToken(),
   ]);
-  const availableHours = slots
-    .filter((slot) => slot.available)
-    .map((slot) => slot.hour);
 
   return (
     <>
@@ -52,16 +56,17 @@ export default async function SpaceDetailsPage({
         <SpaceDetails space={space} branch={branch} />
         <div className="grid gap-5 lg:sticky lg:top-24">
           <BookingPanel
-            key={date}
+            key={[date, time, durationHours].join("/")}
             spaceId={space.id}
             spaceName={space.name}
             hourlyPrice={space.hourlyPrice}
             date={date}
             today={today}
-            hours={availableHours}
+            slots={slots}
+            time={time}
+            durationHours={durationHours}
             signedIn={Boolean(token)}
           />
-          <AvailabilityTable date={date} slots={slots} today={today} />
         </div>
       </ContentContainer>
     </>

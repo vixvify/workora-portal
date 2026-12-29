@@ -1,4 +1,6 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
+import { MEMBERSHIP_MESSAGES } from "../membership.constants";
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,10 +36,15 @@ export function EnrollmentForm({ plan, branches }: EnrollmentProps) {
   const branch = branches.find((item) => item.id === branchId);
 
   const enroll = handleSubmit(async (input) => {
-    const result = await enrollAction(input);
-    setOpen(false);
-    if (result.message) toast.error(result.message);
-    else toast.success("สมัครสมาชิกเรียบร้อยแล้ว");
+    try {
+      const result = await enrollAction(input);
+      setOpen(false);
+      if (result.message) toast.error(result.message);
+      else toast.success(MEMBERSHIP_MESSAGES.enrollSuccess);
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error(MEMBERSHIP_MESSAGES.enrollFailed);
+    }
   });
 
   return (

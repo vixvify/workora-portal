@@ -1,21 +1,6 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import path from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
-
-const srcRoot = path.resolve(import.meta.dirname, "../../src");
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@/")) {
-      const target = path.join(srcRoot, specifier.slice(2));
-      return nextResolve(pathToFileURL(target).href + ".ts", context);
-    }
-    if (specifier === "./validation")
-      return nextResolve("./validation.ts", context);
-    return nextResolve(specifier, context);
-  },
-});
+import "./register-source.mjs";
 
 const { SpaceFilterSchema } =
   await import("../../src/features/spaces/space.schema.ts");
@@ -80,6 +65,24 @@ test("branch hours and upload errors target the right fields", () => {
     isActive: "false",
   };
   assert.equal(AdminCatalogSchema.parse(branch).openTime, "09:00:00");
+  const active = {
+    ...branch,
+    isActive: "true",
+    openTime: "09:30",
+    latitude: "13.73",
+    longitude: "100.52",
+  };
+  assert.ok(
+    AdminCatalogSchema.safeParse({ ...active, closeTime: "11:00" }).success,
+  );
+  assert.equal(
+    AdminCatalogSchema.safeParse({ ...active, closeTime: "10:59" }).success,
+    false,
+  );
+  assert.equal(
+    AdminCatalogSchema.safeParse({ ...active, longitude: "" }).success,
+    false,
+  );
   for (const [field, value] of [
     ["closeTime", "09:00"],
     ["image", new File(["test"], "invalid.txt", { type: "text/plain" })],

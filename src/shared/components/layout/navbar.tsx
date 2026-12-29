@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { unstable_rethrow, usePathname, useRouter } from "next/navigation";
 import { useState, useTransition, type MouseEvent } from "react";
 import { toast } from "sonner";
 import { AdminRoutes } from "@/features/admin/admin.routes";
@@ -40,16 +40,21 @@ export function Navbar({ userName, isAdmin }: NavbarProps) {
 
   const handleConfirmLogout = () => {
     startLogoutTransition(async () => {
-      const result = await logoutAction();
-      setLogoutOpen(false);
-      if (result.message) {
-        toast.error(result.message);
-        return;
-      }
+      try {
+        const result = await logoutAction();
+        setLogoutOpen(false);
+        if (result.message) {
+          toast.error(result.message);
+          return;
+        }
 
-      toast.success(AUTH_NOTICES["logged-out"]);
-      router.replace(AppRoutes.login);
-      router.refresh();
+        toast.success(AUTH_NOTICES["logged-out"]);
+        router.replace(AppRoutes.login);
+        router.refresh();
+      } catch (error) {
+        unstable_rethrow(error);
+        toast.error(AUTH_NOTICES["logout-failed"]);
+      }
     });
   };
 

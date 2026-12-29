@@ -1,4 +1,6 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
+import { ADMIN_MESSAGES } from "../admin.constants";
 
 import { useState, useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -43,9 +45,10 @@ export function ContentEditor({ initial }: { initial: PortalContent }) {
         }
         setContent(result.content);
         setId(undefined);
-        toast.success("อัปเดตหน้าเว็บไซต์แล้ว");
-      } catch {
-        toast.error("บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง");
+        toast.success(ADMIN_MESSAGES.publishSuccess);
+      } catch (error) {
+        unstable_rethrow(error);
+        toast.error(ADMIN_MESSAGES.publishFailed);
       } finally {
         setRemove(false);
       }

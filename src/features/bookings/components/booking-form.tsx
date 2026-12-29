@@ -1,5 +1,9 @@
 "use client";
+import { unstable_rethrow } from "next/navigation";
 
+import Alert from "@mui/material/Alert";
+import type { AvailabilitySlot } from "@/features/spaces/space";
+import { AvailabilityTable } from "@/features/spaces/components/availability-table";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +20,7 @@ import {
   formatNumber,
 } from "@/shared/lib/format";
 import { AppRoutes } from "@/shared/routes/routes";
-import { consecutiveBookingHours } from "../booking-hours";
+import { bookingDefaults, consecutiveBookingHours } from "../booking-hours";
 import type { BookingQuote } from "../booking";
 import { BOOKING_MESSAGES } from "../booking.constants";
 import {
@@ -30,6 +34,11 @@ type BookingFormProps = Readonly<{
   date: string;
   hours: readonly number[];
   hourlyPrice: number;
+  slots: readonly AvailabilitySlot[];
+  time?: number;
+  durationHours?: number;
+  signedIn: boolean;
+  today: string;
 }>;
 
 export function BookingForm({
@@ -38,18 +47,30 @@ export function BookingForm({
   date,
   hours,
   hourlyPrice,
+  slots,
+  time,
+  durationHours,
+  signedIn,
+  today,
 }: BookingFormProps) {
   const router = useRouter();
+  const initial = bookingDefaults(hours, time, durationHours);
   const [quote, setQuote] = useState<BookingQuote>();
   const {
     control,
     resetField,
+    setValue,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm({
     resolver: zodResolver(QuoteRequestSchema, undefined, { raw: true }),
     mode: "onTouched",
-    defaultValues: { spaceId, date, startHour: "", durationHours: "" },
+    defaultValues: {
+      spaceId,
+      date,
+      startHour: initial.startHour,
+      durationHours: initial.durationHours,
+    },
   });
   const [start, duration] = useWatch({
     control,
@@ -65,23 +86,59 @@ export function BookingForm({
     ? `${formatHour(Number(start))}–${formatHour(Number(start) + Number(duration))} น.`
     : "";
 
+  const loginPath = AppRoutes.loginFor(
+    AppRoutes.space(
+      spaceId,
+      date,
+      start ? Number(start) : undefined,
+      duration ? Number(duration) : undefined,
+    ),
+  );
+  function selectSlot(hour: number) {
+    const selection = bookingDefaults(hours, hour, Number(duration) || 1);
+    setValue("startHour", selection.startHour, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    setValue("durationHours", selection.durationHours, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    document
+      .getElementById("booking-heading")
+      ?.scrollIntoView({ block: "center" });
+  }
   const onSubmit = handleSubmit(async (input) => {
-    const result = await quoteBookingAction(input);
-    if (result.quote) setQuote(result.quote);
-    else toast.error(result.message);
+    if (!signedIn) {
+      router.push(loginPath);
+      return;
+    }
+    try {
+      const result = await quoteBookingAction(input);
+      if (result.quote) setQuote(result.quote);
+      else toast.error(result.message);
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error(BOOKING_MESSAGES.quoteFailed);
+    }
   });
 
   const handleConfirm = handleSubmit(async (input) => {
     if (!quote) return;
-    const next = await createBookingAction({
-      ...input,
-      expectedTotal: String(quote.totalAmount),
-    });
-    setQuote(undefined);
-    if (next.created) {
-      toast.success(BOOKING_MESSAGES.createSuccess);
-      router.push(AppRoutes.bookings);
-    } else if (next.message) toast.error(next.message);
+    try {
+      const next = await createBookingAction({
+        ...input,
+        expectedTotal: String(quote.totalAmount),
+      });
+      setQuote(undefined);
+      if (next.created) {
+        toast.success(BOOKING_MESSAGES.createSuccess);
+        router.push(AppRoutes.bookings);
+      } else if (next.message) toast.error(next.message);
+    } catch (error) {
+      unstable_rethrow(error);
+      toast.error(BOOKING_MESSAGES.createFailed);
+    }
   });
 
   return (
@@ -91,12 +148,17 @@ export function BookingForm({
         onSubmit={onSubmit}
         className="mt-5 grid gap-4 border-t border-line pt-5"
       >
+        {initial.unavailable && !duration && (
+          <Alert severity="warning">{BOOKING_MESSAGES.slotUnavailable}</Alert>
+        )}
         <div className="grid items-start gap-3 min-[390px]:grid-cols-2">
           <Select
             label="เวลาเริ่ม"
             name="startHour"
             control={control}
-            onValueChange={() => resetField("durationHours")}
+            onValueChange={() =>
+              resetField("durationHours", { defaultValue: "" })
+            }
             disabled={isSubmitting}
             required
           >
@@ -148,19 +210,34 @@ export function BookingForm({
           </strong>
         </div>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting || !start || !duration}
-          aria-busy={isSubmitting}
-          className="w-full"
-        >
-          {pending
-            ? "กำลังดำเนินการ…"
-            : quoting
-              ? "กำลังตรวจสอบสิทธิ์…"
-              : "ตรวจสอบยอดและจอง"}
-        </Button>
+        {signedIn ? (
+          <Button
+            type="submit"
+            disabled={isSubmitting || !start || !duration}
+            aria-busy={isSubmitting}
+            className="w-full"
+          >
+            {pending
+              ? "กำลังดำเนินการ…"
+              : quoting
+                ? "กำลังตรวจสอบสิทธิ์…"
+                : "ตรวจสอบยอดและจอง"}
+          </Button>
+        ) : (
+          <Button href={loginPath} className="w-full">
+            เข้าสู่ระบบเพื่อจองพื้นที่
+          </Button>
+        )}
       </form>
+      <AvailabilityTable
+        date={date}
+        today={today}
+        slots={slots}
+        onSelect={selectSlot}
+        disabled={isSubmitting}
+        selectedStart={start ? Number(start) : undefined}
+        selectedHours={Number(duration) || 1}
+      />
 
       <ConfirmModal
         open={Boolean(quote)}
