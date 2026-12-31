@@ -89,11 +89,11 @@ test("all features translate known API errors and preserve their cause", async (
     ["promotions", "promotion", "CONTENT_UNAVAILABLE"],
     ["faq", "faq", "CONTENT_UNAVAILABLE"],
   ]) {
-    const module = await import(
+    const featureErrors = await import(
       `../../src/features/${dir}/server/${feature}.errors.ts`
     );
     const handle =
-      module["handle" + feature[0].toUpperCase() + feature.slice(1) + "Error"];
+      featureErrors["handle" + feature[0].toUpperCase() + feature.slice(1) + "Error"];
     const request = createServiceRequest(handle);
     const cause = new WorkoraHttpError(409, {
       statusCode: code,

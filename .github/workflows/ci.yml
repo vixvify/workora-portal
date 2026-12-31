@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, type check, and build
+    name: Lint, type check, unit tests and build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,6 +25,4 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
+      - run: npm run check
