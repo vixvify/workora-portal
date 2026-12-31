@@ -25,9 +25,9 @@ export class MembershipService {
     );
   }
 
-  enroll(token: string, request: Enrollment) {
+  enroll(token: string, input: Enrollment) {
     return request(MEMBERSHIP_MESSAGES.enrollFailed, () =>
-      this.repository.enroll(token, request),
+      this.repository.enroll(token, input),
     );
   }
 }

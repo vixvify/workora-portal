@@ -1,7 +1,9 @@
 # Workora Portal
 
 Public coworking portal built with Next.js App Router, TypeScript, Tailwind CSS
-v4, Material UI, and Zod. Use Node.js 20.9 or later.
+v4, Material UI, React Hook Form and Zod. Use Node.js 24 for development and tests.
+
+See [Portal documentation](docs/README.md) for local setup, testing and feature ownership.
 
 ```sh
 npm ci
@@ -15,14 +17,14 @@ project structure and coding conventions.
 ## Connect Workora Service
 
 Set `WORKORA_API_URL` in `.env.local` to the running Workora Service.
-The repositories expect plain JSON in camelCase. The feature
+The HTTP client unwraps JSON responses and preserves HTTP status and API error codes. The feature
 `*.schema.ts` files define the exact response fields.
 
 | Method and path                                     | Contract                                                                                                                                        |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/spaces`                                   | Space array. Optional filters are `branch`, `type`, `date` (`YYYY-MM-DD`), `time` (start hour in Bangkok), `people`, and `maxPrice` (THB/hour). |
+| `GET /api/spaces`                                   | Space array. Optional filters are `branch`, `type`, `date` (`YYYY-MM-DD`), `time` (start hour in Bangkok), `durationHours` (1–24), `people`, and `maxPrice` (THB/hour). |
 | `GET /api/spaces/{id}`                              | Space or HTTP 404.                                                                                                                              |
-| `GET /api/spaces/{id}/availability?date=YYYY-MM-DD` | Array of hourly `{ hour, available }` records for that date in Bangkok time.                                                                    |
+| `GET /api/spaces/{id}/availability?date=YYYY-MM-DD` | Array of hourly `{ hour, available, status }` records for that date in Bangkok time.                                                                    |
 | `GET /api/branches`                                 | Branch array. Coordinates are `[latitude, longitude]`.                                                                                          |
 | `GET /api/branches/{id}`                            | Branch or HTTP 404.                                                                                                                             |
 | `GET /api/membership/plans`                         | Membership plan array. A null `deskDays` means unlimited days.                                                                                  |
@@ -90,7 +92,7 @@ URI configured on Workora Service.
 On a space detail page, choose a date, an available start time, and a duration in
 consecutive hours. Sign in to confirm. Workora Service calculates the total and
 records a mock payment. Use `/bookings` to see your history and cancel a booking
-before it starts.
+before it starts. Confirmed reservations that have not ended support calendar download through `GET /api/bookings/{id}/calendar` on Workora Service.
 
 Run `node --test tests/integration/booking-api.test.mjs` against an isolated API with
 `WORKORA_TEST_API_URL`, `WORKORA_TEST_SPACE_ID`, and `WORKORA_TEST_DATE` set.
@@ -101,9 +103,7 @@ GitHub Actions runs these checks with Node.js 24 on pushes to `main` and on
 pull requests targeting `main` or `development`.
 
 ```sh
-npm run lint
-npm run typecheck
-npm run build
+npm run check
 ```
 
 ## Catalog images
